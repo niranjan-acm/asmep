@@ -1,0 +1,74 @@
+from rest_framework import mixins, viewsets
+from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.response import Response
+
+from kernel.common.api import TenantScopedMixin
+from kernel.rbac.permissions import IsHROrAdmin
+from modules.hrms.api.v1.serializers.employee import EmployeeSerializer
+from modules.hrms.api.v1.serializers.recruitment import (
+    ApplicantSerializer,
+    HireSerializer,
+    JobPostingSerializer,
+    MoveSerializer,
+)
+from modules.hrms.models import Applicant, JobPosting
+from modules.hrms.selectors import recruitment_selectors as sel
+from modules.hrms.services import recruitment_service as svc
+
+from .base import MasterDataViewSet
+
+
+class JobPostingViewSet(MasterDataViewSet):
+    """Open jobs are visible to everyone in the tenant (internal job board); HR manages them."""
+
+    queryset = JobPosting.objects.none()
+    serializer_class = JobPostingSerializer
+    http_method_names = ["get", "post", "patch", "head", "options"]
+
+    def get_queryset(self):
+        return sel.jobs(self.request.query_params)
+
+    @action(detail=True, methods=["post"], serializer_class=JobPostingSerializer)
+    def open(self, request, pk=None):
+        return Response(JobPostingSerializer(svc.open_job(actor=request.user, job=self.get_object())).data)
+
+    @action(detail=True, methods=["post"], serializer_class=JobPostingSerializer)
+    def close(self, request, pk=None):
+        return Response(JobPostingSerializer(svc.close_job(actor=request.user, job=self.get_object())).data)
+
+
+class ApplicantViewSet(
+    TenantScopedMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """HR/Admin only (candidate data is confidential)."""
+
+    permission_classes = [*TenantScopedMixin.permission_classes, IsHROrAdmin]
+    queryset = Applicant.objects.none()
+    serializer_class = ApplicantSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_queryset(self):
+        return sel.applicants(self.request.query_params)
+
+    def perform_create(self, serializer):
+        d = dict(serializer.validated_data)
+        serializer.instance = svc.add_applicant(actor=self.request.user, job=d.pop("job"), **d)
+
+    @action(detail=True, methods=["post"], serializer_class=MoveSerializer)
+    def move(self, request, pk=None):
+        s = self.get_serializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        a = svc.move_applicant(actor=request.user, applicant=self.get_object(), status=s.validated_data["status"])
+        return Response(ApplicantSerializer(a).data)
+
+    @action(detail=True, methods=["post"], serializer_class=HireSerializer)
+    def hire(self, request, pk=None):
+        s = self.get_serializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        emp = svc.hire_applicant(actor=request.user, applicant=self.get_object(), **s.validated_data)
+        return Response(EmployeeSerializer(emp, context={"request": request}).data, status=201)

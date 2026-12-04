@@ -1,0 +1,103 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+
+export const API_BASE: string =
+  (import.meta as unknown as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ?? "";
+
+export type Role = "admin" | "hr" | "manager" | "employee";
+export interface MeEmployee {
+  id: string; employee_code: string; full_name: string; first_name: string; last_name: string;
+  work_email: string; phone: string; personal_email?: string; address?: string;
+  emergency_contact_name?: string; emergency_contact_phone?: string; date_of_birth?: string | null;
+  department_name: string | null; designation_name: string | null; manager_name: string | null;
+  date_of_joining: string; status: string;
+}
+export interface Me {
+  user: { id: string; username: string; role: Role };
+  employee: MeEmployee | null;
+  permissions: { manage_hr: boolean; approve_team_requests: boolean };
+}
+
+/* ---- tokens: sessionStorage (cleared when the tab closes) ---- */
+const ACCESS = "pf.access";
+const REFRESH = "pf.refresh";
+const store = typeof window !== "undefined" ? window.sessionStorage : null;
+export const getAccessToken = () => store?.getItem(ACCESS) ?? null;
+export function setTokens(access: string, refresh?: string) {
+  store?.setItem(ACCESS, access);
+  if (refresh) store?.setItem(REFRESH, refresh);
+}
+export function clearTokens() {
+  store?.removeItem(ACCESS);
+  store?.removeItem(REFRESH);
+}
+export const announceLogout = () => window.dispatchEvent(new Event("pf:logout"));
+
+let refreshing: Promise<string | null> | null = null;
+export function refreshAccessToken(): Promise<string | null> {
+  refreshing ??= (async () => {
+    const refresh = store?.getItem(REFRESH);
+    if (!refresh) return null;
+    const res = await fetch(`${API_BASE}/api/v1/auth/token/refresh/`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refresh }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { access: string; refresh?: string };
+    setTokens(data.access, data.refresh);
+    return data.access;
+  })().finally(() => { refreshing = null; });
+  return refreshing;
+}
+
+async function login(username: string, password: string) {
+  const res = await fetch(`${API_BASE}/api/v1/auth/token/`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) throw new Error("Wrong username or password.");
+  const data = (await res.json()) as { access: string; refresh: string };
+  setTokens(data.access, data.refresh);
+}
+
+/* ---- React context ---- */
+interface AuthState { status: "loading" | "anon" | "ready"; me: Me | null }
+interface AuthApi extends AuthState {
+  signIn: (username: string, password: string) => Promise<void>;
+  signOut: () => void;
+  reload: () => Promise<void>;
+}
+const Ctx = createContext<AuthApi | null>(null);
+
+export function AuthProvider({ children, loadProfile }: { children: ReactNode; loadProfile: () => Promise<Me> }) {
+  const [state, setState] = useState<AuthState>({ status: "loading", me: null });
+
+  const load = useCallback(async () => {
+    if (!getAccessToken() && !store?.getItem(REFRESH)) return setState({ status: "anon", me: null });
+    try {
+      setState({ status: "ready", me: await loadProfile() });
+    } catch {
+      clearTokens();
+      setState({ status: "anon", me: null });
+    }
+  }, [loadProfile]);
+
+  useEffect(() => {
+    void load();
+    const onLogout = () => setState({ status: "anon", me: null });
+    window.addEventListener("pf:logout", onLogout);
+    return () => window.removeEventListener("pf:logout", onLogout);
+  }, [load]);
+
+  const value = useMemo<AuthApi>(() => ({
+    ...state,
+    signIn: async (u, p) => { await login(u, p); await load(); },
+    signOut: () => { clearTokens(); announceLogout(); },
+    reload: load,
+  }), [state, load]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useAuth(): AuthApi {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useAuth must be used inside <AuthProvider>");
+  return v;
+}

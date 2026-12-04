@@ -1,0 +1,7 @@
+---
+description: React/TypeScript conventions
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+Follow frontend/AGENTS.md. Features import only from packages/*. Use TanStack Query + apiFetch.
+Never edit packages/api-client/src/generated/.

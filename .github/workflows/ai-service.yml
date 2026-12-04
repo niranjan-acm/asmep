@@ -1,0 +1,16 @@
+name: ai-service
+on:
+  pull_request:
+    paths: ["ai-service/**", ".github/workflows/ai-service.yml"]
+  push: { branches: [main] }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ai-service } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q

@@ -1,0 +1,7 @@
+---
+description: Django backend conventions
+globs: backend/**/*.py
+alwaysApply: false
+---
+Follow backend/AGENTS.md. Use modules/pmg/ as the reference. Inherit TenantOwnedModel, start views with
+TenantScopedMixin, call record_audit() and publish() in services, add a tenant-isolation test.

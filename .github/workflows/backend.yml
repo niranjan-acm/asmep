@@ -1,0 +1,22 @@
+name: backend
+on:
+  pull_request:
+    paths: ["backend/**", "contracts/**", ".github/workflows/backend.yml"]
+  push: { branches: [main] }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements/dev.txt
+      - run: ruff check . && ruff format --check .
+      - run: lint-imports            # module boundaries
+      - run: python manage.py makemigrations --check --dry-run
+      - run: pytest -q
+      - name: OpenAPI contract is up to date
+        run: |
+          python manage.py spectacular --file /tmp/schema.yaml
+          diff /tmp/schema.yaml ../contracts/openapi/schema.yaml

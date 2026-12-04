@@ -1,0 +1,24 @@
+# Tool-agnostic guardrails: run on every commit no matter which AI agent (or human) wrote the code.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: detect-private-key
+      - id: check-added-large-files
+  - repo: local
+    hooks:
+      - id: module-boundaries
+        name: architecture boundaries (import-linter)
+        entry: bash -c 'cd backend && lint-imports'
+        language: system
+        pass_filenames: false
+        files: ^backend/

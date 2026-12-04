@@ -1,0 +1,32 @@
+[importlinter]
+root_packages =
+    kernel
+    modules
+
+[importlinter:contract:kernel-is-independent]
+name = Kernel never imports business modules
+type = forbidden
+source_modules =
+    kernel
+forbidden_modules =
+    modules
+
+[importlinter:contract:modules-independent]
+name = Business modules are independent (talk via interfaces.py or events)
+type = independence
+modules =
+    modules.pmg
+    modules.disciplines
+        modules.hrms
+        modules.procurement
+    # <new-module-independence>
+
+[importlinter:contract:disciplines-independent]
+name = Disciplines do not import each other
+type = independence
+modules =
+    modules.disciplines.architecture
+    modules.disciplines.electrical
+    modules.disciplines.structural
+    modules.disciplines.mechanical
+    modules.disciplines.plumbing

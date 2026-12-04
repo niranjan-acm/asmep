@@ -1,0 +1,17 @@
+name: frontend
+on:
+  pull_request:
+    paths: ["frontend/**", "contracts/**", ".github/workflows/frontend.yml"]
+  push: { branches: [main] }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build

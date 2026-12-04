@@ -1,0 +1,8 @@
+---
+description: Project-wide architecture rules
+alwaysApply: true
+---
+Follow AGENTS.md at the repo root (architecture rules, commands, do-not list). Key points:
+- Shared package is `kernel/`. Modules never import each other; use `interfaces.py` or domain events.
+- Layers: api (thin) -> services (writes) / selectors (reads) -> models. Tenant-scoped models only.
+- Run `make check` before finishing. Never edit applied migrations or generated files.

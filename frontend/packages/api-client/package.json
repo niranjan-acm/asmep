@@ -1,0 +1,12 @@
+{
+  "name": "@platform/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "generate": "openapi-typescript ../../../contracts/openapi/schema.yaml -o src/generated/schema.d.ts"
+  },
+  "dependencies": { "@platform/auth": "workspace:*" },
+  "devDependencies": { "openapi-typescript": "^7.4.0", "typescript": "^5.5.0" }
+}

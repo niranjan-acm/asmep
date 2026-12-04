@@ -1,0 +1,5259 @@
+openapi: 3.0.3
+info:
+  title: Company Platform API
+  version: 1.0.0
+paths:
+  /api/v1/auth/token/:
+    post:
+      operationId: v1_auth_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/disciplines/:
+    get:
+      operationId: v1_disciplines_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Discipline'
+          description: ''
+  /api/v1/hrms/applicants/:
+    get:
+      operationId: v1_hrms_applicants_list
+      description: HR/Admin only (candidate data is confidential).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedApplicantList'
+          description: ''
+    post:
+      operationId: v1_hrms_applicants_create
+      description: HR/Admin only (candidate data is confidential).
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Applicant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Applicant'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Applicant'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Applicant'
+          description: ''
+  /api/v1/hrms/applicants/{id}/:
+    get:
+      operationId: v1_hrms_applicants_retrieve
+      description: HR/Admin only (candidate data is confidential).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this applicant.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Applicant'
+          description: ''
+  /api/v1/hrms/applicants/{id}/hire/:
+    post:
+      operationId: v1_hrms_applicants_hire_create
+      description: HR/Admin only (candidate data is confidential).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this applicant.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Hire'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Hire'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Hire'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hire'
+          description: ''
+  /api/v1/hrms/applicants/{id}/move/:
+    post:
+      operationId: v1_hrms_applicants_move_create
+      description: HR/Admin only (candidate data is confidential).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this applicant.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Move'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Move'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Move'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Move'
+          description: ''
+  /api/v1/hrms/attendance/:
+    get:
+      operationId: v1_hrms_attendance_list
+      description: 'HR: all. Manager: self + team. Employee: self.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAttendanceList'
+          description: ''
+  /api/v1/hrms/attendance-regularizations/:
+    get:
+      operationId: v1_hrms_attendance_regularizations_list
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRegularizationList'
+          description: ''
+    post:
+      operationId: v1_hrms_attendance_regularizations_create
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Regularization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Regularization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Regularization'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Regularization'
+          description: ''
+  /api/v1/hrms/attendance-regularizations/{id}/:
+    get:
+      operationId: v1_hrms_attendance_regularizations_retrieve
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this attendance regularization.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Regularization'
+          description: ''
+  /api/v1/hrms/attendance-regularizations/{id}/approve/:
+    post:
+      operationId: v1_hrms_attendance_regularizations_approve_create
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this attendance regularization.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+          description: ''
+  /api/v1/hrms/attendance-regularizations/{id}/reject/:
+    post:
+      operationId: v1_hrms_attendance_regularizations_reject_create
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this attendance regularization.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+          description: ''
+  /api/v1/hrms/attendance/{id}/:
+    get:
+      operationId: v1_hrms_attendance_retrieve
+      description: 'HR: all. Manager: self + team. Employee: self.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this attendance.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attendance'
+          description: ''
+  /api/v1/hrms/attendance/punch/:
+    post:
+      operationId: v1_hrms_attendance_punch_create
+      description: Self-service check-in / check-out. Each call records a punch; first=in,
+        last=out.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attendance'
+          description: ''
+  /api/v1/hrms/bank-details/:
+    get:
+      operationId: v1_hrms_bank_details_list
+      description: POST is an upsert for the given employee (HR) or the caller (employee).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBankDetailList'
+          description: ''
+    post:
+      operationId: v1_hrms_bank_details_create
+      description: POST is an upsert for the given employee (HR) or the caller (employee).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BankDetail'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BankDetail'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BankDetail'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankDetail'
+          description: ''
+  /api/v1/hrms/bank-details/{id}/:
+    get:
+      operationId: v1_hrms_bank_details_retrieve
+      description: POST is an upsert for the given employee (HR) or the caller (employee).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this bank detail.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankDetail'
+          description: ''
+  /api/v1/hrms/biometric-devices/:
+    get:
+      operationId: v1_hrms_biometric_devices_list
+      description: HR only. Creating a device returns its API key ONCE.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBiometricDeviceList'
+          description: ''
+    post:
+      operationId: v1_hrms_biometric_devices_create
+      description: HR only. Creating a device returns its API key ONCE.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BiometricDevice'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BiometricDevice'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BiometricDevice'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BiometricDevice'
+          description: ''
+  /api/v1/hrms/biometric-devices/{id}/:
+    get:
+      operationId: v1_hrms_biometric_devices_retrieve
+      description: HR only. Creating a device returns its API key ONCE.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this biometric device.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BiometricDevice'
+          description: ''
+    patch:
+      operationId: v1_hrms_biometric_devices_partial_update
+      description: HR only. Creating a device returns its API key ONCE.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this biometric device.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBiometricDevice'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBiometricDevice'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBiometricDevice'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BiometricDevice'
+          description: ''
+  /api/v1/hrms/biometric/punches/:
+    post:
+      operationId: v1_hrms_biometric_punches_create
+      description: Biometric devices (or their bridge software) POST batches of punches
+        here.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PunchBatch'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PunchBatch'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PunchBatch'
+        required: true
+      security:
+      - DeviceKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/hrms/companies/:
+    get:
+      operationId: v1_hrms_companies_list
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCompanyList'
+          description: ''
+    post:
+      operationId: v1_hrms_companies_create
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Company'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Company'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Company'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+          description: ''
+  /api/v1/hrms/companies/{id}/:
+    get:
+      operationId: v1_hrms_companies_retrieve
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this company.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+          description: ''
+    patch:
+      operationId: v1_hrms_companies_partial_update
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this company.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCompany'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCompany'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCompany'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+          description: ''
+    delete:
+      operationId: v1_hrms_companies_destroy
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this company.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hrms/departments/:
+    get:
+      operationId: v1_hrms_departments_list
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDepartmentList'
+          description: ''
+    post:
+      operationId: v1_hrms_departments_create
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Department'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Department'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Department'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Department'
+          description: ''
+  /api/v1/hrms/departments/{id}/:
+    get:
+      operationId: v1_hrms_departments_retrieve
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this department.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Department'
+          description: ''
+    patch:
+      operationId: v1_hrms_departments_partial_update
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this department.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDepartment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDepartment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDepartment'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Department'
+          description: ''
+    delete:
+      operationId: v1_hrms_departments_destroy
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this department.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hrms/designations/:
+    get:
+      operationId: v1_hrms_designations_list
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDesignationList'
+          description: ''
+    post:
+      operationId: v1_hrms_designations_create
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Designation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Designation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Designation'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Designation'
+          description: ''
+  /api/v1/hrms/designations/{id}/:
+    get:
+      operationId: v1_hrms_designations_retrieve
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this designation.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Designation'
+          description: ''
+    patch:
+      operationId: v1_hrms_designations_partial_update
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this designation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDesignation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDesignation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDesignation'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Designation'
+          description: ''
+    delete:
+      operationId: v1_hrms_designations_destroy
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this designation.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hrms/documents/:
+    get:
+      operationId: v1_hrms_documents_list
+      description: Own documents (employee) or everyone's (HR). Managers cannot see
+        others' documents.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEmployeeDocumentList'
+          description: ''
+    post:
+      operationId: v1_hrms_documents_create
+      description: Own documents (employee) or everyone's (HR). Managers cannot see
+        others' documents.
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmployeeDocument'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmployeeDocument'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeDocument'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDocument'
+          description: ''
+  /api/v1/hrms/documents/{id}/:
+    get:
+      operationId: v1_hrms_documents_retrieve
+      description: Own documents (employee) or everyone's (HR). Managers cannot see
+        others' documents.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee document.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDocument'
+          description: ''
+    delete:
+      operationId: v1_hrms_documents_destroy
+      description: Own documents (employee) or everyone's (HR). Managers cannot see
+        others' documents.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee document.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hrms/documents/{id}/verify/:
+    post:
+      operationId: v1_hrms_documents_verify_create
+      description: Own documents (employee) or everyone's (HR). Managers cannot see
+        others' documents.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee document.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmployeeDocument'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmployeeDocument'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeDocument'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDocument'
+          description: ''
+  /api/v1/hrms/employees/:
+    get:
+      operationId: v1_hrms_employees_list
+      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEmployeeList'
+          description: ''
+    post:
+      operationId: v1_hrms_employees_create
+      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Employee'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Employee'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Employee'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+          description: ''
+  /api/v1/hrms/employees/{id}/:
+    get:
+      operationId: v1_hrms_employees_retrieve
+      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+          description: ''
+    patch:
+      operationId: v1_hrms_employees_partial_update
+      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEmployee'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEmployee'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEmployee'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+          description: ''
+  /api/v1/hrms/employees/{id}/create-login/:
+    post:
+      operationId: v1_hrms_employees_create_login_create
+      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLogin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateLogin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateLogin'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateLogin'
+          description: ''
+  /api/v1/hrms/employees/{id}/offboard/:
+    post:
+      operationId: v1_hrms_employees_offboard_create
+      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Offboard'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Offboard'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Offboard'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offboard'
+          description: ''
+  /api/v1/hrms/employees/{id}/set-role/:
+    post:
+      operationId: v1_hrms_employees_set_role_create
+      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetRole'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SetRole'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SetRole'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetRole'
+          description: ''
+  /api/v1/hrms/holidays/:
+    get:
+      operationId: v1_hrms_holidays_list
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHolidayList'
+          description: ''
+    post:
+      operationId: v1_hrms_holidays_create
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Holiday'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Holiday'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Holiday'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Holiday'
+          description: ''
+  /api/v1/hrms/holidays/{id}/:
+    get:
+      operationId: v1_hrms_holidays_retrieve
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this holiday.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Holiday'
+          description: ''
+    patch:
+      operationId: v1_hrms_holidays_partial_update
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this holiday.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHoliday'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHoliday'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHoliday'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Holiday'
+          description: ''
+    delete:
+      operationId: v1_hrms_holidays_destroy
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this holiday.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hrms/jobs/:
+    get:
+      operationId: v1_hrms_jobs_list
+      description: Open jobs are visible to everyone in the tenant (internal job board);
+        HR manages them.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedJobPostingList'
+          description: ''
+    post:
+      operationId: v1_hrms_jobs_create
+      description: Open jobs are visible to everyone in the tenant (internal job board);
+        HR manages them.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobPosting'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobPosting'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobPosting'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPosting'
+          description: ''
+  /api/v1/hrms/jobs/{id}/:
+    get:
+      operationId: v1_hrms_jobs_retrieve
+      description: Open jobs are visible to everyone in the tenant (internal job board);
+        HR manages them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this job posting.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPosting'
+          description: ''
+    patch:
+      operationId: v1_hrms_jobs_partial_update
+      description: Open jobs are visible to everyone in the tenant (internal job board);
+        HR manages them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this job posting.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedJobPosting'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedJobPosting'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedJobPosting'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPosting'
+          description: ''
+  /api/v1/hrms/jobs/{id}/close/:
+    post:
+      operationId: v1_hrms_jobs_close_create
+      description: Open jobs are visible to everyone in the tenant (internal job board);
+        HR manages them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this job posting.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobPosting'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobPosting'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobPosting'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPosting'
+          description: ''
+  /api/v1/hrms/jobs/{id}/open/:
+    post:
+      operationId: v1_hrms_jobs_open_create
+      description: Open jobs are visible to everyone in the tenant (internal job board);
+        HR manages them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this job posting.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobPosting'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobPosting'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobPosting'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPosting'
+          description: ''
+  /api/v1/hrms/leave-balances/:
+    get:
+      operationId: v1_hrms_leave_balances_list
+      description: Actions listed in `hr_actions` additionally require the Admin/HR
+        role.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLeaveBalanceList'
+          description: ''
+  /api/v1/hrms/leave-balances/{id}/:
+    get:
+      operationId: v1_hrms_leave_balances_retrieve
+      description: Actions listed in `hr_actions` additionally require the Admin/HR
+        role.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this leave balance.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveBalance'
+          description: ''
+  /api/v1/hrms/leave-balances/allocate/:
+    post:
+      operationId: v1_hrms_leave_balances_allocate_create
+      description: Actions listed in `hr_actions` additionally require the Admin/HR
+        role.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Allocate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Allocate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Allocate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Allocate'
+          description: ''
+  /api/v1/hrms/leave-requests/:
+    get:
+      operationId: v1_hrms_leave_requests_list
+      description: Apply (anyone for themselves), approve/reject (manager of the team,
+        HR), cancel (owner, HR).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLeaveRequestList'
+          description: ''
+    post:
+      operationId: v1_hrms_leave_requests_create
+      description: Apply (anyone for themselves), approve/reject (manager of the team,
+        HR), cancel (owner, HR).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+          description: ''
+  /api/v1/hrms/leave-requests/{id}/:
+    get:
+      operationId: v1_hrms_leave_requests_retrieve
+      description: Apply (anyone for themselves), approve/reject (manager of the team,
+        HR), cancel (owner, HR).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this leave request.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+          description: ''
+  /api/v1/hrms/leave-requests/{id}/approve/:
+    post:
+      operationId: v1_hrms_leave_requests_approve_create
+      description: Apply (anyone for themselves), approve/reject (manager of the team,
+        HR), cancel (owner, HR).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this leave request.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+          description: ''
+  /api/v1/hrms/leave-requests/{id}/cancel/:
+    post:
+      operationId: v1_hrms_leave_requests_cancel_create
+      description: Apply (anyone for themselves), approve/reject (manager of the team,
+        HR), cancel (owner, HR).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this leave request.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+          description: ''
+  /api/v1/hrms/leave-requests/{id}/reject/:
+    post:
+      operationId: v1_hrms_leave_requests_reject_create
+      description: Apply (anyone for themselves), approve/reject (manager of the team,
+        HR), cancel (owner, HR).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this leave request.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+          description: ''
+  /api/v1/hrms/leave-types/:
+    get:
+      operationId: v1_hrms_leave_types_list
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLeaveTypeList'
+          description: ''
+    post:
+      operationId: v1_hrms_leave_types_create
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveType'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveType'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveType'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveType'
+          description: ''
+  /api/v1/hrms/leave-types/{id}/:
+    get:
+      operationId: v1_hrms_leave_types_retrieve
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this leave type.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveType'
+          description: ''
+    patch:
+      operationId: v1_hrms_leave_types_partial_update
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this leave type.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLeaveType'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLeaveType'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLeaveType'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveType'
+          description: ''
+    delete:
+      operationId: v1_hrms_leave_types_destroy
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this leave type.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hrms/locations/:
+    get:
+      operationId: v1_hrms_locations_list
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLocationList'
+          description: ''
+    post:
+      operationId: v1_hrms_locations_create
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Location'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Location'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Location'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+          description: ''
+  /api/v1/hrms/locations/{id}/:
+    get:
+      operationId: v1_hrms_locations_retrieve
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this location.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+          description: ''
+    patch:
+      operationId: v1_hrms_locations_partial_update
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this location.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLocation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLocation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLocation'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+          description: ''
+    delete:
+      operationId: v1_hrms_locations_destroy
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this location.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hrms/me/:
+    get:
+      operationId: v1_hrms_me_retrieve
+      description: Who am I + what can I do. Employees may also edit a few personal
+        fields.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SelfProfile'
+          description: ''
+    patch:
+      operationId: v1_hrms_me_partial_update
+      description: Who am I + what can I do. Employees may also edit a few personal
+        fields.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSelfProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSelfProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSelfProfile'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SelfProfile'
+          description: ''
+  /api/v1/hrms/payslips/:
+    get:
+      operationId: v1_hrms_payslips_list
+      description: HR sees drafts + published. Everyone else sees only their OWN,
+        PUBLISHED payslips.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPayslipList'
+          description: ''
+  /api/v1/hrms/payslips/{id}/:
+    get:
+      operationId: v1_hrms_payslips_retrieve
+      description: HR sees drafts + published. Everyone else sees only their OWN,
+        PUBLISHED payslips.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this payslip.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payslip'
+          description: ''
+  /api/v1/hrms/payslips/generate/:
+    post:
+      operationId: v1_hrms_payslips_generate_create
+      description: HR sees drafts + published. Everyone else sees only their OWN,
+        PUBLISHED payslips.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Generate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Generate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Generate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Generate'
+          description: ''
+  /api/v1/hrms/payslips/publish/:
+    post:
+      operationId: v1_hrms_payslips_publish_create
+      description: HR sees drafts + published. Everyone else sees only their OWN,
+        PUBLISHED payslips.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Period'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Period'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Period'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Period'
+          description: ''
+  /api/v1/hrms/salary-structures/:
+    get:
+      operationId: v1_hrms_salary_structures_list
+      description: HR creates; an employee can read only their own.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSalaryStructureList'
+          description: ''
+    post:
+      operationId: v1_hrms_salary_structures_create
+      description: HR creates; an employee can read only their own.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalaryStructure'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SalaryStructure'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SalaryStructure'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalaryStructure'
+          description: ''
+  /api/v1/hrms/salary-structures/{id}/:
+    get:
+      operationId: v1_hrms_salary_structures_retrieve
+      description: HR creates; an employee can read only their own.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this salary structure.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalaryStructure'
+          description: ''
+  /api/v1/hrms/shifts/:
+    get:
+      operationId: v1_hrms_shifts_list
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedShiftList'
+          description: ''
+    post:
+      operationId: v1_hrms_shifts_create
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Shift'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Shift'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Shift'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shift'
+          description: ''
+  /api/v1/hrms/shifts/{id}/:
+    get:
+      operationId: v1_hrms_shifts_retrieve
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this shift.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shift'
+          description: ''
+    patch:
+      operationId: v1_hrms_shifts_partial_update
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this shift.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedShift'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedShift'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedShift'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shift'
+          description: ''
+    delete:
+      operationId: v1_hrms_shifts_destroy
+      description: 'Simple master data: anyone in the tenant can read, only HR/Admin
+        can write.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this shift.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pmg/projects/:
+    get:
+      operationId: v1_pmg_projects_list
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProjectList'
+          description: ''
+    post:
+      operationId: v1_pmg_projects_create
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Project'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Project'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Project'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: ''
+components:
+  schemas:
+    AccountTypeEnum:
+      enum:
+      - savings
+      - current
+      type: string
+      description: |-
+        * `savings` - Savings
+        * `current` - Current
+    Allocate:
+      type: object
+      properties:
+        year:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+        employee:
+          type: string
+          format: uuid
+      required:
+      - year
+    Applicant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        job:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 160
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 32
+        resume:
+          type: string
+          format: uri
+          nullable: true
+        source:
+          type: string
+          maxLength: 60
+        expected_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status094Enum'
+          readOnly: true
+        notes:
+          type: string
+        employee:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - email
+      - employee
+      - full_name
+      - id
+      - job
+      - status
+      - updated_at
+    Attendance:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee_code:
+          type: string
+          readOnly: true
+        employee_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+        check_in:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        check_out:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        work_minutes:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AttendanceStatusEnum'
+          readOnly: true
+        is_late:
+          type: boolean
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        is_regularized:
+          type: boolean
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+        employee:
+          type: string
+          format: uuid
+          readOnly: true
+        leave_request:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - check_in
+      - check_out
+      - created_at
+      - date
+      - employee
+      - employee_code
+      - employee_name
+      - id
+      - is_late
+      - is_regularized
+      - leave_request
+      - notes
+      - source
+      - status
+      - updated_at
+      - work_minutes
+    AttendanceStatusEnum:
+      enum:
+      - present
+      - half_day
+      - absent
+      - incomplete
+      - on_leave
+      type: string
+      description: |-
+        * `present` - Present
+        * `half_day` - Half day
+        * `absent` - Absent
+        * `incomplete` - Incomplete (missing punch)
+        * `on_leave` - On leave
+    BankDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee:
+          type: string
+          format: uuid
+          description: 'HR only: set for another employee'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        account_holder_name:
+          type: string
+          maxLength: 160
+        bank_name:
+          type: string
+          maxLength: 120
+        account_number:
+          type: string
+          maxLength: 34
+        ifsc_code:
+          type: string
+          maxLength: 20
+        branch:
+          type: string
+          maxLength: 120
+        account_type:
+          $ref: '#/components/schemas/AccountTypeEnum'
+      required:
+      - account_holder_name
+      - account_number
+      - bank_name
+      - created_at
+      - id
+      - ifsc_code
+      - updated_at
+    BiometricDevice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        serial_number:
+          type: string
+          maxLength: 64
+        is_active:
+          type: boolean
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        location:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - created_at
+      - id
+      - last_seen_at
+      - name
+      - updated_at
+    BlankEnum:
+      enum:
+      - ''
+    CalcTypeEnum:
+      enum:
+      - fixed
+      - percent_of_basic
+      type: string
+      description: |-
+        * `fixed` - Fixed monthly amount
+        * `percent_of_basic` - Percent of basic
+    Company:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        legal_name:
+          type: string
+          maxLength: 200
+        registration_number:
+          type: string
+          maxLength: 64
+        tax_id:
+          type: string
+          maxLength: 64
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        address:
+          type: string
+        country:
+          type: string
+          maxLength: 2
+        currency:
+          type: string
+          maxLength: 3
+        timezone:
+          type: string
+          maxLength: 64
+        weekly_off_days: {}
+        is_active:
+          type: boolean
+      required:
+      - created_at
+      - id
+      - name
+      - updated_at
+    CreateLogin:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          default: employee
+      required:
+      - password
+      - username
+    Decision:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+    Department:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        code:
+          type: string
+          maxLength: 20
+        is_active:
+          type: boolean
+        company:
+          type: string
+          format: uuid
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+        head:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - code
+      - company
+      - created_at
+      - id
+      - name
+      - updated_at
+    Designation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        level:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+      required:
+      - created_at
+      - id
+      - name
+      - updated_at
+    Discipline:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        review_checklist:
+          type: array
+          items:
+            type: string
+      required:
+      - key
+      - label
+      - review_checklist
+    DocTypeEnum:
+      enum:
+      - id_proof
+      - address_proof
+      - offer_letter
+      - contract
+      - certificate
+      - other
+      type: string
+      description: |-
+        * `id_proof` - ID proof
+        * `address_proof` - Address proof
+        * `offer_letter` - Offer letter
+        * `contract` - Contract
+        * `certificate` - Certificate
+        * `other` - Other
+    Employee:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        department_name:
+          type: string
+          readOnly: true
+        designation_name:
+          type: string
+          readOnly: true
+        manager_name:
+          type: string
+          readOnly: true
+        role:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        employee_code:
+          type: string
+          maxLength: 32
+        first_name:
+          type: string
+          maxLength: 80
+        last_name:
+          type: string
+          maxLength: 80
+        work_email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        personal_email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        gender:
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        address:
+          type: string
+        emergency_contact_name:
+          type: string
+          maxLength: 120
+        emergency_contact_phone:
+          type: string
+          maxLength: 32
+        employment_type:
+          $ref: '#/components/schemas/EmploymentTypeEnum'
+        status:
+          $ref: '#/components/schemas/EmployeeStatusEnum'
+        date_of_joining:
+          type: string
+          format: date
+        probation_end_date:
+          type: string
+          format: date
+          nullable: true
+        date_of_leaving:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        user:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        company:
+          type: string
+          format: uuid
+        department:
+          type: string
+          format: uuid
+          nullable: true
+        designation:
+          type: string
+          format: uuid
+          nullable: true
+        location:
+          type: string
+          format: uuid
+          nullable: true
+        shift:
+          type: string
+          format: uuid
+          nullable: true
+        reports_to:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - company
+      - created_at
+      - date_of_joining
+      - date_of_leaving
+      - department_name
+      - designation_name
+      - employee_code
+      - first_name
+      - full_name
+      - id
+      - manager_name
+      - role
+      - updated_at
+      - user
+    EmployeeDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee:
+          type: string
+          format: uuid
+          description: 'HR only: upload on behalf of'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        doc_type:
+          $ref: '#/components/schemas/DocTypeEnum'
+        title:
+          type: string
+          maxLength: 200
+        file:
+          type: string
+          format: uri
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+        is_verified:
+          type: boolean
+          readOnly: true
+        uploaded_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - file
+      - id
+      - is_verified
+      - title
+      - updated_at
+      - uploaded_by
+    EmployeeStatusEnum:
+      enum:
+      - probation
+      - active
+      - on_notice
+      - resigned
+      - terminated
+      type: string
+      description: |-
+        * `probation` - Probation
+        * `active` - Active
+        * `on_notice` - On notice
+        * `resigned` - Resigned
+        * `terminated` - Terminated
+    EmploymentTypeEnum:
+      enum:
+      - full_time
+      - part_time
+      - contract
+      - intern
+      type: string
+      description: |-
+        * `full_time` - Full time
+        * `part_time` - Part time
+        * `contract` - Contract
+        * `intern` - Intern
+    GenderEnum:
+      enum:
+      - male
+      - female
+      - other
+      type: string
+      description: |-
+        * `male` - Male
+        * `female` - Female
+        * `other` - Other
+    Generate:
+      type: object
+      properties:
+        year:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+        month:
+          type: integer
+          maximum: 12
+          minimum: 1
+        employees:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - month
+      - year
+    Hire:
+      type: object
+      properties:
+        employee_code:
+          type: string
+          maxLength: 32
+        date_of_joining:
+          type: string
+          format: date
+        company:
+          type: string
+          format: uuid
+        department:
+          type: string
+          format: uuid
+        designation:
+          type: string
+          format: uuid
+        location:
+          type: string
+          format: uuid
+        shift:
+          type: string
+          format: uuid
+        reports_to:
+          type: string
+          format: uuid
+        employment_type:
+          allOf:
+          - $ref: '#/components/schemas/EmploymentTypeEnum'
+          default: full_time
+      required:
+      - company
+      - date_of_joining
+      - employee_code
+    Holiday:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+          maxLength: 120
+        is_optional:
+          type: boolean
+        company:
+          type: string
+          format: uuid
+      required:
+      - company
+      - created_at
+      - date
+      - id
+      - name
+      - updated_at
+    JobPosting:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        employment_type:
+          type: string
+          maxLength: 20
+        openings:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        description:
+          type: string
+        requirements:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/JobPostingStatusEnum'
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        closes_on:
+          type: string
+          format: date
+          nullable: true
+        department:
+          type: string
+          format: uuid
+          nullable: true
+        designation:
+          type: string
+          format: uuid
+          nullable: true
+        location:
+          type: string
+          format: uuid
+          nullable: true
+        hiring_manager:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - created_at
+      - id
+      - opened_at
+      - status
+      - title
+      - updated_at
+    JobPostingStatusEnum:
+      enum:
+      - draft
+      - open
+      - closed
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `open` - Open
+        * `closed` - Closed
+    KindEnum:
+      enum:
+      - earning
+      - deduction
+      type: string
+      description: |-
+        * `earning` - Earning
+        * `deduction` - Deduction
+    LeaveBalance:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        available:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          readOnly: true
+        leave_type_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        year:
+          type: integer
+          readOnly: true
+        allocated:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          readOnly: true
+        carried_forward:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          readOnly: true
+        used:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          readOnly: true
+        pending:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          readOnly: true
+        employee:
+          type: string
+          format: uuid
+          readOnly: true
+        leave_type:
+          type: string
+          format: uuid
+          readOnly: true
+      required:
+      - allocated
+      - available
+      - carried_forward
+      - created_at
+      - employee
+      - id
+      - leave_type
+      - leave_type_name
+      - pending
+      - updated_at
+      - used
+      - year
+    LeaveRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee:
+          type: string
+          format: uuid
+          description: 'HR only: apply on behalf of'
+        employee_name:
+          type: string
+          readOnly: true
+        leave_type_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        is_half_day:
+          type: boolean
+        days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          readOnly: true
+        reason:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/LeaveRequestStatusEnum'
+          readOnly: true
+        decided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        decision_note:
+          type: string
+          readOnly: true
+        leave_type:
+          type: string
+          format: uuid
+        decided_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - days
+      - decided_at
+      - decided_by
+      - decision_note
+      - employee_name
+      - end_date
+      - id
+      - leave_type
+      - leave_type_name
+      - start_date
+      - status
+      - updated_at
+    LeaveRequestStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `cancelled` - Cancelled
+    LeaveType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        code:
+          type: string
+          maxLength: 10
+        annual_quota:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        is_paid:
+          type: boolean
+        allow_half_day:
+          type: boolean
+        carry_forward:
+          type: boolean
+        max_carry_forward:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        is_active:
+          type: boolean
+      required:
+      - code
+      - created_at
+      - id
+      - name
+      - updated_at
+    Location:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        address:
+          type: string
+        city:
+          type: string
+          maxLength: 80
+        state:
+          type: string
+          maxLength: 80
+        country:
+          type: string
+          maxLength: 2
+        is_active:
+          type: boolean
+        company:
+          type: string
+          format: uuid
+      required:
+      - company
+      - created_at
+      - id
+      - name
+      - updated_at
+    Move:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/Status094Enum'
+      required:
+      - status
+    Offboard:
+      type: object
+      properties:
+        date_of_leaving:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/OffboardStatusEnum'
+      required:
+      - date_of_leaving
+      - status
+    OffboardStatusEnum:
+      enum:
+      - resigned
+      - terminated
+      type: string
+      description: |-
+        * `resigned` - resigned
+        * `terminated` - terminated
+    PaginatedApplicantList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Applicant'
+    PaginatedAttendanceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attendance'
+    PaginatedBankDetailList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BankDetail'
+    PaginatedBiometricDeviceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BiometricDevice'
+    PaginatedCompanyList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Company'
+    PaginatedDepartmentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Department'
+    PaginatedDesignationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Designation'
+    PaginatedEmployeeDocumentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmployeeDocument'
+    PaginatedEmployeeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Employee'
+    PaginatedHolidayList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Holiday'
+    PaginatedJobPostingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobPosting'
+    PaginatedLeaveBalanceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveBalance'
+    PaginatedLeaveRequestList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveRequest'
+    PaginatedLeaveTypeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveType'
+    PaginatedLocationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
+    PaginatedPayslipList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payslip'
+    PaginatedProjectList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+    PaginatedRegularizationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Regularization'
+    PaginatedSalaryStructureList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalaryStructure'
+    PaginatedShiftList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shift'
+    PatchedBiometricDevice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        serial_number:
+          type: string
+          maxLength: 64
+        is_active:
+          type: boolean
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        location:
+          type: string
+          format: uuid
+          nullable: true
+    PatchedCompany:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        legal_name:
+          type: string
+          maxLength: 200
+        registration_number:
+          type: string
+          maxLength: 64
+        tax_id:
+          type: string
+          maxLength: 64
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        address:
+          type: string
+        country:
+          type: string
+          maxLength: 2
+        currency:
+          type: string
+          maxLength: 3
+        timezone:
+          type: string
+          maxLength: 64
+        weekly_off_days: {}
+        is_active:
+          type: boolean
+    PatchedDepartment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        code:
+          type: string
+          maxLength: 20
+        is_active:
+          type: boolean
+        company:
+          type: string
+          format: uuid
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+        head:
+          type: string
+          format: uuid
+          nullable: true
+    PatchedDesignation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        level:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+    PatchedEmployee:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        department_name:
+          type: string
+          readOnly: true
+        designation_name:
+          type: string
+          readOnly: true
+        manager_name:
+          type: string
+          readOnly: true
+        role:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        employee_code:
+          type: string
+          maxLength: 32
+        first_name:
+          type: string
+          maxLength: 80
+        last_name:
+          type: string
+          maxLength: 80
+        work_email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        personal_email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          maxLength: 32
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        gender:
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        address:
+          type: string
+        emergency_contact_name:
+          type: string
+          maxLength: 120
+        emergency_contact_phone:
+          type: string
+          maxLength: 32
+        employment_type:
+          $ref: '#/components/schemas/EmploymentTypeEnum'
+        status:
+          $ref: '#/components/schemas/EmployeeStatusEnum'
+        date_of_joining:
+          type: string
+          format: date
+        probation_end_date:
+          type: string
+          format: date
+          nullable: true
+        date_of_leaving:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        user:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        company:
+          type: string
+          format: uuid
+        department:
+          type: string
+          format: uuid
+          nullable: true
+        designation:
+          type: string
+          format: uuid
+          nullable: true
+        location:
+          type: string
+          format: uuid
+          nullable: true
+        shift:
+          type: string
+          format: uuid
+          nullable: true
+        reports_to:
+          type: string
+          format: uuid
+          nullable: true
+    PatchedHoliday:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+          maxLength: 120
+        is_optional:
+          type: boolean
+        company:
+          type: string
+          format: uuid
+    PatchedJobPosting:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        employment_type:
+          type: string
+          maxLength: 20
+        openings:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        description:
+          type: string
+        requirements:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/JobPostingStatusEnum'
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        closes_on:
+          type: string
+          format: date
+          nullable: true
+        department:
+          type: string
+          format: uuid
+          nullable: true
+        designation:
+          type: string
+          format: uuid
+          nullable: true
+        location:
+          type: string
+          format: uuid
+          nullable: true
+        hiring_manager:
+          type: string
+          format: uuid
+          nullable: true
+    PatchedLeaveType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        code:
+          type: string
+          maxLength: 10
+        annual_quota:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        is_paid:
+          type: boolean
+        allow_half_day:
+          type: boolean
+        carry_forward:
+          type: boolean
+        max_carry_forward:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        is_active:
+          type: boolean
+    PatchedLocation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        address:
+          type: string
+        city:
+          type: string
+          maxLength: 80
+        state:
+          type: string
+          maxLength: 80
+        country:
+          type: string
+          maxLength: 2
+        is_active:
+          type: boolean
+        company:
+          type: string
+          format: uuid
+    PatchedSelfProfile:
+      type: object
+      properties:
+        phone:
+          type: string
+        personal_email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        address:
+          type: string
+        emergency_contact_name:
+          type: string
+        emergency_contact_phone:
+          type: string
+    PatchedShift:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        grace_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        full_day_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        half_day_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+    Payslip:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee_code:
+          type: string
+          readOnly: true
+        employee_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        period_year:
+          type: integer
+          readOnly: true
+        period_month:
+          type: integer
+          readOnly: true
+        total_days:
+          type: integer
+          readOnly: true
+        paid_days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          readOnly: true
+        lop_days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          readOnly: true
+        gross_earnings:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        total_deductions:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        net_pay:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        breakdown:
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PayslipStatusEnum'
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        employee:
+          type: string
+          format: uuid
+          readOnly: true
+      required:
+      - breakdown
+      - created_at
+      - employee
+      - employee_code
+      - employee_name
+      - gross_earnings
+      - id
+      - lop_days
+      - net_pay
+      - paid_days
+      - period_month
+      - period_year
+      - published_at
+      - status
+      - total_days
+      - total_deductions
+      - updated_at
+    PayslipStatusEnum:
+      enum:
+      - draft
+      - published
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
+    Period:
+      type: object
+      properties:
+        year:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+        month:
+          type: integer
+          maximum: 12
+          minimum: 1
+      required:
+      - month
+      - year
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 32
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ProjectStatusEnum'
+          readOnly: true
+        start_date:
+          type: string
+          format: date
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - id
+      - name
+      - status
+    ProjectStatusEnum:
+      enum:
+      - planned
+      - active
+      - on_hold
+      - completed
+      type: string
+      description: |-
+        * `planned` - Planned
+        * `active` - Active
+        * `on_hold` - On hold
+        * `completed` - Completed
+    PunchBatch:
+      type: object
+      properties:
+        punches:
+          type: array
+          items:
+            $ref: '#/components/schemas/PunchRow'
+      required:
+      - punches
+    PunchRow:
+      type: object
+      properties:
+        employee_code:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+          description: ISO-8601 WITH timezone offset
+      required:
+      - employee_code
+      - timestamp
+    Regularization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee:
+          type: string
+          format: uuid
+          description: 'HR only: request on behalf of'
+        employee_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        date:
+          type: string
+          format: date
+        requested_check_in:
+          type: string
+          format: date-time
+        requested_check_out:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        status:
+          allOf:
+          - $ref: '#/components/schemas/RegularizationStatusEnum'
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        review_note:
+          type: string
+          readOnly: true
+        reviewed_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - date
+      - employee_name
+      - id
+      - reason
+      - requested_check_in
+      - requested_check_out
+      - review_note
+      - reviewed_at
+      - reviewed_by
+      - status
+      - updated_at
+    RegularizationStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `approved` - Approved
+        * `rejected` - Rejected
+    RoleEnum:
+      enum:
+      - admin
+      - hr
+      - manager
+      - employee
+      type: string
+      description: |-
+        * `admin` - Admin
+        * `hr` - HR
+        * `manager` - Manager
+        * `employee` - Employee
+    SalaryComponent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        calc_type:
+          $ref: '#/components/schemas/CalcTypeEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - id
+      - kind
+      - name
+    SalaryStructure:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee:
+          type: string
+          format: uuid
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalaryComponent'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        effective_from:
+          type: string
+          format: date
+        basic:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - basic
+      - created_at
+      - effective_from
+      - employee
+      - id
+      - updated_at
+    SelfProfile:
+      type: object
+      properties:
+        phone:
+          type: string
+        personal_email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        address:
+          type: string
+        emergency_contact_name:
+          type: string
+        emergency_contact_phone:
+          type: string
+    SetRole:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - role
+    Shift:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+        grace_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        full_day_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        half_day_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_active:
+          type: boolean
+      required:
+      - created_at
+      - id
+      - name
+      - updated_at
+    SourceEnum:
+      enum:
+      - punch
+      - manual
+      - leave
+      type: string
+      description: |-
+        * `punch` - Punches
+        * `manual` - Regularization
+        * `leave` - Leave
+    Status094Enum:
+      enum:
+      - applied
+      - screening
+      - interview
+      - offered
+      - hired
+      - rejected
+      type: string
+      description: |-
+        * `applied` - Applied
+        * `screening` - Screening
+        * `interview` - Interview
+        * `offered` - Offered
+        * `hired` - Hired
+        * `rejected` - Rejected
+    TokenObtainPair:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - password
+      - refresh
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+  securitySchemes:
+    DeviceKey:
+      type: apiKey
+      in: header
+      name: X-Device-Key
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

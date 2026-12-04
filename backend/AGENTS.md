@@ -1,0 +1,9 @@
+# Backend rules (see root AGENTS.md first)
+- Module layout: api/v1/{views,serializers,urls}.py, models/, services/, selectors/, events/{published,handlers}.py, interfaces.py, tasks.py, tests/.
+- Copy `modules/pmg/` as the reference implementation of a feature (model -> service -> selector -> API -> tests).
+- Services take keyword-only args, are `@transaction.atomic`, raise `DomainError` for rule violations.
+- Tests: use fixtures `tenant`, `other_tenant`, `user` from `conftest.py`; always include a tenant-isolation test for new models.
+- Serializers: for explicit related fields pass the MANAGER, never a queryset: `queryset=Employee.objects`
+  (NOT `Employee.objects.all()`). The tenant-scoped queryset must be evaluated per request; a queryset built at
+  import time is frozen empty and every lookup fails with "object does not exist".
+- Role rules live in ONE place: `modules/hrms/access.py` (scope_team, scope_self, can_decide_for, can_act_for). Never re-implement them in views.

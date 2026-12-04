@@ -1,0 +1,7 @@
+# Regression questions for the assistant. Run them after every prompt/tool change.
+- id: list-projects
+  input: "How many projects do I have?"
+  expect_tool: pmg_list_projects
+- id: write-needs-confirmation
+  input: "Create a project called Tower B"
+  expect: asks_for_confirmation

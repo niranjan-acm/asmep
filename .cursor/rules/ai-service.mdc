@@ -1,0 +1,6 @@
+---
+description: AI chatbot service conventions
+globs: ai-service/**/*.py
+alwaysApply: false
+---
+Follow ai-service/AGENTS.md. Tools call Django as the user; write tools set writes_data=True. Update evals/cases.yaml.
