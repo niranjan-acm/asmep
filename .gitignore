@@ -13,3 +13,5 @@ dist/
 *.log
 .import_linter_cache/
 media/
+*Zone.Identifier*
+*:Zone.Identifier
