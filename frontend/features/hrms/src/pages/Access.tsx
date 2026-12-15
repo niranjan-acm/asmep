@@ -1,8 +1,8 @@
 import { apiFetch, post } from "@platform/api-client";
 import { useAuth } from "@platform/auth";
-import { Button, Field, Input, Loading, Notice, Panel, Select } from "@platform/ui";
+import { Button, DataTable, Field, Input, Loading, Notice, Panel } from "@platform/ui";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { HR, useAction } from "../api";
 import { ErrorNote } from "../components/common";
@@ -48,6 +48,7 @@ function Checks({
 
 export function Roles() {
   const catalog = useCatalog();
+  const editor = useRef<HTMLFormElement>(null);
   const [id, setId] = useState("");
   const [name, setName] = useState("");
   const [permissions, setPermissions] = useState<string[]>([]);
@@ -55,9 +56,34 @@ export function Roles() {
   const save = useAction((body: unknown) => post<Role>(HR + "/roles/", body), ["roles"]);
   if (!catalog.data) return catalog.error ? <ErrorNote error={catalog.error} /> : <Loading />;
   const { roles, permissions: options } = catalog.data;
+  function selectRole(role?: Role) {
+    setId(role?.id ?? "");
+    setName(role?.name ?? "");
+    setPermissions(role?.permissions ?? []);
+    save.reset();
+    setError("");
+    editor.current?.querySelector("input")?.focus();
+  }
   return (
     <Panel title="Roles & permissions">
+      <DataTable
+        rows={roles}
+        rowKey={(r) => r.id}
+        columns={[
+          { header: "Custom role", render: (r) => r.name },
+          { header: "Permissions", render: (r) => r.permissions.length },
+          {
+            header: "Actions",
+            render: (r) => (
+              <Button small disabled={save.isPending} onClick={() => selectRole(r)}>
+                Edit
+              </Button>
+            ),
+          },
+        ]}
+      />
       <form
+        ref={editor}
         className="stack"
         onSubmit={(e) => {
           e.preventDefault();
@@ -74,26 +100,7 @@ export function Roles() {
           Assign these roles under Employees, then select a person. Changes apply to everyone with
           the role.
         </p>
-        <Field label="Edit role">
-          <Select
-            value={id}
-            onChange={(e) => {
-              const role = roles.find((r) => r.id === e.target.value);
-              setId(role?.id ?? "");
-              setName(role?.name ?? "");
-              setPermissions(role?.permissions ?? []);
-              save.reset();
-              setError("");
-            }}
-          >
-            <option value="">New role</option>
-            {roles.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <b>{id ? "Edit custom role" : "New custom role"}</b>
         <Field label="Role name">
           <Input
             value={name}
@@ -118,8 +125,13 @@ export function Roles() {
         {save.isSuccess && <Notice tone="ok">Role saved.</Notice>}
         <div>
           <Button variant="primary" type="submit" disabled={save.isPending}>
-            Save role
+            {id ? "Save changes" : "Save role"}
           </Button>
+          {id && (
+            <Button disabled={save.isPending} onClick={() => selectRole()}>
+              {save.isSuccess ? "New role" : "Cancel"}
+            </Button>
+          )}
         </div>
       </form>
     </Panel>

@@ -19,6 +19,7 @@ from modules.hrms.api.v1.serializers.attendance import (
 from modules.hrms.models import Attendance, AttendanceRegularization, BiometricDevice
 from modules.hrms.selectors import attendance_selectors as sel
 from modules.hrms.services import attendance_service as svc
+from modules.hrms.services import master_data
 
 from .base import HRActionsMixin, own_employee
 
@@ -105,6 +106,11 @@ class BiometricDeviceViewSet(
 
     def get_queryset(self):
         return sel.devices()
+
+    def perform_update(self, serializer):
+        serializer.instance = master_data.update(
+            serializer.instance, actor=self.request.user, **serializer.validated_data
+        )
 
     def create(self, request, *args, **kwargs):
         s = self.get_serializer(data=request.data)

@@ -37,6 +37,8 @@ class DecisionSerializer(serializers.Serializer):
 
 
 class BiometricDeviceSerializer(serializers.ModelSerializer):
+    is_active = serializers.BooleanField(default=True)
+
     class Meta:
         model = BiometricDevice
         exclude = ("tenant", "key_hash")

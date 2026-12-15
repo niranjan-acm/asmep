@@ -3282,6 +3282,9 @@ components:
           type: string
           format: uuid
           readOnly: true
+        is_active:
+          type: boolean
+          default: true
         created_at:
           type: string
           format: date-time
@@ -3296,8 +3299,6 @@ components:
         serial_number:
           type: string
           maxLength: 64
-        is_active:
-          type: boolean
         last_seen_at:
           type: string
           format: date-time
@@ -4683,6 +4684,9 @@ components:
           type: string
           format: uuid
           readOnly: true
+        is_active:
+          type: boolean
+          default: true
         created_at:
           type: string
           format: date-time
@@ -4697,8 +4701,6 @@ components:
         serial_number:
           type: string
           maxLength: 64
-        is_active:
-          type: boolean
         last_seen_at:
           type: string
           format: date-time

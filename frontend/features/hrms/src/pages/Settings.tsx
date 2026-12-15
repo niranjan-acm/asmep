@@ -1,113 +1,381 @@
-import { post } from "@platform/api-client";
-import { Button, Check, DataTable, Field, Input, Notice, PageHeader, Panel, Select, StatusBadge, Tabs, type Column } from "@platform/ui";
-import { useState, type FormEvent } from "react";
+import { apiFetch, patch, post } from "@platform/api-client";
+import {
+  Button,
+  Check,
+  DataTable,
+  Field,
+  Input,
+  Notice,
+  PageHeader,
+  Panel,
+  Select,
+  StatusBadge,
+  Tabs,
+  type Column,
+} from "@platform/ui";
+import { useRef, useState, type FormEvent } from "react";
 
 import { HR, useAction, useList } from "../api";
 import { ErrorNote, RequireHr } from "../components/common";
 import { fmtTime } from "../format";
-import type { Company, Device, Named } from "../types";
+import { masterSchema } from "../schemas/master";
+import type { Named } from "../types";
 
-interface FieldDef { key: string; label: string; type?: "text" | "number" | "time" | "date" | "checkbox" | "company"; initial?: string | boolean }
-interface MasterDef { label: string; resource: string; fields: FieldDef[]; columns: string[] }
+interface FieldDef {
+  key: string;
+  label: string;
+  type?: "text" | "number" | "time" | "date" | "checkbox" | "company" | "location";
+  optional?: boolean;
+  step?: number;
+  initial?: string | boolean;
+}
+interface MasterDef {
+  label: string;
+  resource: string;
+  fields: FieldDef[];
+  columns: string[];
+}
 
 const MASTERS: Record<string, MasterDef> = {
-  departments: { label: "Departments", resource: "departments", columns: ["name", "code"], fields: [{ key: "company", label: "Company", type: "company" }, { key: "name", label: "Name" }, { key: "code", label: "Code" }] },
-  designations: { label: "Designations", resource: "designations", columns: ["name", "level"], fields: [{ key: "name", label: "Name" }, { key: "level", label: "Level", type: "number", initial: "1" }] },
-  locations: { label: "Locations", resource: "locations", columns: ["name", "city"], fields: [{ key: "company", label: "Company", type: "company" }, { key: "name", label: "Name" }, { key: "city", label: "City" }] },
-  shifts: { label: "Shifts", resource: "shifts", columns: ["name", "start_time", "end_time", "grace_minutes"], fields: [{ key: "name", label: "Name" }, { key: "start_time", label: "Starts", type: "time", initial: "09:00" }, { key: "end_time", label: "Ends", type: "time", initial: "18:00" }, { key: "grace_minutes", label: "Grace (minutes)", type: "number", initial: "10" }] },
-  "leave-types": { label: "Leave types", resource: "leave-types", columns: ["name", "code", "annual_quota", "is_paid"], fields: [{ key: "name", label: "Name" }, { key: "code", label: "Code" }, { key: "annual_quota", label: "Days per year", type: "number", initial: "0" }, { key: "is_paid", label: "Paid leave", type: "checkbox", initial: true }, { key: "allow_half_day", label: "Allow half days", type: "checkbox", initial: true }] },
-  holidays: { label: "Holidays", resource: "holidays", columns: ["date", "name"], fields: [{ key: "company", label: "Company", type: "company" }, { key: "date", label: "Date", type: "date" }, { key: "name", label: "Name" }] },
+  departments: {
+    label: "Departments",
+    resource: "departments",
+    columns: ["name", "code"],
+    fields: [
+      { key: "company", label: "Company", type: "company" },
+      { key: "name", label: "Name" },
+      { key: "code", label: "Code" },
+    ],
+  },
+  designations: {
+    label: "Designations",
+    resource: "designations",
+    columns: ["name", "level"],
+    fields: [
+      { key: "name", label: "Name" },
+      { key: "level", label: "Level", type: "number", initial: "1" },
+    ],
+  },
+  locations: {
+    label: "Locations",
+    resource: "locations",
+    columns: ["name", "city"],
+    fields: [
+      { key: "company", label: "Company", type: "company" },
+      { key: "name", label: "Name" },
+      { key: "city", label: "City", optional: true },
+      { key: "state", label: "State", optional: true },
+      { key: "address", label: "Address", optional: true },
+      { key: "country", label: "Country code", initial: "IN" },
+    ],
+  },
+  shifts: {
+    label: "Shifts",
+    resource: "shifts",
+    columns: ["name", "start_time", "end_time", "grace_minutes"],
+    fields: [
+      { key: "name", label: "Name" },
+      { key: "start_time", label: "Starts", type: "time", initial: "09:00" },
+      { key: "end_time", label: "Ends", type: "time", initial: "18:00" },
+      { key: "grace_minutes", label: "Grace (minutes)", type: "number", initial: "10" },
+      { key: "full_day_minutes", label: "Full day (minutes)", type: "number", initial: "480" },
+      { key: "half_day_minutes", label: "Half day (minutes)", type: "number", initial: "240" },
+    ],
+  },
+  "leave-types": {
+    label: "Leave types",
+    resource: "leave-types",
+    columns: ["name", "code", "annual_quota", "is_paid"],
+    fields: [
+      { key: "name", label: "Name" },
+      { key: "code", label: "Code" },
+      { key: "annual_quota", label: "Days per year", step: 0.1, type: "number", initial: "0" },
+      { key: "is_paid", label: "Paid leave", type: "checkbox", initial: true },
+      { key: "allow_half_day", label: "Allow half days", type: "checkbox", initial: true },
+      { key: "carry_forward", label: "Carry forward", type: "checkbox" },
+      {
+        key: "max_carry_forward",
+        label: "Maximum carry forward",
+        type: "number",
+        step: 0.1,
+        initial: "0",
+      },
+    ],
+  },
+  holidays: {
+    label: "Holidays",
+    resource: "holidays",
+    columns: ["date", "name"],
+    fields: [
+      { key: "company", label: "Company", type: "company" },
+      { key: "date", label: "Date", type: "date" },
+      { key: "name", label: "Name" },
+      { key: "is_optional", label: "Optional holiday", type: "checkbox" },
+    ],
+  },
+  devices: {
+    label: "Biometric devices",
+    resource: "biometric-devices",
+    columns: ["name", "serial_number", "last_seen_at"],
+    fields: [
+      { key: "name", label: "Device name" },
+      { key: "serial_number", label: "Serial number", optional: true },
+      { key: "location", label: "Location", type: "location", optional: true },
+    ],
+  },
 };
 
-type Row = Record<string, unknown> & { id: string };
+type Row = Record<string, unknown> & { id: string; name: string; api_key?: string };
 
 function MasterManager({ def }: { def: MasterDef }) {
+  const device = def.resource === "biometric-devices";
+  const active = def.resource !== "holidays";
+  const fields: FieldDef[] = [...def.fields];
   const rows = useList<Row>(def.resource);
-  const companies = useList<Company>("companies");
-  const blank = () => Object.fromEntries(def.fields.map((f) => [f.key, f.initial ?? (f.type === "checkbox" ? false : "")]));
-  const [form, setForm] = useState<Record<string, unknown>>(blank());
-  const create = useAction((v: object) => post(`${HR}/${def.resource}/`, v), [def.resource]);
-  const remove = useAction((id: string) => fetchDelete(`${HR}/${def.resource}/${id}/`), [def.resource]);
+  const companies = useList<Named>(
+    "companies",
+    {},
+    fields.some((f) => f.type === "company"),
+  );
+  const locations = useList<Named>("locations", {}, device);
+  const [editing, setEditing] = useState<Row | null>(null);
+  const [form, setForm] = useState<Record<string, string | boolean>>({});
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [apiKey, setApiKey] = useState("");
+  const editor = useRef<HTMLDivElement>(null);
+  if (active && editing) fields.push({ key: "is_active", label: "Active", type: "checkbox" });
+  const url = HR + "/" + def.resource + "/";
+  const save = useAction(
+    ({ id, body }: { id?: string; body: object }) =>
+      id ? patch<Row>(url + id + "/", body) : post<Row>(url, body),
+    [def.resource],
+  );
+  const remove = useAction(
+    (id: string) => apiFetch<null>(url + id + "/", { method: "DELETE" }),
+    [def.resource],
+  );
 
-  const cols: Column<Row>[] = def.columns.map((c) => ({
-    header: c.replace(/_/g, " "),
-    render: (r) => (typeof r[c] === "boolean" ? (r[c] ? "Yes" : "No") : String(r[c] ?? "—")),
-  }));
-  cols.push({ header: "", render: (r) => <Button small variant="danger" onClick={() => confirm("Remove this record? Records in use are only deactivated.") && remove.mutate(r.id)}>Remove</Button> });
+  function select(row: Row | null) {
+    setEditing(row);
+    setForm({});
+    setError("");
+    setMessage("");
+    setApiKey("");
+    save.reset();
+    remove.reset();
+    if (row)
+      requestAnimationFrame(() => {
+        editor.current?.scrollIntoView({ block: "nearest" });
+        editor.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+      });
+  }
+
+  function initial(field: FieldDef) {
+    const value = editing ? editing[field.key] : field.initial;
+    if (field.type === "checkbox") return Boolean(value);
+    return String(value ?? "");
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const body = Object.fromEntries(Object.entries(form).filter(([, v]) => v !== ""));
-    create.mutate(body, { onSuccess: () => setForm(blank()) });
+    const body: Record<string, unknown> = {};
+    for (const field of fields) {
+      const value = form[field.key] ?? initial(field);
+      if (editing && value === initial(field)) continue;
+      body[field.key] = field.type === "location" && value === "" ? null : value;
+    }
+    const parsed = masterSchema.safeParse(body);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0].message);
+      return;
+    }
+    setError("");
+    setMessage("");
+    save.mutate(
+      { id: editing?.id, body: parsed.data },
+      {
+        onSuccess: (result) => {
+          select(null);
+          setMessage(result.name + (editing ? " updated." : " added."));
+          setApiKey(result.api_key ?? "");
+        },
+      },
+    );
   }
 
+  const busy = save.isPending || remove.isPending;
+  const cols: Column<Row>[] = def.columns.map((key) => ({
+    header: key.replace(/_/g, " "),
+    render: (row) =>
+      key === "last_seen_at"
+        ? row[key]
+          ? fmtTime(String(row[key]))
+          : "Never"
+        : typeof row[key] === "boolean"
+          ? row[key]
+            ? "Yes"
+            : "No"
+          : String(row[key] ?? ""),
+  }));
+  if (active)
+    cols.push({
+      header: "Status",
+      render: (row) => <StatusBadge status={row.is_active ? "active" : "inactive"} />,
+    });
+  cols.push({
+    header: "Actions",
+    render: (row) => (
+      <div className="row">
+        <Button small disabled={busy} onClick={() => select(row)}>
+          Edit
+        </Button>
+        {!device && (!active || !!row.is_active) && (
+          <Button
+            small
+            variant="danger"
+            disabled={busy || !!editing}
+            onClick={() => {
+              if (confirm((active ? "Deactivate " : "Remove ") + row.name + "?")) {
+                setMessage("");
+                remove.mutate(row.id);
+              }
+            }}
+          >
+            {active ? "Deactivate" : "Remove"}
+          </Button>
+        )}
+      </div>
+    ),
+  });
+
   return (
     <div className="stack">
+      {message && <Notice tone="ok">{message}</Notice>}
+      {apiKey && (
+        <Notice tone="warn">
+          Copy this device key now. It is shown only once. <b>{apiKey}</b>
+          <br />
+          Use the <code>X-Device-Key</code> header at <code>/api/v1/hrms/biometric/punches/</code>.
+        </Notice>
+      )}
       <Panel flush>
-        <ErrorNote error={remove.error} />
-        <DataTable rows={rows.data ?? []} rowKey={(r) => r.id} columns={cols} empty={<p className="empty">Nothing added yet.</p>} />
+        <ErrorNote error={rows.error ?? remove.error} />
+        <DataTable
+          rows={rows.data ?? []}
+          rowKey={(r) => r.id}
+          columns={cols}
+          empty={<p className="empty">Nothing added yet.</p>}
+        />
       </Panel>
-      <Panel title={`Add to ${def.label.toLowerCase()}`}>
-        <form className="stack" onSubmit={submit}>
-          <ErrorNote error={create.error} />
-          <div className="grid-form">
-            {def.fields.map((f) => f.type === "checkbox" ? (
-              <Check key={f.key} label={f.label} checked={!!form[f.key]} onChange={(e) => setForm({ ...form, [f.key]: e.target.checked })} />
-            ) : f.type === "company" ? (
-              <Field key={f.key} label={f.label}>
-                <Select value={String(form[f.key] ?? "")} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} required>
-                  <option value="">Select…</option>{companies.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </Select>
-              </Field>
-            ) : (
-              <Field key={f.key} label={f.label}><Input type={f.type ?? "text"} value={String(form[f.key] ?? "")} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} required={f.key !== "city"} /></Field>
-            ))}
-          </div>
-          <div><Button variant="primary" type="submit" disabled={create.isPending}>Add</Button></div>
-        </form>
-      </Panel>
-    </div>
-  );
-}
-
-import { apiFetch } from "@platform/api-client";
-const fetchDelete = (path: string) => apiFetch<null>(path, { method: "DELETE" });
-
-function Devices() {
-  const devices = useList<Device>("biometric-devices");
-  const [name, setName] = useState("");
-  const [key, setKey] = useState<string | null>(null);
-  const create = useAction((v: object) => post<Device & { api_key: string }>(`${HR}/biometric-devices/`, v), ["biometric-devices"]);
-  return (
-    <div className="stack">
-      <Panel flush>
-        <DataTable rows={devices.data ?? []} rowKey={(r) => r.id} empty={<p className="empty">No devices registered.</p>} columns={[
-          { header: "Name", render: (r) => <b>{r.name}</b> },
-          { header: "Last seen", render: (r) => (r.last_seen_at ? fmtTime(r.last_seen_at) : "Never") },
-          { header: "Status", render: (r) => <StatusBadge status={r.is_active ? "active" : "closed"} /> },
-        ]} />
-      </Panel>
-      <Panel title="Register a biometric device">
-        <form className="stack" onSubmit={(e) => { e.preventDefault(); create.mutate({ name }, { onSuccess: (d) => { setKey(d.api_key); setName(""); } }); }}>
-          <ErrorNote error={create.error} />
-          {key && <Notice tone="warn">Copy this key now. It is shown only once: <b>{key}</b><br />The device sends it in the <code>X-Device-Key</code> header to <code>/api/v1/hrms/biometric/punches/</code>.</Notice>}
-          <Field label="Device name"><Input value={name} onChange={(e) => setName(e.target.value)} required /></Field>
-          <div><Button variant="primary" type="submit" disabled={create.isPending}>Register device</Button></div>
-        </form>
-      </Panel>
+      <div ref={editor}>
+        <Panel
+          title={
+            editing
+              ? "Edit " + editing.name
+              : device
+                ? "Register a biometric device"
+                : "Add to " + def.label.toLowerCase()
+          }
+        >
+          <form className="stack" onSubmit={submit}>
+            <ErrorNote error={save.error ?? companies.error ?? locations.error} />
+            {error && <Notice tone="bad">{error}</Notice>}
+            <div className="grid-form">
+              {fields.map((f) => {
+                const value = form[f.key] ?? initial(f);
+                function update(next: string | boolean) {
+                  setForm((prev) => ({ ...prev, [f.key]: next }));
+                  setMessage("");
+                  setError("");
+                }
+                if (f.type === "checkbox")
+                  return (
+                    <Check
+                      key={f.key}
+                      label={f.label}
+                      disabled={busy}
+                      checked={!!value}
+                      onChange={(e) => update(e.target.checked)}
+                    />
+                  );
+                if (f.type === "company" || f.type === "location") {
+                  const choices = f.type === "company" ? companies : locations;
+                  return (
+                    <Field key={f.key} label={f.label}>
+                      <Select
+                        value={String(value)}
+                        disabled={busy}
+                        required={!f.optional}
+                        onChange={(e) => update(e.target.value)}
+                      >
+                        <option value="">{f.optional ? "None" : "Select..."}</option>
+                        {choices.data?.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.name}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  );
+                }
+                return (
+                  <Field key={f.key} label={f.label}>
+                    <Input
+                      type={f.type ?? "text"}
+                      value={String(value)}
+                      required={!f.optional}
+                      disabled={busy}
+                      min={f.type === "number" ? 0 : undefined}
+                      step={f.type === "time" ? 1 : f.step}
+                      onChange={(e) => update(e.target.value)}
+                    />
+                  </Field>
+                );
+              })}
+            </div>
+            <div className="row">
+              <Button
+                variant="primary"
+                type="submit"
+                disabled={
+                  busy ||
+                  (!!editing && !fields.some((f) => (form[f.key] ?? initial(f)) !== initial(f)))
+                }
+              >
+                {save.isPending
+                  ? "Saving..."
+                  : editing
+                    ? "Save changes"
+                    : device
+                      ? "Register device"
+                      : "Add"}
+              </Button>
+              {editing && (
+                <Button disabled={busy} onClick={() => select(null)}>
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </form>
+        </Panel>
+      </div>
     </div>
   );
 }
 
 export function Settings() {
   const [tab, setTab] = useState<string>("departments");
-  const items = [...Object.entries(MASTERS).map(([value, d]) => ({ value, label: d.label })), { value: "devices", label: "Biometric devices" }];
+  const items = Object.entries(MASTERS).map(([value, d]) => ({ value, label: d.label }));
   return (
     <RequireHr>
       <div className="stack">
-        <PageHeader title="Settings" subtitle="Company structure, shifts, leave rules, holidays and biometric devices." />
+        <PageHeader
+          title="Settings"
+          subtitle="Company structure, shifts, leave rules, holidays and biometric devices."
+        />
         <Tabs value={tab} onChange={setTab} items={items} />
-        {tab === "devices" ? <Devices /> : <MasterManager key={tab} def={MASTERS[tab]} />}
+        <MasterManager key={tab} def={MASTERS[tab]} />
       </div>
     </RequireHr>
   );

@@ -108,13 +108,21 @@ def _hash(key: str) -> str:
 
 
 @transaction.atomic
-def register_device(*, actor, name: str, serial_number: str = "", location: Location | None = None):
+def register_device(
+    *, actor, name: str, serial_number: str = "", location: Location | None = None, is_active: bool = True
+):
     """Returns (device, plaintext_key). The key is shown ONCE and only its hash is stored."""
     key = secrets.token_urlsafe(32)
     device = BiometricDevice.objects.create(
-        name=name, serial_number=serial_number, location=location, key_hash=_hash(key)
+        name=name, serial_number=serial_number, location=location, is_active=is_active, key_hash=_hash(key)
     )
-    record_audit(action="register", entity_type="hrms.BiometricDevice", entity_id=device.id, actor=actor)
+    record_audit(
+        action="register",
+        entity_type="hrms.BiometricDevice",
+        entity_id=device.id,
+        actor=actor,
+        changes={"is_active": is_active},
+    )
     return device, key
 
 
