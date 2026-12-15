@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from kernel.common.api import TenantScopedMixin
 from kernel.rbac.permissions import IsHROrAdmin
 from modules.hrms.access import get_employee, profile_permissions
+from modules.hrms.api.v1 import access_docs
 from modules.hrms.api.v1.serializers.access import GrantSerializer
 from modules.hrms.api.v1.serializers.employee import (
     BankDetailSerializer,
@@ -15,7 +16,6 @@ from modules.hrms.api.v1.serializers.employee import (
     EmployeeDocumentSerializer,
     EmployeeSerializer,
     OffboardSerializer,
-    ProfileSerializer,
     SelfProfileSerializer,
     SetRoleSerializer,
 )
@@ -48,6 +48,8 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
             actor=self.request.user, employee=serializer.instance, **serializer.validated_data
         )
 
+    @access_docs.read_access
+    @access_docs.write_access
     @action(
         detail=True,
         methods=["get", "post"],
@@ -69,7 +71,7 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
         emp = svc.offboard_employee(actor=request.user, employee=self.get_object(), **s.validated_data)
         return Response(EmployeeSerializer(emp, context=self.get_serializer_context()).data)
 
-    @extend_schema(responses={201: EmployeeSerializer})
+    @access_docs.create_login
     @action(
         detail=True,
         methods=["post"],
@@ -82,7 +84,7 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
         emp = svc.create_login(actor=request.user, employee=self.get_object(), **s.validated_data)
         return Response(EmployeeSerializer(emp, context=self.get_serializer_context()).data, status=201)
 
-    @extend_schema(responses=EmployeeSerializer)
+    @access_docs.set_role
     @action(detail=True, methods=["post"], url_path="set-role", serializer_class=SetRoleSerializer)
     def set_role(self, request, pk=None):
         s = self.get_serializer(data=request.data)
@@ -96,7 +98,7 @@ class MeView(TenantScopedMixin, APIView):
 
     serializer_class = SelfProfileSerializer
 
-    @extend_schema(responses=ProfileSerializer)
+    @access_docs.profile
     def get(self, request):
         emp = get_employee(request.user)
         return Response(

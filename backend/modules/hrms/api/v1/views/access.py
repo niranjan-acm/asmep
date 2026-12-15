@@ -1,8 +1,8 @@
-from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from kernel.common.api import TenantScopedMixin
+from modules.hrms.api.v1 import access_docs
 from modules.hrms.api.v1.serializers.access import CatalogSerializer, PasswordSerializer, RoleSerializer
 from modules.hrms.selectors.access_selectors import catalog
 from modules.hrms.services import access_service as svc
@@ -14,10 +14,11 @@ class RoleView(TenantScopedMixin, APIView):
     permission_classes = [*TenantScopedMixin.permission_classes, AdminOnly]
     serializer_class = RoleSerializer
 
-    @extend_schema(responses=CatalogSerializer)
+    @access_docs.catalog
     def get(self, request):
         return Response(CatalogSerializer(catalog()).data)
 
+    @access_docs.save_role
     def post(self, request):
         data = RoleSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -27,7 +28,7 @@ class RoleView(TenantScopedMixin, APIView):
 class PasswordView(TenantScopedMixin, APIView):
     serializer_class = PasswordSerializer
 
-    @extend_schema(responses={204: None})
+    @access_docs.password
     def post(self, request):
         data = PasswordSerializer(data=request.data)
         data.is_valid(raise_exception=True)

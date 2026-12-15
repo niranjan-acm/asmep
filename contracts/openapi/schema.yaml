@@ -2,20 +2,30 @@ openapi: 3.0.3
 info:
   title: Company Platform API
   version: 1.0.0
+  description: Start with **Authentication** and sign in. Paste the access token into
+    **Authorize**. Open **HRMS access** to check your profile, manage logins and roles,
+    or delegate permissions.
 paths:
   /api/v1/auth/token/:
     post:
       operationId: v1_auth_token_create
-      description: |-
-        Takes a set of user credentials and returns an access and refresh JSON web
-        token pair to prove the authentication of those credentials.
+      description: Replace the example fields with your login details. Copy the access
+        value into Authorize under jwtAuth without the Bearer prefix. Call GET /api/v1/hrms/me/
+        to check your role and permissions. Keep both tokens private.
+      summary: Sign in and get access and refresh tokens
       tags:
-      - v1
+      - Authentication
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/TokenObtainPair'
+            examples:
+              SignIn:
+                value:
+                  username: <username>
+                  password: <password>
+                summary: Sign in
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/TokenObtainPair'
@@ -33,16 +43,20 @@ paths:
   /api/v1/auth/token/refresh/:
     post:
       operationId: v1_auth_token_refresh_create
-      description: |-
-        Takes a refresh type JSON web token and returns an access type JSON web
-        token if the refresh token is valid.
+      description: Send your refresh token. Replace the access token in Authorize
+        with the returned access value.
+      summary: Refresh an access token
       tags:
-      - v1
+      - Authentication
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/TokenRefresh'
+            examples:
+              Refresh:
+                value:
+                  refresh: <refresh token>
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/TokenRefresh'
@@ -1345,7 +1359,10 @@ paths:
   /api/v1/hrms/employees/{id}/access/:
     get:
       operationId: v1_hrms_employees_access_retrieve
-      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      description: Admin only. Use the employee UUID. Returns the saved assignment,
+        including its expiry. Expired assignments remain visible here. Base role privileges
+        are separate.
+      summary: Read an employee's additional roles and direct permissions
       parameters:
       - in: path
         name: id
@@ -1355,7 +1372,7 @@ paths:
         description: A UUID string identifying this employee.
         required: true
       tags:
-      - v1
+      - HRMS access
       security:
       - jwtAuth: []
       - cookieAuth: []
@@ -1366,9 +1383,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Grant'
           description: ''
+        '401':
+          description: Sign in again or provide a valid access token.
+        '403':
+          description: Tenant membership or the required permission is missing.
+        '404':
+          description: Employee not found in this tenant.
     post:
       operationId: v1_hrms_employees_access_create
-      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      description: Admin only. Choose another employee with an active login. This
+        replaces the entire assignment. Read the current assignment first to keep
+        existing rights. Replace example role IDs with UUIDs from GET /api/v1/hrms/roles/.
+        All additional rights apply across the tenant. One future timestamp covers
+        both lists. Omitting expires_at or sending null removes expiry. Empty lists
+        revoke all additional access and preserve the base role. Payroll rights include
+        access to all payslips. Self-approval remains blocked.
+      summary: Grant, replace or revoke additional HRMS access
       parameters:
       - in: path
         name: id
@@ -1378,12 +1408,34 @@ paths:
         description: A UUID string identifying this employee.
         required: true
       tags:
-      - v1
+      - HRMS access
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/Grant'
+            examples:
+              AssignRoleAndDirectPermission:
+                value:
+                  roles:
+                  - cebe9c79-d1e6-4071-b60f-fc931cff428c
+                  permissions:
+                  - employee.view
+                  expires_at: null
+                summary: Assign role and direct permission
+              TemporaryLeaveApproval:
+                value:
+                  roles: []
+                  permissions:
+                  - leave.approve
+                  expires_at: '2030-01-01T00:00:00Z'
+                summary: Temporary leave approval
+              RevokeAdditionalAccess:
+                value:
+                  roles: []
+                  permissions: []
+                  expires_at: null
+                summary: Revoke additional access
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/Grant'
@@ -1401,10 +1453,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/Grant'
           description: ''
+        '401':
+          description: Sign in again or provide a valid access token.
+        '403':
+          description: Tenant membership or the required permission is missing.
+        '400':
+          description: Invalid fields or a business rule failed. Check the field errors
+            or detail.
+        '404':
+          description: Employee not found in this tenant.
   /api/v1/hrms/employees/{id}/create-login/:
     post:
       operationId: v1_hrms_employees_create_login_create
-      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      description: |-
+        Admin only. Use the employee UUID from GET /api/v1/hrms/employees/. Choose a unique username and replace the password placeholder with a new password. The employee must still be employed and have no existing login. The default role is employee. The response excludes the password.
+
+        Base roles include `admin`, `hr`, `junior_hr`, `department_head`, `ceo`, `director`, `manager`, `employee`
+      summary: Create an employee login
       parameters:
       - in: path
         name: id
@@ -1414,12 +1479,19 @@ paths:
         description: A UUID string identifying this employee.
         required: true
       tags:
-      - v1
+      - HRMS access
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateLogin'
+            examples:
+              JuniorHRLogin:
+                value:
+                  username: junior01
+                  password: <enter a unique password>
+                  role: junior_hr
+                summary: Junior HR login
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/CreateLogin'
@@ -1437,6 +1509,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Employee'
           description: ''
+        '401':
+          description: Sign in again or provide a valid access token.
+        '403':
+          description: Tenant membership or the required permission is missing.
+        '400':
+          description: Invalid fields or a business rule failed. Check the field errors
+            or detail.
+        '404':
+          description: Employee not found in this tenant.
   /api/v1/hrms/employees/{id}/offboard/:
     post:
       operationId: v1_hrms_employees_offboard_create
@@ -1476,7 +1557,11 @@ paths:
   /api/v1/hrms/employees/{id}/set-role/:
     post:
       operationId: v1_hrms_employees_set_role_create
-      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      description: |-
+        Admin only. Choose another employee with an existing login. Extra roles and direct grants remain assigned. Use the access endpoint to revoke them separately. Super Admin uses `admin` and Head HR uses `hr`.
+
+        Supported values include `admin`, `hr`, `junior_hr`, `department_head`, `ceo`, `director`, `manager`, `employee`
+      summary: Change an employee's base role
       parameters:
       - in: path
         name: id
@@ -1486,12 +1571,21 @@ paths:
         description: A UUID string identifying this employee.
         required: true
       tags:
-      - v1
+      - HRMS access
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/SetRole'
+            examples:
+              AssignJuniorHR:
+                value:
+                  role: junior_hr
+                summary: Assign Junior HR
+              AssignManager:
+                value:
+                  role: manager
+                summary: Assign Manager
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/SetRole'
@@ -1509,6 +1603,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Employee'
           description: ''
+        '401':
+          description: Sign in again or provide a valid access token.
+        '403':
+          description: Tenant membership or the required permission is missing.
+        '400':
+          description: Invalid fields or a business rule failed. Check the field errors
+            or detail.
+        '404':
+          description: Employee not found in this tenant.
   /api/v1/hrms/holidays/:
     get:
       operationId: v1_hrms_holidays_list
@@ -2390,10 +2493,13 @@ paths:
   /api/v1/hrms/me/:
     get:
       operationId: v1_hrms_me_retrieve
-      description: Who am I + what can I do. Employees may also edit a few personal
-        fields.
+      description: Any tenant member. Check user.role for the base role, permissions.rights
+        for effective rights and manage_access for login administration. Manager and
+        department approvals also depend on the employee relationship. Refresh this
+        request after access changes.
+      summary: Check my login and effective HRMS permissions
       tags:
-      - v1
+      - HRMS access
       security:
       - jwtAuth: []
       - cookieAuth: []
@@ -2404,6 +2510,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Profile'
           description: ''
+        '401':
+          description: Sign in again or provide a valid access token.
+        '403':
+          description: Tenant membership or the required permission is missing.
     patch:
       operationId: v1_hrms_me_partial_update
       description: Who am I + what can I do. Employees may also edit a few personal
@@ -2434,15 +2544,24 @@ paths:
   /api/v1/hrms/me/password/:
     post:
       operationId: v1_hrms_me_password_create
-      description: Put FIRST in the MRO of every business API view. Binds the user's
-        tenant for the request.
+      description: Any tenant member. Enter your current password and a different
+        new password of at least eight characters. Common and entirely numeric passwords
+        are rejected. After success, sign in again and replace the access token in
+        Authorize.
+      summary: Change my password
       tags:
-      - v1
+      - HRMS access
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/Password'
+            examples:
+              ChangePassword:
+                value:
+                  current_password: <current password>
+                  new_password: <new password>
+                summary: Change password
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/Password'
@@ -2455,7 +2574,14 @@ paths:
       - cookieAuth: []
       responses:
         '204':
-          description: No response body
+          description: Password changed. No response body.
+        '401':
+          description: Sign in again or provide a valid access token.
+        '403':
+          description: Tenant membership or the required permission is missing.
+        '400':
+          description: Invalid fields or a business rule failed. Check the field errors
+            or detail.
   /api/v1/hrms/payslips/:
     get:
       operationId: v1_hrms_payslips_list
@@ -2572,10 +2698,19 @@ paths:
   /api/v1/hrms/roles/:
     get:
       operationId: v1_hrms_roles_retrieve
-      description: Put FIRST in the MRO of every business API view. Binds the user's
-        tenant for the request.
+      description: |-
+        Admin only. Copy custom role UUIDs from roles and permission codes from permissions. Custom roles belong to this tenant.
+
+        - `employee.view` Read the employee directory
+        - `employee.create` Create employee profiles
+        - `leave.approve` Review and decide leave requests
+        - `attendance.approve` View attendance and decide corrections
+        - `recruitment.manage` Manage jobs, applicants and hiring
+        - `payroll.generate` View all payslips and generate drafts
+        - `payroll.publish` View all payslips and publish drafts
+      summary: List custom roles and available permissions
       tags:
-      - v1
+      - HRMS access
       security:
       - jwtAuth: []
       - cookieAuth: []
@@ -2586,17 +2721,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/Catalog'
           description: ''
+        '401':
+          description: Sign in again or provide a valid access token.
+        '403':
+          description: Tenant membership or the required permission is missing.
     post:
       operationId: v1_hrms_roles_create
-      description: Put FIRST in the MRO of every business API view. Binds the user's
-        tenant for the request.
+      description: Admin only. Omit id to create a role. Include its UUID to replace
+        the name and complete permission list for every assignee. Role names must
+        be unique within the tenant. Use GET /api/v1/hrms/roles/ to find valid permission
+        codes.
+      summary: Create or update a custom role
       tags:
-      - v1
+      - HRMS access
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/Role'
+            examples:
+              CreateRole:
+                value:
+                  name: Recruitment coordinator
+                  permissions:
+                  - recruitment.manage
+                summary: Create role
+              UpdateExistingRole:
+                value:
+                  id: cebe9c79-d1e6-4071-b60f-fc931cff428c
+                  name: Recruitment coordinator
+                  permissions:
+                  - recruitment.manage
+                  - employee.view
+                summary: Update existing role
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/Role'
@@ -2614,6 +2771,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Role'
           description: ''
+        '401':
+          description: Sign in again or provide a valid access token.
+        '403':
+          description: Tenant membership or the required permission is missing.
+        '400':
+          description: Invalid fields or a business rule failed. Check the field errors
+            or detail.
   /api/v1/hrms/salary-structures/:
     get:
       operationId: v1_hrms_salary_structures_list

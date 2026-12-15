@@ -93,6 +93,10 @@ REST_FRAMEWORK = {
 }
 SPECTACULAR_SETTINGS = {
     "TITLE": "Company Platform API",
+    "DESCRIPTION": (
+        "Start with **Authentication** and sign in. Paste the access token into **Authorize**. "
+        "Open **HRMS access** to check your profile, manage logins and roles, or delegate permissions."
+    ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
