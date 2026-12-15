@@ -57,6 +57,7 @@ class PayslipViewSet(
     queryset = Payslip.objects.none()
     serializer_class = PayslipSerializer
     hr_actions = ("generate", "publish")
+    action_rights = {"generate": "payroll.generate", "publish": "payroll.publish"}
 
     def get_queryset(self):
         return sel.visible_payslips(self.request.user, self.request.query_params)

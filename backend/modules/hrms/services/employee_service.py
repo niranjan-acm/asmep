@@ -8,7 +8,7 @@ from kernel.audit.services import record_audit
 from kernel.common.exceptions import DomainError, PermissionDeniedError
 from kernel.events.publisher import publish
 from kernel.rbac.roles import Role
-from modules.hrms.access import can_act_for, is_hr, team_employee_ids
+from modules.hrms.access import can_act_for, is_admin, is_hr, team_employee_ids
 from modules.hrms.models import BankDetail, Employee, EmployeeDocument
 from modules.hrms.services import leave_service
 
@@ -108,6 +108,10 @@ def offboard_employee(*, actor, employee: Employee, date_of_leaving, status: str
         raise DomainError("Reassign this employee's direct reports before offboarding.")
 
     leave_service.cancel_pending_for(employee, actor=actor)
+    if employee.user_id and (
+        employee.user_id == actor.id or (employee.user.role == Role.ADMIN and not is_admin(actor))
+    ):
+        raise PermissionDeniedError("You cannot disable this login.")
     employee.status, employee.date_of_leaving = status, date_of_leaving
     employee.save(update_fields=["status", "date_of_leaving", "updated_at"])
     if employee.user_id:
@@ -126,13 +130,23 @@ def offboard_employee(*, actor, employee: Employee, date_of_leaving, status: str
 def _assert_can_grant(actor, role: str) -> None:
     if role not in Role.values:
         raise DomainError(f"Unknown role '{role}'.")
-    if role == Role.ADMIN and actor.role != Role.ADMIN:
-        raise PermissionDeniedError("Only an Admin can grant the Admin role.")
+    if not is_admin(actor):
+        raise PermissionDeniedError("Only an Admin can manage login roles.")
+
+
+def _check_login_target(actor, employee: Employee, role: str) -> None:
+    _assert_can_grant(actor, role)
+    if employee.tenant_id != actor.tenant_id:
+        raise PermissionDeniedError("Invalid tenant.")
+    Employee.objects.select_for_update().get(pk=employee.pk, tenant_id=actor.tenant_id, is_deleted=False)
+    employee.refresh_from_db()
+    if employee.status in ("resigned", "terminated"):
+        raise DomainError("This employee has left the company.")
 
 
 @transaction.atomic
 def create_login(*, actor, employee: Employee, username: str, password: str, role: str) -> Employee:
-    _assert_can_grant(actor, role)
+    _check_login_target(actor, employee, role)
     if employee.user_id:
         raise DomainError("This employee already has a login.")
     if User.objects.filter(username=username).exists():
@@ -168,13 +182,13 @@ def create_login(*, actor, employee: Employee, username: str, password: str, rol
 
 @transaction.atomic
 def set_role(*, actor, employee: Employee, role: str) -> Employee:
-    _assert_can_grant(actor, role)
+    _check_login_target(actor, employee, role)
     if not employee.user_id:
         raise DomainError("This employee has no login yet.")
     if employee.user_id == actor.id:
         raise DomainError("You cannot change your own role.")
-    if employee.user.role == Role.ADMIN and actor.role != Role.ADMIN:
-        raise PermissionDeniedError("Only an Admin can change an Admin's role.")
+    if employee.user.tenant_id != actor.tenant_id:
+        raise PermissionDeniedError("Invalid login tenant.")
     old = employee.user.role
     employee.user.role = role
     employee.user.save(update_fields=["role"])

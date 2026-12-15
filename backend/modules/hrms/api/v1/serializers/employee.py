@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from kernel.rbac.roles import Role
-from modules.hrms.access import is_hr
+from modules.hrms.access import is_admin, is_hr
 from modules.hrms.models import BankDetail, Employee, EmployeeDocument
 
 from .base import RO
@@ -21,6 +21,7 @@ class EmployeeSerializer(serializers.ModelSerializer):
     department_name = serializers.CharField(source="department.name", read_only=True, default=None)
     designation_name = serializers.CharField(source="designation.name", read_only=True, default=None)
     manager_name = serializers.CharField(source="reports_to.full_name", read_only=True, default=None)
+    username = serializers.CharField(source="user.username", read_only=True, default=None)
     role = serializers.CharField(source="user.role", read_only=True, default=None)
 
     class Meta:
@@ -31,10 +32,31 @@ class EmployeeSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         request = self.context.get("request")
+        if not request or not is_admin(request.user):
+            data.pop("username", None)
         if request and not (is_hr(request.user) or instance.user_id == request.user.id):
             for f in PRIVATE_FIELDS:
                 data.pop(f, None)
         return data
+
+
+class LoginInfoSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    username = serializers.CharField()
+    role = serializers.ChoiceField(choices=Role.choices)
+
+
+class PermissionInfoSerializer(serializers.Serializer):
+    manage_hr = serializers.BooleanField()
+    manage_access = serializers.BooleanField()
+    approve_team_requests = serializers.BooleanField()
+    rights = serializers.ListField(child=serializers.CharField())
+
+
+class ProfileSerializer(serializers.Serializer):
+    user = LoginInfoSerializer()
+    employee = EmployeeSerializer(allow_null=True)
+    permissions = PermissionInfoSerializer()
 
 
 class SelfProfileSerializer(serializers.Serializer):
@@ -52,7 +74,7 @@ class OffboardSerializer(serializers.Serializer):
 
 class CreateLoginSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
-    password = serializers.CharField(write_only=True)
+    password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=256)
     role = serializers.ChoiceField(choices=Role.choices, default=Role.EMPLOYEE)
 
 

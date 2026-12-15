@@ -1,22 +1,44 @@
 from rest_framework import viewsets
 from rest_framework.exceptions import NotFound
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 from kernel.common.api import TenantScopedMixin
 from kernel.common.exceptions import DomainError
-from kernel.rbac.permissions import IsHROrAdmin, ReadOnlyOrHR
-from modules.hrms.access import get_employee
+from kernel.rbac.permissions import ReadOnlyOrHR
+from modules.hrms.access import allowed, get_employee, is_admin, is_hr
 from modules.hrms.services import master_data
 
 
-class HRActionsMixin:
-    """Actions listed in `hr_actions` additionally require the Admin/HR role."""
+class AdminOnly(BasePermission):
+    def has_permission(self, request, view):
+        return is_admin(request.user)
 
+
+class RecruitmentAccess(BasePermission):
+    def has_permission(self, request, view):
+        if getattr(view, "public_jobs", False) and request.method in SAFE_METHODS:
+            return True
+        return allowed(request.user, "recruitment.manage")
+
+
+class ActionAccess(BasePermission):
+    def has_permission(self, request, view):
+        if view.action in ("create_login", "set_role"):
+            return is_admin(request.user)
+        right = view.action_rights.get(view.action)
+        return allowed(request.user, right) if right else is_hr(request.user)
+
+
+class HRActionsMixin:
+    """Require HR unless the action has an explicit delegated right."""
+
+    action_rights: dict[str, str] = {}
     hr_actions: tuple[str, ...] = ()
 
     def get_permissions(self):
         perms = super().get_permissions()
         if self.action in self.hr_actions:
-            perms.append(IsHROrAdmin())
+            perms.append(ActionAccess())
         return perms
 
 

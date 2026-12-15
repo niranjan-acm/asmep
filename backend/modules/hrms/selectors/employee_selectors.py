@@ -8,7 +8,7 @@ def visible_employees(user, params):
     qs = Employee.objects.filter(is_deleted=False).select_related(
         "company", "department", "designation", "location", "shift", "reports_to", "user"
     )
-    qs = scope_team(user, qs, employee_field=None)
+    qs = scope_team(user, qs, employee_field=None, right="employee.view")
     for field in ("department", "company", "status", "reports_to"):
         if params.get(field):
             qs = qs.filter(**{f"{field}_id" if field != "status" else field: params[field]})

@@ -182,7 +182,7 @@ def decide_regularization(
     )
     if reg.status != AttendanceRegularization.Status.PENDING:
         raise DomainError(f"Only pending requests can be decided (this one is {reg.status}).")
-    if not can_decide_for(actor, reg.employee):
+    if not can_decide_for(actor, reg.employee, right="attendance.approve"):
         raise PermissionDeniedError("You are not allowed to decide this request.")
 
     reg.status = AttendanceRegularization.Status.APPROVED if approve else AttendanceRegularization.Status.REJECTED

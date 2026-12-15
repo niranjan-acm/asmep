@@ -146,7 +146,7 @@ def decide_leave(*, actor, leave_request: LeaveRequest, approve: bool, note: str
     )
     if req.status != LeaveRequest.Status.PENDING:
         raise DomainError(f"Only pending requests can be decided (this one is {req.status}).")
-    if not can_decide_for(actor, req.employee):
+    if not can_decide_for(actor, req.employee, right="leave.approve"):
         raise PermissionDeniedError("You are not allowed to decide this leave request.")
 
     if req.leave_type.is_paid:

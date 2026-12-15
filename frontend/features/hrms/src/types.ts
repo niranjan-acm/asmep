@@ -7,7 +7,7 @@ export interface Employee {
   company: string; department: string | null; designation: string | null; location: string | null; shift: string | null;
   reports_to: string | null; department_name: string | null; designation_name: string | null; manager_name: string | null;
   employment_type: string; status: string; date_of_joining: string; date_of_leaving: string | null;
-  role: string | null; user: string | null;
+  username?: string | null; role: string | null; user: string | null;
 }
 export interface Named { id: string; name: string }
 export interface Company extends Named { currency: string; timezone: string }

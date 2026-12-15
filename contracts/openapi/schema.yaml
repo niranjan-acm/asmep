@@ -1342,6 +1342,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Employee'
           description: ''
+  /api/v1/hrms/employees/{id}/access/:
+    get:
+      operationId: v1_hrms_employees_access_retrieve
+      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grant'
+          description: ''
+    post:
+      operationId: v1_hrms_employees_access_create
+      description: 'HR: full CRUD. Manager: read team. Employee: read self.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Grant'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Grant'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Grant'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grant'
+          description: ''
   /api/v1/hrms/employees/{id}/create-login/:
     post:
       operationId: v1_hrms_employees_create_login_create
@@ -1372,11 +1431,11 @@ paths:
       - jwtAuth: []
       - cookieAuth: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CreateLogin'
+                $ref: '#/components/schemas/Employee'
           description: ''
   /api/v1/hrms/employees/{id}/offboard/:
     post:
@@ -1448,7 +1507,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SetRole'
+                $ref: '#/components/schemas/Employee'
           description: ''
   /api/v1/hrms/holidays/:
     get:
@@ -1783,8 +1842,7 @@ paths:
   /api/v1/hrms/leave-balances/:
     get:
       operationId: v1_hrms_leave_balances_list
-      description: Actions listed in `hr_actions` additionally require the Admin/HR
-        role.
+      description: Require HR unless the action has an explicit delegated right.
       parameters:
       - name: page
         required: false
@@ -1813,8 +1871,7 @@ paths:
   /api/v1/hrms/leave-balances/{id}/:
     get:
       operationId: v1_hrms_leave_balances_retrieve
-      description: Actions listed in `hr_actions` additionally require the Admin/HR
-        role.
+      description: Require HR unless the action has an explicit delegated right.
       parameters:
       - in: path
         name: id
@@ -1838,8 +1895,7 @@ paths:
   /api/v1/hrms/leave-balances/allocate/:
     post:
       operationId: v1_hrms_leave_balances_allocate_create
-      description: Actions listed in `hr_actions` additionally require the Admin/HR
-        role.
+      description: Require HR unless the action has an explicit delegated right.
       tags:
       - v1
       requestBody:
@@ -2346,7 +2402,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SelfProfile'
+                $ref: '#/components/schemas/Profile'
           description: ''
     patch:
       operationId: v1_hrms_me_partial_update
@@ -2373,8 +2429,33 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SelfProfile'
+                $ref: '#/components/schemas/Employee'
           description: ''
+  /api/v1/hrms/me/password/:
+    post:
+      operationId: v1_hrms_me_password_create
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Password'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Password'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Password'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hrms/payslips/:
     get:
       operationId: v1_hrms_payslips_list
@@ -2487,6 +2568,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Period'
+          description: ''
+  /api/v1/hrms/roles/:
+    get:
+      operationId: v1_hrms_roles_retrieve
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+          description: ''
+    post:
+      operationId: v1_hrms_roles_create
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Role'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Role'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Role'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
           description: ''
   /api/v1/hrms/salary-structures/:
     get:
@@ -3034,6 +3160,20 @@ components:
       description: |-
         * `fixed` - Fixed monthly amount
         * `percent_of_basic` - Percent of basic
+    Catalog:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        permissions:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - permissions
+      - roles
     Company:
       type: object
       properties:
@@ -3099,6 +3239,7 @@ components:
         password:
           type: string
           writeOnly: true
+          maxLength: 256
         role:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
@@ -3233,6 +3374,9 @@ components:
         manager_name:
           type: string
           readOnly: true
+        username:
+          type: string
+          readOnly: true
         role:
           type: string
           readOnly: true
@@ -3345,6 +3489,7 @@ components:
       - role
       - updated_at
       - user
+      - username
     EmployeeDocument:
       type: object
       properties:
@@ -3447,6 +3592,25 @@ components:
       required:
       - month
       - year
+    Grant:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            type: string
+            format: uuid
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionsEnum'
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - permissions
+      - roles
     Hire:
       type: object
       properties:
@@ -3835,6 +3999,20 @@ components:
       - id
       - name
       - updated_at
+    LoginInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - id
+      - role
+      - username
     Move:
       type: object
       properties:
@@ -4321,6 +4499,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Shift'
+    Password:
+      type: object
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+        new_password:
+          type: string
+          writeOnly: true
+          maxLength: 256
+      required:
+      - current_password
+      - new_password
     PatchedBiometricDevice:
       type: object
       properties:
@@ -4480,6 +4671,9 @@ components:
           type: string
           readOnly: true
         manager_name:
+          type: string
+          readOnly: true
+        username:
           type: string
           readOnly: true
         role:
@@ -4903,6 +5097,57 @@ components:
       required:
       - month
       - year
+    PermissionInfo:
+      type: object
+      properties:
+        manage_hr:
+          type: boolean
+        manage_access:
+          type: boolean
+        approve_team_requests:
+          type: boolean
+        rights:
+          type: array
+          items:
+            type: string
+      required:
+      - approve_team_requests
+      - manage_access
+      - manage_hr
+      - rights
+    PermissionsEnum:
+      enum:
+      - employee.view
+      - employee.create
+      - leave.approve
+      - attendance.approve
+      - recruitment.manage
+      - payroll.generate
+      - payroll.publish
+      type: string
+      description: |-
+        * `employee.view` - employee.view
+        * `employee.create` - employee.create
+        * `leave.approve` - leave.approve
+        * `attendance.approve` - attendance.approve
+        * `recruitment.manage` - recruitment.manage
+        * `payroll.generate` - payroll.generate
+        * `payroll.publish` - payroll.publish
+    Profile:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/LoginInfo'
+        employee:
+          allOf:
+          - $ref: '#/components/schemas/Employee'
+          nullable: true
+        permissions:
+          $ref: '#/components/schemas/PermissionInfo'
+      required:
+      - employee
+      - permissions
+      - user
     Project:
       type: object
       properties:
@@ -5046,16 +5291,40 @@ components:
         * `pending` - Pending
         * `approved` - Approved
         * `rejected` - Rejected
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 80
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionsEnum'
+      required:
+      - name
+      - permissions
     RoleEnum:
       enum:
       - admin
       - hr
+      - junior_hr
+      - department_head
+      - ceo
+      - director
       - manager
       - employee
       type: string
       description: |-
         * `admin` - Admin
         * `hr` - HR
+        * `junior_hr` - Junior HR
+        * `department_head` - Department Head
+        * `ceo` - CEO
+        * `director` - Director
         * `manager` - Manager
         * `employee` - Employee
     SalaryComponent:
@@ -5116,23 +5385,6 @@ components:
       - employee
       - id
       - updated_at
-    SelfProfile:
-      type: object
-      properties:
-        phone:
-          type: string
-        personal_email:
-          oneOf:
-          - type: string
-            format: email
-          - type: string
-            maxLength: 0
-        address:
-          type: string
-        emergency_contact_name:
-          type: string
-        emergency_contact_phone:
-          type: string
     SetRole:
       type: object
       properties:

@@ -20,7 +20,7 @@ export function Recruitment() {
   const selected = jobs.data?.find((j) => j.id === jobId);
 
   return (
-    <RequireHr>
+    <RequireHr right="recruitment.manage">
       <div className="stack">
         <PageHeader title="Recruitment" subtitle="Post jobs, move candidates through the pipeline, and hire them into the company." />
         <Panel title="Jobs" flush>

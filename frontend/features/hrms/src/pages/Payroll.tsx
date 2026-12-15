@@ -3,7 +3,7 @@ import { Button, DataTable, Field, Input, Notice, PageHeader, Panel, Select, Sta
 import { useState, type FormEvent } from "react";
 
 import { HR, useAction, useList } from "../api";
-import { ErrorNote, RequireHr } from "../components/common";
+import { ErrorNote, RequireHr, useAccess } from "../components/common";
 import { money, thisMonth } from "../format";
 import type { Employee, Payslip } from "../types";
 
@@ -11,6 +11,7 @@ interface GenResult { generated: number; skipped_published: number; errors: { em
 interface Line { name: string; kind: string; calc_type: string; value: string }
 
 export function Payroll() {
+  const { isHr, can } = useAccess();
   const [ym, setYm] = useState(thisMonth());
   const [year, month] = ym.split("-").map(Number);
   const slips = useList<Payslip>("payslips", { year, month });
@@ -23,7 +24,7 @@ export function Payroll() {
   const total = (slips.data ?? []).reduce((a, s) => a + Number(s.net_pay), 0);
 
   return (
-    <RequireHr>
+    <RequireHr right="payroll">
       <div className="stack">
         <PageHeader title="Payroll" subtitle="Generate drafts, review them, then publish. Published payslips cannot be changed." actions={
           <Field label="Pay period"><Input type="month" value={ym} onChange={(e) => { setYm(e.target.value); setResult(null); setPublished(null); }} /></Field>
@@ -33,8 +34,8 @@ export function Payroll() {
             <ErrorNote error={generate.error ?? publish.error} />
             <p className="muted">Working days with no attendance count as loss of pay. Check attendance and approvals before generating.</p>
             <div className="row">
-              <Button variant="primary" disabled={generate.isPending} onClick={() => { setPublished(null); generate.mutate(undefined, { onSuccess: setResult }); }}>Generate drafts</Button>
-              <Button disabled={drafts === 0 || publish.isPending} onClick={() => confirm(`Publish ${drafts} payslip(s)? Employees will see them immediately.`) && publish.mutate(undefined, { onSuccess: (r) => setPublished(r.published) })}>Publish {drafts || ""} draft{drafts === 1 ? "" : "s"}</Button>
+              {can("payroll.generate") && <Button variant="primary" disabled={generate.isPending} onClick={() => { setPublished(null); generate.mutate(undefined, { onSuccess: setResult }); }}>Generate drafts</Button>}
+              {can("payroll.publish") && <Button disabled={drafts === 0 || publish.isPending} onClick={() => confirm(`Publish ${drafts} payslip(s)? Employees will see them immediately.`) && publish.mutate(undefined, { onSuccess: (r) => setPublished(r.published) })}>Publish {drafts || ""} draft{drafts === 1 ? "" : "s"}</Button>}
             </div>
             {result && (
               <Notice tone={result.errors.length ? "warn" : "ok"}>
@@ -59,7 +60,7 @@ export function Payroll() {
             ]}
           />
         </Panel>
-        <SalaryStructureForm />
+        {isHr && <SalaryStructureForm />}
       </div>
     </RequireHr>
   );

@@ -1,3 +1,5 @@
+import { roleLabels } from "@platform/auth";
+import { Assignment } from "./Access";
 import { patch, post } from "@platform/api-client";
 import { Button, DataTable, Field, Input, Loading, Notice, PageHeader, Panel, Select, StatusBadge } from "@platform/ui";
 import { useState, type FormEvent } from "react";
@@ -9,7 +11,7 @@ import { fmtDate } from "../format";
 import type { Company, Employee, Named } from "../types";
 
 export function Employees() {
-  const { isHr } = useAccess();
+  const { can } = useAccess();
   const nav = useNavigate();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
@@ -19,7 +21,7 @@ export function Employees() {
     <div className="stack">
       <PageHeader
         title="Employees"
-        subtitle={isHr ? "Everyone in the company." : "You and the people who report to you."}
+        subtitle={can("employee.view") ? "Everyone in the company." : "You and the people who report to you."}
         actions={<>
           <Field label="Search"><Input placeholder="Name or code" value={q} onChange={(e) => setQ(e.target.value)} /></Field>
           <Field label="Status">
@@ -28,7 +30,7 @@ export function Employees() {
               {["probation", "active", "on_notice", "resigned", "terminated"].map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
             </Select>
           </Field>
-          {isHr && <Link to="new"><Button variant="primary">Add employee</Button></Link>}
+          {can("employee.create") && <Link to="new"><Button variant="primary">Add employee</Button></Link>}
         </>}
       />
       <Panel flush>
@@ -50,6 +52,8 @@ export function Employees() {
 }
 
 export function EmployeeForm() {
+  const { directory } = useAccess();
+  const [created, setCreated] = useState(false);
   const nav = useNavigate();
   const companies = useList<Company>("companies");
   const depts = useList<Named>("departments", { is_active: true });
@@ -63,12 +67,13 @@ export function EmployeeForm() {
   function submit(e: FormEvent) {
     e.preventDefault();
     const body = Object.fromEntries(Object.entries(f).filter(([, v]) => v !== ""));
-    create.mutate(body, { onSuccess: (emp) => nav(`../${emp.id}`) });
+    create.mutate(body, { onSuccess: (emp) => directory ? nav(`/hrms/employees/${emp.id}`) : setCreated(true) });
   }
   const opts = (rows?: Named[]) => rows?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>);
 
   return (
-    <RequireHr>
+    <RequireHr right="employee.create">
+      {created && <Notice tone="ok">Employee created.</Notice>}
       <div className="stack">
         <PageHeader title="Add employee" subtitle="Leave balances for this year are allocated automatically." />
         <Panel>
@@ -105,7 +110,7 @@ export function EmployeeForm() {
 
 export function EmployeeDetail() {
   const { id } = useParams();
-  const { isHr } = useAccess();
+  const { isHr, admin, me } = useAccess();
   const emp = useDetail<Employee>("employees", id);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -137,26 +142,27 @@ export function EmployeeDetail() {
             <dt>Phone</dt><dd>{e.phone || "—"}</dd>
             <dt>Joined</dt><dd>{fmtDate(e.date_of_joining)}</dd>
             {e.date_of_leaving && <><dt>Left</dt><dd>{fmtDate(e.date_of_leaving)}</dd></>}
-            <dt>Login role</dt><dd>{e.role ?? "No login yet"}</dd>
+            {e.username && <><dt>Username</dt><dd>{e.username}</dd></>}
+            <dt>Login role</dt><dd>{e.role ? roleLabels[e.role as keyof typeof roleLabels] : "No login yet"}</dd>
           </dl>
         </Panel>
-        {isHr && (
+        {admin && !left && e.user !== me?.user.id && (
           <Panel title="Access">
             <div className="stack">
               <ErrorNote error={login.error ?? setRoleM.error} />
               {e.user ? (
                 <div className="row">
                   <Select aria-label="Role" value={e.role ?? "employee"} onChange={(ev) => setRoleM.mutate(ev.target.value, { onSuccess: () => setMsg("Role updated.") })}>
-                    {["employee", "manager", "hr", "admin"].map((r) => <option key={r} value={r}>{r}</option>)}
+                    {Object.entries(roleLabels).map(([r,label]) => <option key={r} value={r}>{label}</option>)}
                   </Select>
                   <span className="muted">Changing a role applies on their next request.</span>
                 </div>
               ) : (
-                <form className="stack" onSubmit={(ev) => { ev.preventDefault(); login.mutate({ username, password, role }, { onSuccess: () => setMsg("Login created.") }); }}>
+                <form className="stack" onSubmit={(ev) => { ev.preventDefault(); login.mutate({ username, password, role }, { onSuccess: () => { setPassword(""); setMsg("Login created."); } }); }}>
                   <div className="grid-form">
                     <Field label="Username"><Input value={username} onChange={(ev) => setUsername(ev.target.value)} required /></Field>
-                    <Field label="Temporary password" hint="At least 8 characters"><Input type="password" value={password} onChange={(ev) => setPassword(ev.target.value)} required /></Field>
-                    <Field label="Role"><Select value={role} onChange={(ev) => setRole(ev.target.value)}>{["employee", "manager", "hr", "admin"].map((r) => <option key={r} value={r}>{r}</option>)}</Select></Field>
+                    <Field label="Initial password" hint="At least 8 characters"><Input type="password" value={password} onChange={(ev) => setPassword(ev.target.value)} required /></Field>
+                    <Field label="Role"><Select value={role} onChange={(ev) => setRole(ev.target.value)}>{Object.entries(roleLabels).map(([r,label]) => <option key={r} value={r}>{label}</option>)}</Select></Field>
                   </div>
                   <div><Button variant="primary" type="submit" disabled={login.isPending}>Create login</Button></div>
                 </form>
@@ -165,6 +171,7 @@ export function EmployeeDetail() {
           </Panel>
         )}
       </div>
+      {admin && e.user && !left && e.user !== me?.user.id && <Assignment key={e.id} id={e.id} />}
       {isHr && !left && (
         <Panel title="Edit and offboard">
           <div className="stack">

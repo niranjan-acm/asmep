@@ -1,3 +1,4 @@
+from .access import AccessRole, EmployeeAccess
 from .attendance import Attendance, AttendancePunch, AttendanceRegularization, BiometricDevice
 from .core import Company, Department, Designation, Location, Shift
 from .employee import BankDetail, Employee, EmployeeDocument
@@ -6,6 +7,8 @@ from .payroll import Payslip, SalaryComponent, SalaryStructure
 from .recruitment import Applicant, JobPosting
 
 __all__ = [
+    "AccessRole",
+    "EmployeeAccess",
     "Applicant",
     "Attendance",
     "AttendancePunch",

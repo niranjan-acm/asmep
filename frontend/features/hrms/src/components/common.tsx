@@ -5,7 +5,12 @@ import type { ReactNode } from "react";
 
 export function useAccess() {
   const { me } = useAuth();
+  const can = (right: string) => !!me?.permissions.rights.includes(right);
   return {
+    can,
+    admin: !!me?.permissions.manage_access,
+    directory: can("employee.view") || me?.user.role === "manager" || me?.user.role === "department_head",
+    payroll: can("payroll.generate") || can("payroll.publish"),
     me,
     employee: me?.employee ?? null,
     isHr: !!me?.permissions.manage_hr,
@@ -21,9 +26,10 @@ export function NeedsProfile({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-export function RequireHr({ children }: { children: ReactNode }) {
-  const { isHr } = useAccess();
-  return isHr ? <>{children}</> : <Notice tone="warn">Only HR and Admin can open this page.</Notice>;
+export function RequireHr({ children, right }: { children: ReactNode; right?: string }) {
+  const { isHr, can, payroll } = useAccess();
+  const access = right === "payroll" ? payroll : right ? can(right) : isHr;
+  return access ? <>{children}</> : <Notice tone="warn">You do not have permission to open this page.</Notice>;
 }
 
 export function RequireApprover({ children }: { children: ReactNode }) {

@@ -85,6 +85,8 @@ def test_insufficient_balance_and_overlap(world, client_for):
 
 def test_weekends_and_holidays_do_not_count(world, client_for):
     mon = future_monday()
+    if (mon + timedelta(days=6)).year != mon.year:
+        mon += timedelta(days=7)
     with tenant_context(world.tenant.id):
         Holiday.objects.create(company=world.company, date=mon + timedelta(days=1), name="Local holiday")
     res = apply(client_for(world.emp.user), world, mon, mon + timedelta(days=6))  # Mon..Sun, Tue is holiday

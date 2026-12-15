@@ -3,7 +3,7 @@ from modules.hrms.models import Attendance, AttendanceRegularization, BiometricD
 
 
 def visible_attendance(user, params):
-    qs = scope_team(user, Attendance.objects.select_related("employee"))
+    qs = scope_team(user, Attendance.objects.select_related("employee"), right="attendance.approve")
     if params.get("employee"):
         qs = qs.filter(employee_id=params["employee"])
     if params.get("date_from"):
@@ -16,7 +16,7 @@ def visible_attendance(user, params):
 
 
 def visible_regularizations(user, params):
-    qs = scope_team(user, AttendanceRegularization.objects.select_related("employee"))
+    qs = scope_team(user, AttendanceRegularization.objects.select_related("employee"), right="attendance.approve")
     if params.get("status"):
         qs = qs.filter(status=params["status"])
     return qs

@@ -12,7 +12,7 @@ def visible_balances(user, params):
 
 
 def visible_requests(user, params):
-    qs = scope_team(user, LeaveRequest.objects.select_related("employee", "leave_type"))
+    qs = scope_team(user, LeaveRequest.objects.select_related("employee", "leave_type"), right="leave.approve")
     if params.get("mine") in ("1", "true", "True"):
         me = get_employee(user)
         qs = qs.filter(employee_id=me.id) if me else qs.none()

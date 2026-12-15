@@ -3,7 +3,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 export const API_BASE: string =
   (import.meta as unknown as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ?? "";
 
-export type Role = "admin" | "hr" | "manager" | "employee";
+export const roleLabels = {
+  admin: "Super Admin", hr: "Head HR", junior_hr: "Junior HR", manager: "Manager",
+  department_head: "Department Head", ceo: "CEO", director: "Director", employee: "Employee",
+} as const;
+export type Role = keyof typeof roleLabels;
 export interface MeEmployee {
   id: string; employee_code: string; full_name: string; first_name: string; last_name: string;
   work_email: string; phone: string; personal_email?: string; address?: string;
@@ -14,7 +18,7 @@ export interface MeEmployee {
 export interface Me {
   user: { id: string; username: string; role: Role };
   employee: MeEmployee | null;
-  permissions: { manage_hr: boolean; approve_team_requests: boolean };
+  permissions: { rights: string[]; manage_access: boolean; manage_hr: boolean; approve_team_requests: boolean };
 }
 
 /* ---- tokens: sessionStorage (cleared when the tab closes) ---- */

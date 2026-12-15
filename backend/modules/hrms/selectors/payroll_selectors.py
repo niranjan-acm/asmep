@@ -1,4 +1,4 @@
-from modules.hrms.access import is_hr, scope_self
+from modules.hrms.access import effective_rights, scope_self
 from modules.hrms.models import Payslip, SalaryStructure
 
 
@@ -10,8 +10,9 @@ def visible_structures(user, params):
 
 
 def visible_payslips(user, params):
-    qs = scope_self(user, Payslip.objects.select_related("employee"))
-    if not is_hr(user):
+    qs = Payslip.objects.select_related("employee")
+    if not effective_rights(user) & {"payroll.generate", "payroll.publish"}:
+        qs = scope_self(user, qs)
         qs = qs.filter(status=Payslip.Status.PUBLISHED)  # employees never see drafts
     for field, key in (
         ("period_year", "year"),

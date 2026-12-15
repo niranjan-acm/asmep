@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -6,21 +7,25 @@ from rest_framework.views import APIView
 
 from kernel.common.api import TenantScopedMixin
 from kernel.rbac.permissions import IsHROrAdmin
-from modules.hrms.access import get_employee, is_hr
+from modules.hrms.access import get_employee, profile_permissions
+from modules.hrms.api.v1.serializers.access import GrantSerializer
 from modules.hrms.api.v1.serializers.employee import (
     BankDetailSerializer,
     CreateLoginSerializer,
     EmployeeDocumentSerializer,
     EmployeeSerializer,
     OffboardSerializer,
+    ProfileSerializer,
     SelfProfileSerializer,
     SetRoleSerializer,
 )
 from modules.hrms.models import BankDetail, Employee, EmployeeDocument
 from modules.hrms.selectors import employee_selectors as sel
+from modules.hrms.selectors.access_selectors import assignment
 from modules.hrms.services import employee_service as svc
+from modules.hrms.services.access_service import set_access
 
-from .base import HRActionsMixin, own_employee
+from .base import AdminOnly, HRActionsMixin, own_employee
 
 
 class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
@@ -29,6 +34,7 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Employee.objects.none()
     serializer_class = EmployeeSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
+    action_rights = {"create": "employee.create"}
     hr_actions = ("create", "partial_update", "offboard", "create_login", "set_role")
 
     def get_queryset(self):
@@ -42,6 +48,20 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
             actor=self.request.user, employee=serializer.instance, **serializer.validated_data
         )
 
+    @action(
+        detail=True,
+        methods=["get", "post"],
+        serializer_class=GrantSerializer,
+        permission_classes=[*TenantScopedMixin.permission_classes, AdminOnly],
+    )
+    def access(self, request, pk=None):
+        employee = self.get_object()
+        if request.method == "POST":
+            data = self.get_serializer(data=request.data)
+            data.is_valid(raise_exception=True)
+            set_access(actor=request.user, employee=employee, **data.validated_data)
+        return Response(GrantSerializer(assignment(employee)).data)
+
     @action(detail=True, methods=["post"], serializer_class=OffboardSerializer)
     def offboard(self, request, pk=None):
         s = self.get_serializer(data=request.data)
@@ -49,6 +69,7 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
         emp = svc.offboard_employee(actor=request.user, employee=self.get_object(), **s.validated_data)
         return Response(EmployeeSerializer(emp, context=self.get_serializer_context()).data)
 
+    @extend_schema(responses={201: EmployeeSerializer})
     @action(
         detail=True,
         methods=["post"],
@@ -61,6 +82,7 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
         emp = svc.create_login(actor=request.user, employee=self.get_object(), **s.validated_data)
         return Response(EmployeeSerializer(emp, context=self.get_serializer_context()).data, status=201)
 
+    @extend_schema(responses=EmployeeSerializer)
     @action(detail=True, methods=["post"], url_path="set-role", serializer_class=SetRoleSerializer)
     def set_role(self, request, pk=None):
         s = self.get_serializer(data=request.data)
@@ -74,9 +96,9 @@ class MeView(TenantScopedMixin, APIView):
 
     serializer_class = SelfProfileSerializer
 
+    @extend_schema(responses=ProfileSerializer)
     def get(self, request):
         emp = get_employee(request.user)
-        hr = is_hr(request.user)
         return Response(
             {
                 "user": {
@@ -85,13 +107,11 @@ class MeView(TenantScopedMixin, APIView):
                     "role": request.user.role,
                 },
                 "employee": EmployeeSerializer(emp, context={"request": request}).data if emp else None,
-                "permissions": {
-                    "manage_hr": hr,
-                    "approve_team_requests": hr or request.user.role == "manager",
-                },
+                "permissions": profile_permissions(request.user),
             }
         )
 
+    @extend_schema(responses=EmployeeSerializer)
     def patch(self, request):
         s = SelfProfileSerializer(data=request.data, partial=True)
         s.is_valid(raise_exception=True)

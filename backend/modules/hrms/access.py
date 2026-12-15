@@ -1,13 +1,67 @@
-"""Who can see / decide what. The ONE place where role rules live.
+"""Tenant HR permissions, delegated rights and employee visibility."""
 
-Admin/HR : everything.
-Manager  : themselves + their whole reporting line (direct and indirect reports); can decide
-           leave and attendance for them. Cannot see payroll, bank details or documents of others.
-Employee : themselves only.
-"""
+from django.db.models import Q
+from django.utils import timezone
 
 from kernel.rbac.roles import HR_ROLES, Role
-from modules.hrms.models import Employee
+from kernel.tenancy.context import tenant_context
+from modules.hrms.models import Department, Employee, EmployeeAccess
+
+# Only these rights may be delegated. Login administration stays separate.
+RIGHTS = {
+    "employee.view": "Read the employee directory",
+    "employee.create": "Create employee profiles",
+    "leave.approve": "Review and decide leave requests",
+    "attendance.approve": "View attendance and decide corrections",
+    "recruitment.manage": "Manage jobs, applicants and hiring",
+    "payroll.generate": "View all payslips and generate drafts",
+    "payroll.publish": "View all payslips and publish drafts",
+}
+
+
+def is_admin(user) -> bool:
+    return user.role == Role.ADMIN and user.is_active and bool(user.tenant_id)
+
+
+def effective_rights(user) -> set[str]:
+    if not user.is_active or not user.tenant_id:
+        return set()
+    if is_hr(user):
+        return set(RIGHTS)
+    rights = {"employee.view"} if user.role in (Role.CEO, Role.DIRECTOR) else set()
+    # DRF checks permissions before TenantScopedMixin.initial binds the tenant.
+    with tenant_context(user.tenant_id):
+        grant = (
+            EmployeeAccess.objects.filter(
+                employee__user_id=user.id, employee__tenant_id=user.tenant_id, employee__is_deleted=False
+            )
+            .filter(Q(expires_at=None) | Q(expires_at__gt=timezone.now()))
+            .first()
+        )
+        if grant:
+            rights.update(grant.permissions)
+            for role in grant.roles.all():
+                rights.update(role.permissions)
+    return rights.intersection(RIGHTS)
+
+
+def allowed(user, right: str) -> bool:
+    return right in effective_rights(user)
+
+
+def profile_permissions(user) -> dict:
+    rights = effective_rights(user)
+    return {
+        "manage_hr": is_hr(user),
+        "manage_access": is_admin(user),
+        "rights": sorted(rights),
+        "approve_team_requests": user.role in (Role.MANAGER, Role.DEPARTMENT_HEAD)
+        or bool(rights & {"leave.approve", "attendance.approve"}),
+    }
+
+
+def department_ids(employee: Employee):
+    return Department.objects.filter(head=employee).values_list("id", flat=True)
 
 
 def is_hr(user) -> bool:
@@ -35,9 +89,9 @@ def _lookup(employee_field: str | None) -> str:
     return "id__in" if employee_field is None else f"{employee_field}_id__in"
 
 
-def scope_team(user, qs, employee_field: str | None = "employee"):
+def scope_team(user, qs, employee_field: str | None = "employee", *, right: str = ""):
     """HR: all. Manager: self + team. Employee: self. Pass employee_field=None for Employee querysets."""
-    if is_hr(user):
+    if is_hr(user) or (right and allowed(user, right)):
         return qs
     me = get_employee(user)
     if me is None:
@@ -45,6 +99,10 @@ def scope_team(user, qs, employee_field: str | None = "employee"):
     ids = {me.id}
     if user.role == Role.MANAGER:
         ids |= team_employee_ids(me)
+    if user.role == Role.DEPARTMENT_HEAD:
+        ids.update(
+            Employee.objects.filter(department_id__in=department_ids(me), is_deleted=False).values_list("id", flat=True)
+        )
     return qs.filter(**{_lookup(employee_field): ids})
 
 
@@ -58,13 +116,15 @@ def scope_self(user, qs, employee_field: str | None = "employee"):
     return qs.filter(**{_lookup(employee_field): {me.id}})
 
 
-def can_decide_for(user, target: Employee) -> bool:
+def can_decide_for(user, target: Employee, *, right: str = "") -> bool:
     """May `user` approve/reject requests made by `target`? Nobody approves their own."""
     me = get_employee(user)
-    if me is not None and me.id == target.id:
+    if target.tenant_id != user.tenant_id or target.user_id == user.id or (me and me.id == target.id):
         return False
-    if is_hr(user):
+    if is_hr(user) or (right and allowed(user, right)):
         return True
+    if me and user.role == Role.DEPARTMENT_HEAD:
+        return target.department_id in department_ids(me)
     if user.role == Role.MANAGER and me is not None:
         return target.id in team_employee_ids(me)
     return False

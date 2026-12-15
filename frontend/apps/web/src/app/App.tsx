@@ -1,4 +1,4 @@
-import { useAuth } from "@platform/auth";
+import { roleLabels as ROLE_LABEL, useAuth } from "@platform/auth";
 import { Badge, Button } from "@platform/ui";
 import { Suspense, lazy } from "react";
 import { Navigate, NavLink, Route, Routes } from "react-router-dom";
@@ -11,7 +11,7 @@ const Hrms = lazy(() => import("@platform/feature-hrms"));
 const Procurement = lazy(() => import("@platform/feature-procurement"));
 const Disciplines = lazy(() => import("@platform/feature-disciplines"));
 
-const ROLE_LABEL = { admin: "Admin", hr: "HR", manager: "Manager", employee: "Employee" } as const;
+
 
 export function App() {
   const { status, me, signOut } = useAuth();

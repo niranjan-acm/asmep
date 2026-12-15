@@ -4,7 +4,6 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from kernel.common.api import TenantScopedMixin
-from kernel.rbac.permissions import IsHROrAdmin
 from modules.hrms.api.v1.serializers.employee import EmployeeSerializer
 from modules.hrms.api.v1.serializers.recruitment import (
     ApplicantSerializer,
@@ -16,12 +15,14 @@ from modules.hrms.models import Applicant, JobPosting
 from modules.hrms.selectors import recruitment_selectors as sel
 from modules.hrms.services import recruitment_service as svc
 
-from .base import MasterDataViewSet
+from .base import MasterDataViewSet, RecruitmentAccess
 
 
 class JobPostingViewSet(MasterDataViewSet):
     """Open jobs are visible to everyone in the tenant (internal job board); HR manages them."""
 
+    public_jobs = True
+    permission_classes = [*TenantScopedMixin.permission_classes, RecruitmentAccess]
     queryset = JobPosting.objects.none()
     serializer_class = JobPostingSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
@@ -47,7 +48,7 @@ class ApplicantViewSet(
 ):
     """HR/Admin only (candidate data is confidential)."""
 
-    permission_classes = [*TenantScopedMixin.permission_classes, IsHROrAdmin]
+    permission_classes = [*TenantScopedMixin.permission_classes, RecruitmentAccess]
     queryset = Applicant.objects.none()
     serializer_class = ApplicantSerializer
     parser_classes = [MultiPartParser, FormParser, JSONParser]
