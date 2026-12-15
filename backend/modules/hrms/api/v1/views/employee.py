@@ -16,6 +16,7 @@ from modules.hrms.api.v1.serializers.employee import (
     EmployeeDocumentSerializer,
     EmployeeSerializer,
     OffboardSerializer,
+    ProfilePhotoSerializer,
     SelfProfileSerializer,
     SetRoleSerializer,
 )
@@ -170,6 +171,29 @@ class BankDetailViewSet(
         data = dict(serializer.validated_data)
         employee = data.pop("employee", None) or own_employee(self.request.user)
         serializer.instance = svc.upsert_bank_detail(actor=self.request.user, employee=employee, **data)
+
+
+class MeProfilePhotoView(TenantScopedMixin, APIView):
+    parser_classes = [MultiPartParser, FormParser]
+
+    @extend_schema(request=ProfilePhotoSerializer, responses=EmployeeSerializer)
+    def post(self, request):
+        s = ProfilePhotoSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        emp = svc.update_profile_photo(
+            actor=request.user,
+            employee=own_employee(request.user),
+            photo=s.validated_data["photo"],
+        )
+        return Response(EmployeeSerializer(emp, context={"request": request}).data)
+
+    @extend_schema(responses=EmployeeSerializer)
+    def delete(self, request):
+        emp = svc.remove_profile_photo(
+            actor=request.user,
+            employee=own_employee(request.user),
+        )
+        return Response(EmployeeSerializer(emp, context={"request": request}).data)
 
 
 __all__ = ["IsHROrAdmin"]

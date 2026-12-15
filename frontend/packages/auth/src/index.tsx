@@ -10,10 +10,10 @@ export const roleLabels = {
 export type Role = keyof typeof roleLabels;
 export interface MeEmployee {
   id: string; employee_code: string; full_name: string; first_name: string; last_name: string;
-  work_email: string; phone: string; personal_email?: string; address?: string;
+  work_email: string; phone: string; personal_email?: string; address?: string; profile_photo?: string | null;
   emergency_contact_name?: string; emergency_contact_phone?: string; date_of_birth?: string | null;
   department_name: string | null; designation_name: string | null; manager_name: string | null;
-  date_of_joining: string; status: string;
+  date_of_joining: string; status: string; 
 }
 export interface Me {
   user: { id: string; username: string; role: Role };

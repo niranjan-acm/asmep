@@ -2,7 +2,7 @@ export interface Page<T> { count: number; results: T[] }
 
 export interface Employee {
   id: string; employee_code: string; first_name: string; last_name: string; full_name: string;
-  work_email: string; phone: string; personal_email?: string; address?: string; date_of_birth?: string | null;
+  work_email: string; phone: string; personal_email?: string; address?: string; profile_photo?: string | null; date_of_birth?: string | null;
   emergency_contact_name?: string; emergency_contact_phone?: string;
   company: string; department: string | null; designation: string | null; location: string | null; shift: string | null;
   reports_to: string | null; department_name: string | null; designation_name: string | null; manager_name: string | null;

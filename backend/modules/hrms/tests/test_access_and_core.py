@@ -124,3 +124,20 @@ def test_documents_scoped_and_hr_verifies(world, client_for):
     assert client_for(world.mgr.user).get(f"{B}/documents/").json()["count"] == 0
     assert client_for(world.emp.user).post(f"{B}/documents/{doc_id}/verify/").status_code == 403
     assert client_for(world.hr.user).post(f"{B}/documents/{doc_id}/verify/").json()["is_verified"] is True
+
+
+def test_profile_photo_upload_and_remove(world, client_for):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    emp = client_for(world.emp.user)
+    photo = SimpleUploadedFile("profile.png", b"png-content", content_type="image/png")
+    uploaded = emp.post(f"{B}/me/photo/", {"photo": photo}, format="multipart")
+    assert uploaded.status_code == 200
+    assert "profile.png" in uploaded.json()["profile_photo"]
+
+    me = emp.get(f"{B}/me/").json()
+    assert me["employee"]["profile_photo"]
+
+    removed = emp.delete(f"{B}/me/photo/")
+    assert removed.status_code == 200
+    assert removed.json()["profile_photo"] is None

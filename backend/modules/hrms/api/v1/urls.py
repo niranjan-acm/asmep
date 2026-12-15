@@ -32,6 +32,7 @@ router.register("applicants", recruitment.ApplicantViewSet, "applicant")
 urlpatterns = [
     path("roles/", access.RoleView.as_view(), name="hrms-roles"),
     path("me/password/", access.PasswordView.as_view(), name="hrms-password"),
+    path("me/photo/", employee.MeProfilePhotoView.as_view(), name="hrms-me-photo"),
     path("me/", employee.MeView.as_view(), name="hrms-me"),
     path("attendance/punch/", attendance.WebPunchView.as_view(), name="hrms-punch"),
     path("biometric/punches/", attendance.BiometricPunchView.as_view(), name="hrms-biometric-punches"),

@@ -30,3 +30,4 @@ HR/Admin also get payroll, recruitment and settings.
 ## Notes
 - The UI hides what a role cannot use, but the API enforces every rule. Never rely on the UI for security.
 - Fonts load from Google Fonts with a system-font fallback. Self-host IBM Plex for offline/air-gapped use.
+- ASMEP design rule: use one font (IBM Plex Sans) across the whole application, with a fallback to system fonts.

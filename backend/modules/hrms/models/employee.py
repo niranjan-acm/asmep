@@ -6,6 +6,10 @@ from django.db import models
 from kernel.common.models import SoftDeleteModel, TenantOwnedModel
 
 
+def employee_profile_photo_path(instance, filename: str) -> str:
+    return f"hrms/{instance.tenant_id}/employees/{instance.id}/profile-photo/{uuid.uuid4().hex}_{filename}"
+
+
 class Employee(TenantOwnedModel, SoftDeleteModel):
     class Status(models.TextChoices):
         PROBATION = "probation", "Probation"
@@ -38,6 +42,12 @@ class Employee(TenantOwnedModel, SoftDeleteModel):
     work_email = models.EmailField(blank=True)
     personal_email = models.EmailField(blank=True)
     phone = models.CharField(max_length=32, blank=True)
+    profile_photo = models.FileField(
+        upload_to=employee_profile_photo_path,
+        blank=True,
+        null=True,
+        max_length=255,
+    )
     date_of_birth = models.DateField(null=True, blank=True)
     gender = models.CharField(max_length=10, choices=Gender.choices, blank=True)
     address = models.TextField(blank=True)

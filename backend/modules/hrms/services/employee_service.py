@@ -240,3 +240,42 @@ def upsert_bank_detail(*, actor, employee: Employee, **data) -> BankDetail:
         changes={"employee": str(employee.id), "bank_name": bank.bank_name},
     )
     return bank
+
+
+@transaction.atomic
+def update_profile_photo(*, actor, employee: Employee, photo) -> Employee:
+    if employee.user_id != actor.id:
+        raise PermissionDeniedError("You can only change your own profile photo.")
+    old_photo = employee.profile_photo
+    employee.profile_photo = photo
+    employee.save(update_fields=["profile_photo", "updated_at"])
+    if old_photo:
+        old_photo.delete(save=False)
+    record_audit(
+        action="update_profile_photo",
+        entity_type="hrms.Employee",
+        entity_id=employee.id,
+        actor=actor,
+        changes={"profile_photo": employee.profile_photo.name},
+    )
+    return employee
+
+
+@transaction.atomic
+def remove_profile_photo(*, actor, employee: Employee) -> Employee:
+    if employee.user_id != actor.id:
+        raise PermissionDeniedError("You can only change your own profile photo.")
+    if not employee.profile_photo:
+        return employee
+    old_photo = employee.profile_photo
+    employee.profile_photo = None
+    employee.save(update_fields=["profile_photo", "updated_at"])
+    old_photo.delete(save=False)
+    record_audit(
+        action="remove_profile_photo",
+        entity_type="hrms.Employee",
+        entity_id=employee.id,
+        actor=actor,
+        changes={"profile_photo": None},
+    )
+    return employee

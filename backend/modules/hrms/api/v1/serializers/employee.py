@@ -65,6 +65,7 @@ class SelfProfileSerializer(serializers.Serializer):
     address = serializers.CharField(required=False, allow_blank=True)
     emergency_contact_name = serializers.CharField(required=False, allow_blank=True)
     emergency_contact_phone = serializers.CharField(required=False, allow_blank=True)
+    profile_photo = serializers.ImageField(required=False, allow_null=True)
 
 
 class OffboardSerializer(serializers.Serializer):
@@ -109,3 +110,15 @@ class BankDetailSerializer(serializers.ModelSerializer):
         if request and not is_hr(request.user):  # the employee sees only the last 4 digits
             data["account_number"] = "*" * max(len(instance.account_number) - 4, 0) + instance.account_number[-4:]
         return data
+
+
+class ProfilePhotoSerializer(serializers.Serializer):
+    photo = serializers.FileField()
+
+    def validate_photo(self, value):
+        allowed = {"image/jpeg", "image/png", "image/webp"}
+        if value.content_type not in allowed:
+            raise serializers.ValidationError("Upload a JPG, PNG, or WebP image.")
+        if value.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError("Profile photo must be 5 MB or smaller.")
+        return value
