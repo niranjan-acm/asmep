@@ -1,0 +1,452 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASMEP database schema</title>
+<style>body{max-width:940px;margin:auto;padding:16px;font:16px/1.5 system-ui;color:#19334b}select{padding:8px;max-width:100%;font:inherit}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{padding:8px;text-align:left;border:1px solid #cbd6df;overflow-wrap:anywhere}thead{background:#184467;color:white}th:first-child{width:30%}th:nth-child(2){width:22%}tbody th{font:normal .95rem monospace}tbody tr:nth-child(even){background:#f1f6fa}h2{font-size:1.2rem;overflow-wrap:anywhere;margin:32px 0 8px}a{color:#215782;font-size:.85rem}@media print{nav,a{display:none}thead{color:black}h2{break-after:avoid}tr{break-inside:avoid}}</style>
+<body id="top"><h1>ASMEP database schema</h1><nav><label>Go to table <select onchange="location.hash=this.value"><option value="top">Choose a table</option>
+<option>tenancy_tenant</option>
+<option>accounts_user</option>
+<option>audit_auditlog</option>
+<option>events_outboxevent</option>
+<option>hrms_company</option>
+<option>hrms_department</option>
+<option>hrms_location</option>
+<option>hrms_designation</option>
+<option>hrms_shift</option>
+<option>hrms_employee</option>
+<option>hrms_employeedocument</option>
+<option>hrms_bankdetail</option>
+<option>hrms_biometricdevice</option>
+<option>hrms_attendancepunch</option>
+<option>hrms_attendance</option>
+<option>hrms_attendanceregularization</option>
+<option>hrms_leavetype</option>
+<option>hrms_leavebalance</option>
+<option>hrms_leaverequest</option>
+<option>hrms_holiday</option>
+<option>hrms_salarystructure</option>
+<option>hrms_salarycomponent</option>
+<option>hrms_payslip</option>
+<option>hrms_jobposting</option>
+<option>hrms_applicant</option>
+<option>pmg_project</option>
+<option>accounts_user_groups</option>
+<option>accounts_user_user_permissions</option>
+<option>auth_group</option>
+<option>auth_group_permissions</option>
+<option>auth_permission</option>
+<option>django_admin_log</option>
+<option>django_content_type</option>
+<option>django_migrations</option>
+<option>django_session</option>
+</select></label></nav>
+<h2 id="tenancy_tenant">tenancy_tenant</h2><table aria-label="tenancy_tenant"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">name</th><td>varchar(200)</td><td>Name</td></tr>
+<tr><th scope="row">slug</th><td>varchar(50)</td><td>Unique tenant URL name</td></tr>
+<tr><th scope="row">is_active</th><td>bool</td><td>Enabled for use</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="accounts_user">accounts_user</h2><table aria-label="accounts_user"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">password</th><td>varchar(128)</td><td>Encoded password hash</td></tr>
+<tr><th scope="row">last_login</th><td>datetime</td><td>Last login</td></tr>
+<tr><th scope="row">is_superuser</th><td>bool</td><td>Has all permissions</td></tr>
+<tr><th scope="row">username</th><td>varchar(150)</td><td>Unique sign-in name</td></tr>
+<tr><th scope="row">first_name</th><td>varchar(150)</td><td>First name</td></tr>
+<tr><th scope="row">last_name</th><td>varchar(150)</td><td>Last name</td></tr>
+<tr><th scope="row">email</th><td>varchar(254)</td><td>Email</td></tr>
+<tr><th scope="row">is_staff</th><td>bool</td><td>Can access Django admin</td></tr>
+<tr><th scope="row">is_active</th><td>bool</td><td>Enabled for use</td></tr>
+<tr><th scope="row">date_joined</th><td>datetime</td><td>When the account was created</td></tr>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">role</th><td>varchar(20)</td><td>User access level</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="audit_auditlog">audit_auditlog</h2><table aria-label="audit_auditlog"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant</td></tr>
+<tr><th scope="row">actor_id</th><td>char(32) (UUID)</td><td>User who made the change</td></tr>
+<tr><th scope="row">action</th><td>varchar(100)</td><td>Action</td></tr>
+<tr><th scope="row">entity_type</th><td>varchar(100)</td><td>Entity type</td></tr>
+<tr><th scope="row">entity_id</th><td>varchar(64)</td><td>Affected record</td></tr>
+<tr><th scope="row">changes</th><td>TEXT</td><td>Details of the change</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="events_outboxevent">events_outboxevent</h2><table aria-label="events_outboxevent"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">event_type</th><td>varchar(150)</td><td>Event type</td></tr>
+<tr><th scope="row">payload</th><td>TEXT</td><td>Event data</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant</td></tr>
+<tr><th scope="row">processed_at</th><td>datetime</td><td>Processed at</td></tr>
+<tr><th scope="row">attempts</th><td>integer unsigned</td><td>Number of processing attempts</td></tr>
+<tr><th scope="row">last_error</th><td>TEXT</td><td>Last error</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_company">hrms_company</h2><table aria-label="hrms_company"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">name</th><td>varchar(200)</td><td>Name</td></tr>
+<tr><th scope="row">legal_name</th><td>varchar(200)</td><td>Legal name</td></tr>
+<tr><th scope="row">registration_number</th><td>varchar(64)</td><td>Registration number</td></tr>
+<tr><th scope="row">tax_id</th><td>varchar(64)</td><td>Tax id</td></tr>
+<tr><th scope="row">email</th><td>varchar(254)</td><td>Email</td></tr>
+<tr><th scope="row">phone</th><td>varchar(32)</td><td>Phone</td></tr>
+<tr><th scope="row">address</th><td>TEXT</td><td>Address</td></tr>
+<tr><th scope="row">country</th><td>varchar(2)</td><td>Country</td></tr>
+<tr><th scope="row">currency</th><td>varchar(3)</td><td>Currency</td></tr>
+<tr><th scope="row">timezone</th><td>varchar(64)</td><td>Timezone</td></tr>
+<tr><th scope="row">weekly_off_days</th><td>TEXT</td><td>Regular days off each week</td></tr>
+<tr><th scope="row">is_active</th><td>bool</td><td>Enabled for use</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_department">hrms_department</h2><table aria-label="hrms_department"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">name</th><td>varchar(120)</td><td>Name</td></tr>
+<tr><th scope="row">code</th><td>varchar(20)</td><td>Code</td></tr>
+<tr><th scope="row">is_active</th><td>bool</td><td>Enabled for use</td></tr>
+<tr><th scope="row">company_id</th><td>char(32) (UUID)</td><td>Company -&gt; hrms_company.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">head_id</th><td>char(32) (UUID)</td><td>Department head -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">parent_id</th><td>char(32) (UUID)</td><td>Parent department -&gt; hrms_department.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_location">hrms_location</h2><table aria-label="hrms_location"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">name</th><td>varchar(120)</td><td>Name</td></tr>
+<tr><th scope="row">address</th><td>TEXT</td><td>Address</td></tr>
+<tr><th scope="row">city</th><td>varchar(80)</td><td>City</td></tr>
+<tr><th scope="row">state</th><td>varchar(80)</td><td>State</td></tr>
+<tr><th scope="row">country</th><td>varchar(2)</td><td>Country</td></tr>
+<tr><th scope="row">is_active</th><td>bool</td><td>Enabled for use</td></tr>
+<tr><th scope="row">company_id</th><td>char(32) (UUID)</td><td>Company -&gt; hrms_company.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_designation">hrms_designation</h2><table aria-label="hrms_designation"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">name</th><td>varchar(120)</td><td>Name</td></tr>
+<tr><th scope="row">level</th><td>smallint unsigned</td><td>Designation rank</td></tr>
+<tr><th scope="row">is_active</th><td>bool</td><td>Enabled for use</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_shift">hrms_shift</h2><table aria-label="hrms_shift"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">name</th><td>varchar(80)</td><td>Name</td></tr>
+<tr><th scope="row">start_time</th><td>time</td><td>Start time</td></tr>
+<tr><th scope="row">end_time</th><td>time</td><td>End time</td></tr>
+<tr><th scope="row">grace_minutes</th><td>smallint unsigned</td><td>Allowed delay before marking a late arrival</td></tr>
+<tr><th scope="row">full_day_minutes</th><td>smallint unsigned</td><td>Minutes needed for a full workday</td></tr>
+<tr><th scope="row">half_day_minutes</th><td>smallint unsigned</td><td>Minutes needed for a half day</td></tr>
+<tr><th scope="row">is_active</th><td>bool</td><td>Enabled for use</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_employee">hrms_employee</h2><table aria-label="hrms_employee"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">is_deleted</th><td>bool</td><td>Marked as deleted</td></tr>
+<tr><th scope="row">deleted_at</th><td>datetime</td><td>When the record was marked as deleted</td></tr>
+<tr><th scope="row">employee_code</th><td>varchar(32)</td><td>Unique employee code among current records in this tenant</td></tr>
+<tr><th scope="row">first_name</th><td>varchar(80)</td><td>First name</td></tr>
+<tr><th scope="row">last_name</th><td>varchar(80)</td><td>Last name</td></tr>
+<tr><th scope="row">work_email</th><td>varchar(254)</td><td>Work email</td></tr>
+<tr><th scope="row">personal_email</th><td>varchar(254)</td><td>Personal email</td></tr>
+<tr><th scope="row">phone</th><td>varchar(32)</td><td>Phone</td></tr>
+<tr><th scope="row">date_of_birth</th><td>date</td><td>Date of birth</td></tr>
+<tr><th scope="row">gender</th><td>varchar(10)</td><td>Gender</td></tr>
+<tr><th scope="row">address</th><td>TEXT</td><td>Address</td></tr>
+<tr><th scope="row">emergency_contact_name</th><td>varchar(120)</td><td>Emergency contact name</td></tr>
+<tr><th scope="row">emergency_contact_phone</th><td>varchar(32)</td><td>Emergency contact phone</td></tr>
+<tr><th scope="row">employment_type</th><td>varchar(20)</td><td>Employment type</td></tr>
+<tr><th scope="row">status</th><td>varchar(20)</td><td>Status</td></tr>
+<tr><th scope="row">date_of_joining</th><td>date</td><td>First day of employment</td></tr>
+<tr><th scope="row">probation_end_date</th><td>date</td><td>Probation end date</td></tr>
+<tr><th scope="row">date_of_leaving</th><td>date</td><td>Last day of employment</td></tr>
+<tr><th scope="row">company_id</th><td>char(32) (UUID)</td><td>Company -&gt; hrms_company.id</td></tr>
+<tr><th scope="row">department_id</th><td>char(32) (UUID)</td><td>Department -&gt; hrms_department.id</td></tr>
+<tr><th scope="row">designation_id</th><td>char(32) (UUID)</td><td>Designation -&gt; hrms_designation.id</td></tr>
+<tr><th scope="row">reports_to_id</th><td>char(32) (UUID)</td><td>Direct manager -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">user_id</th><td>char(32) (UUID)</td><td>User -&gt; accounts_user.id</td></tr>
+<tr><th scope="row">location_id</th><td>char(32) (UUID)</td><td>Location -&gt; hrms_location.id</td></tr>
+<tr><th scope="row">shift_id</th><td>char(32) (UUID)</td><td>Shift -&gt; hrms_shift.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_employeedocument">hrms_employeedocument</h2><table aria-label="hrms_employeedocument"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">doc_type</th><td>varchar(20)</td><td>Document category</td></tr>
+<tr><th scope="row">title</th><td>varchar(200)</td><td>Title</td></tr>
+<tr><th scope="row">file</th><td>varchar(255)</td><td>Path to the uploaded document</td></tr>
+<tr><th scope="row">expiry_date</th><td>date</td><td>Expiry date</td></tr>
+<tr><th scope="row">is_verified</th><td>bool</td><td>Whether the document was verified</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">uploaded_by_id</th><td>char(32) (UUID)</td><td>Uploaded by -&gt; accounts_user.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_bankdetail">hrms_bankdetail</h2><table aria-label="hrms_bankdetail"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">account_holder_name</th><td>varchar(160)</td><td>Account holder name</td></tr>
+<tr><th scope="row">bank_name</th><td>varchar(120)</td><td>Bank name</td></tr>
+<tr><th scope="row">account_number</th><td>varchar(34)</td><td>Account number</td></tr>
+<tr><th scope="row">ifsc_code</th><td>varchar(20)</td><td>Bank branch routing code</td></tr>
+<tr><th scope="row">branch</th><td>varchar(120)</td><td>Branch</td></tr>
+<tr><th scope="row">account_type</th><td>varchar(10)</td><td>Account type</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_biometricdevice">hrms_biometricdevice</h2><table aria-label="hrms_biometricdevice"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">name</th><td>varchar(120)</td><td>Name</td></tr>
+<tr><th scope="row">serial_number</th><td>varchar(64)</td><td>Serial number</td></tr>
+<tr><th scope="row">key_hash</th><td>varchar(64)</td><td>Hash of the device key</td></tr>
+<tr><th scope="row">is_active</th><td>bool</td><td>Enabled for use</td></tr>
+<tr><th scope="row">last_seen_at</th><td>datetime</td><td>Last device contact</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">location_id</th><td>char(32) (UUID)</td><td>Location -&gt; hrms_location.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_attendancepunch">hrms_attendancepunch</h2><table aria-label="hrms_attendancepunch"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">punched_at</th><td>datetime</td><td>Time of attendance punch</td></tr>
+<tr><th scope="row">source</th><td>varchar(10)</td><td>Where the record originated</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">device_id</th><td>char(32) (UUID)</td><td>Device -&gt; hrms_biometricdevice.id</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_attendance">hrms_attendance</h2><table aria-label="hrms_attendance"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">date</th><td>date</td><td>Date</td></tr>
+<tr><th scope="row">check_in</th><td>datetime</td><td>Arrival time</td></tr>
+<tr><th scope="row">check_out</th><td>datetime</td><td>Departure time</td></tr>
+<tr><th scope="row">work_minutes</th><td>integer unsigned</td><td>Minutes worked that day</td></tr>
+<tr><th scope="row">status</th><td>varchar(12)</td><td>Status</td></tr>
+<tr><th scope="row">is_late</th><td>bool</td><td>Is late</td></tr>
+<tr><th scope="row">source</th><td>varchar(10)</td><td>Where the record originated</td></tr>
+<tr><th scope="row">is_regularized</th><td>bool</td><td>Attendance was corrected</td></tr>
+<tr><th scope="row">notes</th><td>varchar(255)</td><td>Notes</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">leave_request_id</th><td>char(32) (UUID)</td><td>Leave request -&gt; hrms_leaverequest.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_attendanceregularization">hrms_attendanceregularization</h2><table aria-label="hrms_attendanceregularization"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">date</th><td>date</td><td>Date</td></tr>
+<tr><th scope="row">requested_check_in</th><td>datetime</td><td>Requested check in</td></tr>
+<tr><th scope="row">requested_check_out</th><td>datetime</td><td>Requested check out</td></tr>
+<tr><th scope="row">reason</th><td>TEXT</td><td>Reason</td></tr>
+<tr><th scope="row">status</th><td>varchar(10)</td><td>Status</td></tr>
+<tr><th scope="row">reviewed_at</th><td>datetime</td><td>Reviewed at</td></tr>
+<tr><th scope="row">review_note</th><td>TEXT</td><td>Review note</td></tr>
+<tr><th scope="row">reviewed_by_id</th><td>char(32) (UUID)</td><td>Reviewed by -&gt; accounts_user.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_leavetype">hrms_leavetype</h2><table aria-label="hrms_leavetype"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">name</th><td>varchar(80)</td><td>Name</td></tr>
+<tr><th scope="row">code</th><td>varchar(10)</td><td>Code</td></tr>
+<tr><th scope="row">annual_quota</th><td>decimal</td><td>Leave days granted per year</td></tr>
+<tr><th scope="row">is_paid</th><td>bool</td><td>Is paid</td></tr>
+<tr><th scope="row">allow_half_day</th><td>bool</td><td>Allow half day</td></tr>
+<tr><th scope="row">carry_forward</th><td>bool</td><td>Unused days can roll over</td></tr>
+<tr><th scope="row">max_carry_forward</th><td>decimal</td><td>Maximum days to roll over</td></tr>
+<tr><th scope="row">is_active</th><td>bool</td><td>Enabled for use</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_leavebalance">hrms_leavebalance</h2><table aria-label="hrms_leavebalance"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">year</th><td>smallint unsigned</td><td>Year</td></tr>
+<tr><th scope="row">allocated</th><td>decimal</td><td>Leave days granted</td></tr>
+<tr><th scope="row">carried_forward</th><td>decimal</td><td>Leave days from the previous year</td></tr>
+<tr><th scope="row">used</th><td>decimal</td><td>Leave days taken</td></tr>
+<tr><th scope="row">pending</th><td>decimal</td><td>Days awaiting approval</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">leave_type_id</th><td>char(32) (UUID)</td><td>Category of leave -&gt; hrms_leavetype.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_leaverequest">hrms_leaverequest</h2><table aria-label="hrms_leaverequest"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">start_date</th><td>date</td><td>Start date</td></tr>
+<tr><th scope="row">end_date</th><td>date</td><td>End date</td></tr>
+<tr><th scope="row">is_half_day</th><td>bool</td><td>Whether the request covers half a day</td></tr>
+<tr><th scope="row">days</th><td>decimal</td><td>Leave days requested</td></tr>
+<tr><th scope="row">reason</th><td>TEXT</td><td>Reason</td></tr>
+<tr><th scope="row">status</th><td>varchar(10)</td><td>Status</td></tr>
+<tr><th scope="row">decided_at</th><td>datetime</td><td>Decided at</td></tr>
+<tr><th scope="row">decision_note</th><td>TEXT</td><td>Decision note</td></tr>
+<tr><th scope="row">decided_by_id</th><td>char(32) (UUID)</td><td>Decided by -&gt; accounts_user.id</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">leave_type_id</th><td>char(32) (UUID)</td><td>Category of leave -&gt; hrms_leavetype.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_holiday">hrms_holiday</h2><table aria-label="hrms_holiday"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">date</th><td>date</td><td>Date</td></tr>
+<tr><th scope="row">name</th><td>varchar(120)</td><td>Name</td></tr>
+<tr><th scope="row">is_optional</th><td>bool</td><td>Whether employees can choose this holiday</td></tr>
+<tr><th scope="row">company_id</th><td>char(32) (UUID)</td><td>Company -&gt; hrms_company.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_salarystructure">hrms_salarystructure</h2><table aria-label="hrms_salarystructure"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">effective_from</th><td>date</td><td>First day this salary applies</td></tr>
+<tr><th scope="row">basic</th><td>decimal</td><td>Base salary</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_salarycomponent">hrms_salarycomponent</h2><table aria-label="hrms_salarycomponent"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">name</th><td>varchar(80)</td><td>Name</td></tr>
+<tr><th scope="row">kind</th><td>varchar(10)</td><td>Earning or deduction</td></tr>
+<tr><th scope="row">calc_type</th><td>varchar(20)</td><td>Calculation method</td></tr>
+<tr><th scope="row">value</th><td>decimal</td><td>Amount or rate for the calculation</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">structure_id</th><td>char(32) (UUID)</td><td>Salary structure for this component -&gt; hrms_salarystructure.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_payslip">hrms_payslip</h2><table aria-label="hrms_payslip"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">period_year</th><td>smallint unsigned</td><td>Payroll year</td></tr>
+<tr><th scope="row">period_month</th><td>smallint unsigned</td><td>Payroll month</td></tr>
+<tr><th scope="row">total_days</th><td>smallint unsigned</td><td>Total days</td></tr>
+<tr><th scope="row">paid_days</th><td>decimal</td><td>Paid days</td></tr>
+<tr><th scope="row">lop_days</th><td>decimal</td><td>Loss-of-pay days</td></tr>
+<tr><th scope="row">gross_earnings</th><td>decimal</td><td>Earnings before deductions</td></tr>
+<tr><th scope="row">total_deductions</th><td>decimal</td><td>Total deductions</td></tr>
+<tr><th scope="row">net_pay</th><td>decimal</td><td>Pay after deductions</td></tr>
+<tr><th scope="row">breakdown</th><td>TEXT</td><td>Itemized payroll amounts</td></tr>
+<tr><th scope="row">status</th><td>varchar(10)</td><td>Status</td></tr>
+<tr><th scope="row">published_at</th><td>datetime</td><td>Published at</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">salary_structure_id</th><td>char(32) (UUID)</td><td>Salary structure -&gt; hrms_salarystructure.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_jobposting">hrms_jobposting</h2><table aria-label="hrms_jobposting"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">title</th><td>varchar(200)</td><td>Title</td></tr>
+<tr><th scope="row">employment_type</th><td>varchar(20)</td><td>Employment type</td></tr>
+<tr><th scope="row">openings</th><td>smallint unsigned</td><td>Positions available</td></tr>
+<tr><th scope="row">description</th><td>TEXT</td><td>Description</td></tr>
+<tr><th scope="row">requirements</th><td>TEXT</td><td>Requirements</td></tr>
+<tr><th scope="row">status</th><td>varchar(10)</td><td>Status</td></tr>
+<tr><th scope="row">opened_at</th><td>datetime</td><td>Opened at</td></tr>
+<tr><th scope="row">closes_on</th><td>date</td><td>Application deadline</td></tr>
+<tr><th scope="row">department_id</th><td>char(32) (UUID)</td><td>Department -&gt; hrms_department.id</td></tr>
+<tr><th scope="row">designation_id</th><td>char(32) (UUID)</td><td>Designation -&gt; hrms_designation.id</td></tr>
+<tr><th scope="row">hiring_manager_id</th><td>char(32) (UUID)</td><td>Hiring manager -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">location_id</th><td>char(32) (UUID)</td><td>Location -&gt; hrms_location.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="hrms_applicant">hrms_applicant</h2><table aria-label="hrms_applicant"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">full_name</th><td>varchar(160)</td><td>Full name</td></tr>
+<tr><th scope="row">email</th><td>varchar(254)</td><td>Email</td></tr>
+<tr><th scope="row">phone</th><td>varchar(32)</td><td>Phone</td></tr>
+<tr><th scope="row">resume</th><td>varchar(255)</td><td>Path to the applicant&#x27;s resume</td></tr>
+<tr><th scope="row">source</th><td>varchar(60)</td><td>Where the record originated</td></tr>
+<tr><th scope="row">expected_salary</th><td>decimal</td><td>Expected salary</td></tr>
+<tr><th scope="row">status</th><td>varchar(12)</td><td>Status</td></tr>
+<tr><th scope="row">notes</th><td>TEXT</td><td>Notes</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+<tr><th scope="row">employee_id</th><td>char(32) (UUID)</td><td>Employee -&gt; hrms_employee.id</td></tr>
+<tr><th scope="row">job_id</th><td>char(32) (UUID)</td><td>Job applied for -&gt; hrms_jobposting.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="pmg_project">pmg_project</h2><table aria-label="pmg_project"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>char(32) (UUID)</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">created_at</th><td>datetime</td><td>When the record was created</td></tr>
+<tr><th scope="row">updated_at</th><td>datetime</td><td>When the record was last updated</td></tr>
+<tr><th scope="row">is_deleted</th><td>bool</td><td>Marked as deleted</td></tr>
+<tr><th scope="row">deleted_at</th><td>datetime</td><td>When the record was marked as deleted</td></tr>
+<tr><th scope="row">code</th><td>varchar(32)</td><td>Code</td></tr>
+<tr><th scope="row">name</th><td>varchar(200)</td><td>Name</td></tr>
+<tr><th scope="row">description</th><td>TEXT</td><td>Description</td></tr>
+<tr><th scope="row">status</th><td>varchar(20)</td><td>Status</td></tr>
+<tr><th scope="row">start_date</th><td>date</td><td>Start date</td></tr>
+<tr><th scope="row">end_date</th><td>date</td><td>End date</td></tr>
+<tr><th scope="row">tenant_id</th><td>char(32) (UUID)</td><td>Associated tenant -&gt; tenancy_tenant.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="accounts_user_groups">accounts_user_groups</h2><table aria-label="accounts_user_groups"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>INTEGER</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">user_id</th><td>char(32) (UUID)</td><td>User -&gt; accounts_user.id</td></tr>
+<tr><th scope="row">group_id</th><td>INTEGER</td><td>Group -&gt; auth_group.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="accounts_user_user_permissions">accounts_user_user_permissions</h2><table aria-label="accounts_user_user_permissions"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>INTEGER</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">user_id</th><td>char(32) (UUID)</td><td>User -&gt; accounts_user.id</td></tr>
+<tr><th scope="row">permission_id</th><td>INTEGER</td><td>Permission -&gt; auth_permission.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="auth_group">auth_group</h2><table aria-label="auth_group"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>INTEGER</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">name</th><td>varchar(150)</td><td>Name</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="auth_group_permissions">auth_group_permissions</h2><table aria-label="auth_group_permissions"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>INTEGER</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">group_id</th><td>INTEGER</td><td>Group -&gt; auth_group.id</td></tr>
+<tr><th scope="row">permission_id</th><td>INTEGER</td><td>Permission -&gt; auth_permission.id</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="auth_permission">auth_permission</h2><table aria-label="auth_permission"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>INTEGER</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">content_type_id</th><td>INTEGER</td><td>Content type -&gt; django_content_type.id</td></tr>
+<tr><th scope="row">codename</th><td>varchar(100)</td><td>Codename</td></tr>
+<tr><th scope="row">name</th><td>varchar(255)</td><td>Name</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="django_admin_log">django_admin_log</h2><table aria-label="django_admin_log"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>INTEGER</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">object_id</th><td>TEXT</td><td>Object id</td></tr>
+<tr><th scope="row">object_repr</th><td>varchar(200)</td><td>Display text for the affected record</td></tr>
+<tr><th scope="row">action_flag</th><td>smallint unsigned</td><td>Admin action code</td></tr>
+<tr><th scope="row">change_message</th><td>TEXT</td><td>Change message</td></tr>
+<tr><th scope="row">content_type_id</th><td>INTEGER</td><td>Content type -&gt; django_content_type.id</td></tr>
+<tr><th scope="row">user_id</th><td>char(32) (UUID)</td><td>User -&gt; accounts_user.id</td></tr>
+<tr><th scope="row">action_time</th><td>datetime</td><td>Action time</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="django_content_type">django_content_type</h2><table aria-label="django_content_type"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>INTEGER</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">app_label</th><td>varchar(100)</td><td>App label</td></tr>
+<tr><th scope="row">model</th><td>varchar(100)</td><td>Model</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="django_migrations">django_migrations</h2><table aria-label="django_migrations"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">id</th><td>INTEGER</td><td>Unique record identifier (primary key)</td></tr>
+<tr><th scope="row">app</th><td>varchar(255)</td><td>Application that owns the migration</td></tr>
+<tr><th scope="row">name</th><td>varchar(255)</td><td>Name</td></tr>
+<tr><th scope="row">applied</th><td>datetime</td><td>When the migration ran</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+<h2 id="django_session">django_session</h2><table aria-label="django_session"><thead><tr><th>Column name</th><th>Data type</th><th>Description</th></tr></thead><tbody>
+<tr><th scope="row">session_key</th><td>varchar(40)</td><td>Unique session identifier (primary key)</td></tr>
+<tr><th scope="row">session_data</th><td>TEXT</td><td>Session data</td></tr>
+<tr><th scope="row">expire_date</th><td>datetime</td><td>Expire date</td></tr>
+</tbody></table><a href="#top">Back to top</a>
+</body></html>
