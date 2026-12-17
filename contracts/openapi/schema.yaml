@@ -88,6 +88,23 @@ paths:
                 items:
                   $ref: '#/components/schemas/Discipline'
           description: ''
+  /api/v1/hrms/access-dashboard/:
+    get:
+      operationId: v1_hrms_access_dashboard_retrieve
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
   /api/v1/hrms/applicants/:
     get:
       operationId: v1_hrms_applicants_list
@@ -167,6 +184,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Applicant'
+          description: ''
+  /api/v1/hrms/applicants/{id}/download/:
+    get:
+      operationId: v1_hrms_applicants_download_retrieve
+      description: HR/Admin only (candidate data is confidential).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this applicant.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/hrms/applicants/{id}/hire/:
     post:
@@ -1205,6 +1247,32 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/hrms/documents/{id}/download/:
+    get:
+      operationId: v1_hrms_documents_download_retrieve
+      description: Own documents (employee) or everyone's (HR). Managers cannot see
+        others' documents.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee document.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/hrms/documents/{id}/verify/:
     post:
       operationId: v1_hrms_documents_verify_create
@@ -1396,8 +1464,8 @@ paths:
         existing rights. Replace example role IDs with UUIDs from GET /api/v1/hrms/roles/.
         All additional rights apply across the tenant. One future timestamp covers
         both lists. Omitting expires_at or sending null removes expiry. Empty lists
-        revoke all additional access and preserve the base role. Payroll rights include
-        access to all payslips. Self-approval remains blocked.
+        revoke tenant-wide extras only. Scoped roles and base access are separate.
+        Payroll rights include access to all payslips. Self-approval remains blocked.
       summary: Grant, replace or revoke additional HRMS access
       parameters:
       - in: path
@@ -1553,6 +1621,126 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Offboard'
+          description: ''
+  /api/v1/hrms/employees/{id}/reset-login/:
+    post:
+      operationId: v1_hrms_employees_reset_login_create
+      description: Admin only. Invalidate the password and issue a private one-use
+        code valid for 15 minutes.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetCode'
+          description: ''
+  /api/v1/hrms/employees/{id}/revoke-scope/:
+    post:
+      operationId: v1_hrms_employees_revoke_scope_create
+      description: Admin only. Revoke one scoped assignment immediately.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revoke'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Revoke'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Revoke'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hrms/employees/{id}/scopes/:
+    get:
+      operationId: v1_hrms_employees_scopes_list
+      description: Admin only. Unrevoked assignments including scheduled and expired
+        roles.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Scope'
+          description: ''
+    post:
+      operationId: v1_hrms_employees_scopes_create
+      description: Admin only. Grant directory or approval rights within a scope.
+        Start defaults to now.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this employee.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Scope'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Scope'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Scope'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scope'
           description: ''
   /api/v1/hrms/employees/{id}/set-role/:
     post:
@@ -2582,6 +2770,61 @@ paths:
         '400':
           description: Invalid fields or a business rule failed. Check the field errors
             or detail.
+  /api/v1/hrms/me/photo/:
+    get:
+      operationId: v1_hrms_me_photo_retrieve
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    post:
+      operationId: v1_hrms_me_photo_create
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfilePhoto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfilePhoto'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+          description: ''
+    delete:
+      operationId: v1_hrms_me_photo_destroy
+      description: Put FIRST in the MRO of every business API view. Binds the user's
+        tenant for the request.
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hrms/payslips/:
     get:
       operationId: v1_hrms_payslips_list
@@ -2695,6 +2938,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Period'
           description: ''
+  /api/v1/hrms/reset-password/:
+    post:
+      operationId: v1_hrms_reset_password_create
+      description: Exchange an admin-issued one-time code before sign-in. Tenant resolved
+        by verified credential.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Redeem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Redeem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Redeem'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/hrms/roles/:
     get:
       operationId: v1_hrms_roles_retrieve
@@ -3332,6 +3599,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Role'
+        scoped_permissions:
+          type: array
+          items:
+            type: string
         permissions:
           type: object
           additionalProperties:
@@ -3339,6 +3610,7 @@ components:
       required:
       - permissions
       - roles
+      - scoped_permissions
     Company:
       type: object
       properties:
@@ -3412,6 +3684,27 @@ components:
       required:
       - password
       - username
+    Dashboard:
+      type: object
+      properties:
+        active_logins:
+          type: integer
+        missing_logins:
+          type: integer
+        roles:
+          type: integer
+        scoped_grants:
+          type: integer
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+      required:
+      - active_logins
+      - events
+      - missing_logins
+      - roles
+      - scoped_grants
     Decision:
       type: object
       properties:
@@ -3579,6 +3872,10 @@ components:
         phone:
           type: string
           maxLength: 32
+        profile_photo:
+          type: string
+          format: uri
+          nullable: true
         date_of_birth:
           type: string
           format: date
@@ -3728,6 +4025,30 @@ components:
         * `part_time` - Part time
         * `contract` - Contract
         * `intern` - Intern
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        actor:
+          type: string
+        action:
+          type: string
+        entity:
+          type: string
+        target:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor
+      - created_at
+      - entity
+      - id
+      - target
     GenderEnum:
       enum:
       - male
@@ -4879,6 +5200,10 @@ components:
         phone:
           type: string
           maxLength: 32
+        profile_photo:
+          type: string
+          format: uri
+          nullable: true
         date_of_birth:
           type: string
           format: date
@@ -5112,6 +5437,10 @@ components:
           type: string
         emergency_contact_phone:
           type: string
+        profile_photo:
+          type: string
+          format: uri
+          nullable: true
     PatchedShift:
       type: object
       properties:
@@ -5314,6 +5643,14 @@ components:
       - employee
       - permissions
       - user
+    ProfilePhoto:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
     Project:
       type: object
       properties:
@@ -5384,6 +5721,24 @@ components:
       required:
       - employee_code
       - timestamp
+    Redeem:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 150
+        token:
+          type: string
+          writeOnly: true
+          maxLength: 128
+        new_password:
+          type: string
+          writeOnly: true
+          maxLength: 256
+      required:
+      - new_password
+      - token
+      - username
     Regularization:
       type: object
       properties:
@@ -5457,6 +5812,22 @@ components:
         * `pending` - Pending
         * `approved` - Approved
         * `rejected` - Rejected
+    ResetCode:
+      type: object
+      properties:
+        token:
+          type: string
+          readOnly: true
+      required:
+      - token
+    Revoke:
+      type: object
+      properties:
+        grant_id:
+          type: string
+          format: uuid
+      required:
+      - grant_id
     Role:
       type: object
       properties:
@@ -5551,6 +5922,63 @@ components:
       - employee
       - id
       - updated_at
+    Scope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        role:
+          type: string
+          format: uuid
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        company:
+          type: string
+          format: uuid
+          nullable: true
+        department:
+          type: string
+          format: uuid
+          nullable: true
+        valid_from:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        role_name:
+          type: string
+          readOnly: true
+        company_name:
+          type: string
+          readOnly: true
+          nullable: true
+        department_name:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - company_name
+      - department_name
+      - id
+      - role
+      - role_name
+      - scope
+    ScopeEnum:
+      enum:
+      - self
+      - team
+      - company
+      - department
+      type: string
+      description: |-
+        * `self` - Self
+        * `team` - Reporting team
+        * `company` - Company
+        * `department` - Department
     SetRole:
       type: object
       properties:
