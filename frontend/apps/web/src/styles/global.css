@@ -1,0 +1,263 @@
+.feature-content .global {
+  font-size: 13px;
+  accent-color: var(--navy);
+  overflow: hidden;
+}
+.global .panel-head,
+.global .gbar,
+.global footer,
+.global > p {
+  padding: 12px 16px;
+}
+.global .panel-head {
+  background: var(--tint);
+}
+.global h1 {
+  font-size: 28px;
+}
+.global :is(button, .btn) {
+  padding: 7px 11px;
+  font-size: 12px;
+}
+.global button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.global .gbar,
+.global footer {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.global .gbar label {
+  display: grid;
+  gap: 5px;
+  flex: 0 1 235px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 12px;
+}
+.global .gbar :is(select, input),
+.global .grid-form :is(select, input:not([type="checkbox"])) {
+  padding: 7px 10px;
+}
+.global .gscroll {
+  overflow: auto;
+}
+.global table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+.global th,
+.global td {
+  padding: 10px 14px;
+  vertical-align: middle;
+  border-block: 1px solid var(--line);
+  min-width: 82px;
+  max-width: 275px;
+}
+.global th {
+  text-transform: capitalize;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--tint);
+}
+.global td:first-child {
+  min-width: 160px;
+  font-weight: 600;
+}
+.global tr:hover td {
+  background: var(--tint);
+}
+.global .row {
+  gap: 7px;
+}
+.global input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+.global footer {
+  justify-content: flex-end;
+  align-items: center;
+}
+.global footer span {
+  margin-right: auto;
+}
+.global fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.global form footer {
+  padding: 16px 0 0;
+}
+.global [role="alert"] {
+  background: #ffedef;
+  color: #842224;
+}
+.global [role="status"] {
+  background: var(--today);
+}
+.global .gbar + .muted {
+  padding-top: 0;
+}
+@media (max-width: 650px) {
+  .global .gbar label {
+    flex: auto;
+    width: 100%;
+  }
+  .global footer span {
+    width: 100%;
+  }
+}
+
+.global button.dots {
+  font-size: 21px;
+  line-height: 1;
+  padding: 4px 10px;
+  border-color: transparent;
+  background: transparent;
+}
+.global button.dots:hover {
+  background: var(--tint);
+}
+.action-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  width: 195px;
+  max-height: calc(100dvh - 16px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: 0 8px 25px var(--line);
+}
+.global .action-popover button {
+  width: 100%;
+  justify-content: flex-start;
+  border: 0;
+  padding: 9px 12px;
+}
+.global .action-popover button:is(:hover, :focus-visible) {
+  background: var(--tint);
+}
+
+.global .user-filters label {
+  flex: 1 1 140px;
+}
+.global .user-filters label:first-child {
+  flex-basis: 215px;
+}
+.global .session-counts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 16px 12px;
+}
+.global .session-state {
+  white-space: nowrap;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.global .session-state.signed-in {
+  background: #dcfce7;
+  color: #166534;
+}
+.global .session-state.signed-out {
+  background: #f1f2f7;
+  color: #475569;
+}
+.global .session-state.signed-out i {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.global .session-state strong {
+  font-size: 13px;
+}
+
+.global.master {
+  overflow: visible;
+}
+.master .master-select {
+  position: relative;
+}
+.master-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-height: 190px;
+  overflow: auto;
+  box-shadow: 0 8px 22px var(--line);
+}
+.master .master-options button {
+  display: block;
+  width: 100%;
+  border: 0;
+  text-align: left;
+}
+.master .master-options .highlight,
+.master .master-options button:hover {
+  background: var(--tint);
+}
+.master dialog {
+  margin: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  max-width: min(400px, 90vw);
+}
+.master dialog::backdrop {
+  background: rgba(0, 0, 40, 0.36);
+}
+.master footer label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.master .grid-form label {
+  min-width: 0;
+}
+.master .gbar label {
+  flex: 1 1 155px;
+}
+.master .gbar label:first-child {
+  flex-basis: 220px;
+}
+.master .audit-row {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.master .master-wide {
+  grid-column: 1/-1;
+}
+.master th button.btn-ghost {
+  padding: 0;
+  white-space: nowrap;
+}
+.master fieldset:disabled {
+  opacity: 1;
+}
+.master .master-select:focus-within {
+  z-index: 3;
+}
+.master dialog footer {
+  padding-bottom: 0;
+}
+
+.master .master-select input:disabled,.master input:disabled,.master textarea:disabled,.master select:disabled{opacity:1;color:var(--text);background:var(--tint)}

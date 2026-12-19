@@ -1,0 +1,29 @@
+# HRMS implementation tracker
+
+19 December 2026 · Phase 2 · ASMEP-ORG-021
+
+[Implementation plan](HRMS-IMPLEMENTATION-PLAN.md) · [Rollout and verification](HRMS-PHASE-2-MASTERS.md) · [Phase 0 inventory](HRMS-DATABASE-GAP-ANALYSIS.md)
+
+All 13 rows have a local model, management API, screen, menu action mapping and automated API coverage. Existing names below are physical database names. Django foreign keys use an _id column. Each row has a tenant, UUID, active flag, timestamps and nullable creator and modifier references. Historical actor IDs remain unknown where no evidence exists.
+
+| Design target | Physical table | Model and field mapping | Deployment |
+| --- | --- | --- | --- |
+| company_master | hrms_company | Company keeps name, legal_name and address for display, registered name and registered address. Added company_code, cin, gstin, pan, tan, website, logo and incorporation_date in 0007. | Verify identifiers |
+| branch_master | branch_master | Branch adds company, branch_code, branch_name, address, city, state, country, postal_code, email, phone, branch_head and is_head_office. | Map employee branches |
+| department_master | hrms_department | Department keeps code, name, parent, head and company. Adds description and protected parent. | Review old hierarchies |
+| designation_master | hrms_designation | Designation keeps name and level. Adds company, designation_code and description. | Map legacy company and codes |
+| grade_master | grade_master | Grade adds company, grade_code, grade_name, grade_level and description. | Review HR values |
+| employment_type_master | employment_type_master | EmploymentType adds type_code, type_name and description. | Optional defaults |
+| employee_status_master | employee_status_master | EmployeeStatus adds status_code, status_name, is_terminal and description. | Confirm lifecycle rules |
+| project_master | pmg_project | Project keeps code, name, dates and status. Adds company_id, branch_id, client_name, project_manager_id, expected_end_date and actual_end_date. | Map legacy links and end_date |
+| work_location_master | hrms_location | Location keeps company, name, address and regional fields. Adds branch, project_id, location_code, location_type, latitude, longitude, geofence_radius, geofence_enabled and timezone. | Map legacy sites |
+| document_type_master | document_type_master | DocumentType adds document_code, document_name, category, is_mandatory, requires_verification, requires_expiry_date, allowed_file_types, max_file_size_mb and description. | Confirm document policy |
+| relationship_master | relationship_master | Relationship adds relationship_code, relationship_name and description. | Review HR values |
+| qualification_master | qualification_master | Qualification adds qualification_code, qualification_name, qualification_level and description. | Review HR values |
+| skill_master | skill_master | Skill adds skill_code, skill_name, skill_category and description. | Review HR values |
+
+## Next work
+
+- Validate migration and navigation on an approved staging copy. Check existing codes and duplicate or missing links before any backfill.
+- Get HR approval for identifiers, values, project date meanings and employee mappings. No employee status or type conversion has been performed.
+- Phase 3 covers the employee master and supporting records. Phase 5 owns attendance enforcement and calendar policy.

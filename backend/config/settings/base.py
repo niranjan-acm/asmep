@@ -83,7 +83,7 @@ SIMPLE_JWT = {"CHECK_REVOKE_TOKEN": True}
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "kernel.rbac.sessions.RoleAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
@@ -110,3 +110,13 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_BEAT_SCHEDULE = {
     "dispatch-outbox": {"task": "kernel.events.tasks.dispatch_outbox", "schedule": 5.0},
 }
+PASSWORD_RESET_TIMEOUT = 900
+
+MASTER_PROJECT_VALID = "modules.pmg.interfaces.project_matches"
+MASTER_LINKS_VALID = "modules.hrms.interfaces.valid_project_links"
+ROLE_SCOPE_VALIDATOR = "config.role_scopes.valid_scope"
+
+ROLE_SCOPE_LABELS = "config.role_scopes.scope_labels"
+ACCOUNT_EMPLOYEE_CODE = "config.role_scopes.employee_code"
+ACCOUNT_EMPLOYEE_LINK = "config.role_scopes.link_account"
+ACCOUNT_EMPLOYEE_OPTIONS = "config.role_scopes.account_employees"

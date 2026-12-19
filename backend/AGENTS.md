@@ -1,4 +1,5 @@
 # Backend rules (see root AGENTS.md first)
+Root owner controls apply first. This guide grants no permission to read, edit, run tests or delegate.
 - Module layout: api/v1/{views,serializers,urls}.py, models/, services/, selectors/, events/{published,handlers}.py, interfaces.py, tasks.py, tests/.
 - Copy `modules/pmg/` as the reference implementation of a feature (model -> service -> selector -> API -> tests).
 - Services take keyword-only args, are `@transaction.atomic`, raise `DomainError` for rule violations.

@@ -1,13 +1,36 @@
-from .access import AccessRole, EmployeeAccess
+from .access import AccessRole, EmployeeAccess, ScopedRole
 from .attendance import Attendance, AttendancePunch, AttendanceRegularization, BiometricDevice
-from .core import Company, Department, Designation, Location, Shift
+from .core import (
+    Branch,
+    Company,
+    Department,
+    Designation,
+    DocumentType,
+    EmployeeStatus,
+    EmploymentType,
+    Grade,
+    Location,
+    Qualification,
+    Relationship,
+    Shift,
+    Skill,
+)
 from .employee import BankDetail, Employee, EmployeeDocument
 from .leave import Holiday, LeaveBalance, LeaveRequest, LeaveType
 from .payroll import Payslip, SalaryComponent, SalaryStructure
 from .recruitment import Applicant, JobPosting
 
 __all__ = [
+    "Branch",
+    "Grade",
+    "EmploymentType",
+    "EmployeeStatus",
+    "DocumentType",
+    "Relationship",
+    "Qualification",
+    "Skill",
     "AccessRole",
+    "ScopedRole",
     "EmployeeAccess",
     "Applicant",
     "Attendance",

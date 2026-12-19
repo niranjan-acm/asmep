@@ -1,4 +1,6 @@
+git: false
+auto-commits: false
+auto-lint: false
+auto-test: false
 read:
   - AGENTS.md
-auto-commits: false
-test-cmd: make check

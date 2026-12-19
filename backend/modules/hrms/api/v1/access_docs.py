@@ -114,7 +114,7 @@ write_access = extend_schema(
         "Read the current assignment first to keep existing rights. Replace example role IDs with UUIDs "
         "from GET /api/v1/hrms/roles/. All additional rights apply across the tenant. "
         "One future timestamp covers both lists. Omitting expires_at or sending null removes expiry. "
-        "Empty lists revoke all additional access and preserve the base role. "
+        "Empty lists revoke tenant-wide extras only. Scoped roles and base access are separate. "
         "Payroll rights include access to all payslips. Self-approval remains blocked."
     ),
     examples=[

@@ -55,6 +55,7 @@ class Employee(TenantOwnedModel, SoftDeleteModel):
     emergency_contact_phone = models.CharField(max_length=32, blank=True)
 
     company = models.ForeignKey("hrms.Company", on_delete=models.PROTECT, related_name="employees")
+    branch = models.ForeignKey("hrms.Branch", null=True, blank=True, on_delete=models.PROTECT, related_name="employees")
     department = models.ForeignKey(
         "hrms.Department",
         null=True,

@@ -13,7 +13,7 @@ from modules.hrms.models import Payslip, SalaryStructure
 from modules.hrms.selectors import payroll_selectors as sel
 from modules.hrms.services import payroll_service as svc
 
-from .base import HRActionsMixin
+from .base import HRActionsMixin, SensitiveReadMixin
 
 
 class SalaryStructureViewSet(
@@ -46,6 +46,7 @@ class SalaryStructureViewSet(
 
 
 class PayslipViewSet(
+    SensitiveReadMixin,
     HRActionsMixin,
     TenantScopedMixin,
     mixins.ListModelMixin,
@@ -55,6 +56,7 @@ class PayslipViewSet(
     """HR sees drafts + published. Everyone else sees only their OWN, PUBLISHED payslips."""
 
     queryset = Payslip.objects.none()
+    audit_action = "read_payslip"
     serializer_class = PayslipSerializer
     hr_actions = ("generate", "publish")
     action_rights = {"generate": "payroll.generate", "publish": "payroll.publish"}

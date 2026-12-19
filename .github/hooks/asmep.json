@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 -IB scripts/agent_hook.py before copilot",
+        "powershell": "python -IB scripts/agent_hook.py before copilot"
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 -IB scripts/agent_hook.py after copilot",
+        "powershell": "python -IB scripts/agent_hook.py after copilot"
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "python3 -IB scripts/agent_hook.py stop copilot",
+        "powershell": "python -IB scripts/agent_hook.py stop copilot"
+      }
+    ]
+  }
+}

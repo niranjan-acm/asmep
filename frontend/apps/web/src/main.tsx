@@ -1,4 +1,3 @@
-import "@platform/ui/src/styles.css";
 
 import { apiFetch } from "@platform/api-client";
 import { AuthProvider, type Me } from "@platform/auth";
@@ -14,7 +13,19 @@ const queryClient = new QueryClient({
 });
 window.addEventListener("pf:logout", () => queryClient.clear());
 
-const loadProfile = () => apiFetch<Me>("/api/v1/hrms/me/");
+const loadProfile = async () => {
+  const profile = await apiFetch<Me>("/api/v1/hrms/me/");
+  const employee = profile.employee;
+  if (employee?.profile_photo) {
+    try {
+      const photo = await apiFetch<Blob>("/api/v1/hrms/me/photo/", { binary: true });
+      employee.profile_photo = URL.createObjectURL(photo);
+    } catch {
+      employee.profile_photo = null;
+    }
+  }
+  return profile;
+};
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

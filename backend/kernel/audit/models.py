@@ -8,6 +8,7 @@ class AuditLog(BaseModel):
 
     tenant_id = models.UUIDField(null=True, blank=True, db_index=True)
     actor_id = models.UUIDField(null=True, blank=True)
+    target_user = models.ForeignKey("accounts.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     action = models.CharField(max_length=100)
     entity_type = models.CharField(max_length=100)
     entity_id = models.CharField(max_length=64)

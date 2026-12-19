@@ -1,0 +1,212 @@
+# ASMEP work log
+
+Append entries in chronological order. See [current work and remaining tasks](README.md).
+
+## 2026-12-17 · HRMS Phase 0
+
+- Compared the local Django models with 147 specified tables and 1,413 field specification rows. Identified 32 candidate mappings and 115 targets without a direct model match. Proposed columns for ten additional inventory-only tables.
+- Mapped 16 business documents and seven workflow images. OCR-derived policy details remain provisional.
+- Created [database gap analysis](../HRMS-DATABASE-GAP-ANALYSIS.md) and [implementation plan](../HRMS-IMPLEMENTATION-PLAN.md). No application, schema or live record changes.
+- Verified field names, document coverage, links and Markdown tables. make check passed with 56 backend tests, 2 AI service tests, import contracts, migration check and frontend typechecks.
+- Working tree at handoff contained untracked Phase 0 reports, the source DOCX, docs/sources/ and the pre-existing backend/modules/hrms/migrations/0003_add_employee_profile_photo.py. Preserve local work. Recheck git status before resuming. Keep confidential originals out of commits.
+- Next work begins with the Phase 1 permission matrix. Decisions D01–D08 remain open.
+
+## 2026-12-17 · Project memory
+
+- Created docs/memory/README.md for current progress and docs/memory/WORKLOG.md for history. Updated [AGENTS.md](../../AGENTS.md) so future sessions read and maintain both.
+- No change to HRMS implementation status. Resume with Phase 1 when requested.
+- Verification passed for local links, whitespace, git diff --check and make check (56 backend tests, 2 AI service tests, frontend typechecks and all three import contracts).
+
+## 2026-12-17 · Phase 1 started
+
+- Inspected existing access policies. Added migration 0004, scoped assignment checks and APIs in backend/modules/hrms. UI, protected downloads and verification in progress.
+
+## 2026-12-17 · Phase 1 implemented locally
+
+- Added [access matrix and operator instructions](../HRMS-PHASE-1-ACCESS.md). Preserved base roles and tenant-wide delegation. Added scoped roles for directory and leave/attendance approvals, scheduled starts, expiry, overlap checks and revocation.
+- Updated backend/modules/hrms models, access rules, services, selectors, bootstrap, API and tests. Applied additive 0004_scoped_roles to local backend/db.sqlite3 after confirming 0003 was already applied. No production migration.
+- Added admin dashboard, recent audit activity, scope management and one-use password recovery in frontend/features/hrms and frontend/apps/web. Updated shared clients for protected media. Disabled debug media serving in backend/config/urls.py.
+- Regenerated contracts/openapi/schema.yaml and the TypeScript client. Verified the scope response array and documentation links. make check passed with 63 backend tests, 2 AI service tests, all import contracts and frontend typechecks. Web production build passed. Warnings remain for the test JWT key length and OpenAPI status enum naming.
+- Pending production checks include browser walkthrough, private media hosting, strong signing secret and D02 approval. No browser session or production environment was exercised. No email was sent. Branch and project grants require future master and assignment data. Continue with Phase 2 as described in README.md.
+
+## 2026-12-17 · Shared agent setup started
+
+- Inspected root and service instructions, tool settings, Git hooks and CI. Corrected Gemini's Claude-specific content and centralized service pointers. See ADR 0003. Native event adapters and verification are in progress.
+
+## 2026-12-17 · Shared agent workflow
+
+- Centralized service and memory pointers in AGENTS.md. Added native client registrations and moved the four Claude-only checks to scripts/agent_hooks behind scripts/agent_hook.py. See [client matrix and setup](../ai-agents.md).
+- Added pre-commit to development requirements, installed it in the backend development environment and installed the Git hook in this checkout. Added adapter checks to scripts/check.sh and CI. Client trust, global permissions and credentials were left untouched.
+- Verified the Git hook in an isolated temporary repository. A clean backend sample passed. A deliberately malformed whitespace sample was caught and fixed. Verified post-edit formatting on a disposable file. No live editor sessions were used. Keep the next guardrail design task separate from HRMS Phase 2.
+
+## 2026-12-17 · Owner-approved G1–G8 started
+
+- Replaced conflicting instructions in the root and scoped guides. Owner controls supersede older automation notes and plans. No Git, database, deletion, application changes or G9 actions authorized.
+
+- G2–G7 code added for default-deny decisions, a time-limited owner console, local journal and shared event adapters. Removed automatic Git repository discovery, formatting, stop-time lint and proactive sub-agent instructions. Tests pending.
+
+## 2026-12-17 · G1–G8 repository implementation
+
+- Updated AGENTS.md and service instructions, client configurations, scripts/agent_hook.py, scripts/agent_hooks, scripts/owner_approval.py, scripts/test_agent_hooks.py and docs/guardrails. All prior automation instructions defer to the owner controls.
+- Verified 23 offline tests, 50 registered control entries and one synthetic denial through the Codex response adapter and real local journal. No live approvals issued. The journal contains a synthetic blocked event.
+- No Git, GitHub, database, deletion, application or OS policy operations. Full make check intentionally excluded because it uses database and application tools. No native editor or production deployment validation.
+- Next step belongs to the owner. Review client trust, session IDs, dual registrations and fail-open behavior before enabling tools. Separate G9 authorization is needed for OS-level enforcement. No HRMS Phase 2 approval.
+
+## 2026-12-17 · Phase 1.1 · ASMEP-RBAC-001
+
+- Added ModuleMaster, MenuMaster and MenuPermissionMapping under backend/kernel/accounts. Extended HRMS ScopedRole and kernel AuditLog without renaming existing fields. Added accounts 0004_navigation_masters, audit 0002_auditlog_target_user and hrms 0005_scopedrole_references.
+- Updated kernel audit services and HRMS access, access selectors, access and employee services. Added modules/hrms/tests/test_rbac_alignment.py. Documented schema and pending work in HRMS-PHASE-1-ACCESS.md, HRMS-DATABASE-GAP-ANALYSIS.md and memory/README.md.
+- Static Python compilation, Ruff lint and format checks passed on 12 files. Inspected migration operations and compared declared fields. No database access, migration application, pytest, make check, Git or deletion. Runtime verification remains pending.
+- One-time owner approval for Codex per-command prompts applied only to Phase 1.1. Native hooks remain unverified. No Phase 2 authorization.
+
+## 2026-12-18 · ASMEP-TECH-STACK
+
+- Reviewed dependency files, imports, settings, contracts and container definitions. Added docs/TECH-STACK.md and linked it from getting-started.md and memory/README.md.
+- Checked local reference links. The scan did not inspect installed environments, run services, access databases or verify deployment. LLM routing, RAG and object storage integration remain unconfirmed or planned. Phase 1.1 runtime verification remains pending.
+
+## 2026-12-18 · ASMEP-UI-001
+
+- Ported the supplied docs/ui-reference HTML and prompt into frontend/apps/web. Added nine React components, 22 SVG symbols, styles/tokens.css, styles/portal.css, config/modules.config.js, Google Fonts links and JS support in tsconfig. Kept legacy styles on login and existing feature routes.
+- Authenticated / now displays the portal instead of redirecting to HRMS. The reference menu changes selection and title only. Existing business pages remain reachable by their original URLs. The HTML defines five desktop popup columns and three mobile columns. The reference-specific design overrides the prior Arial guidance on this dashboard.
+- VITE_PREVIEW_AS_ROLE=true enables demo role selection and sample identity. Leave unset for production. With preview off, the existing profile flags select a fallback menu. A server-filtered menu tree is pending. Preview has no effect on server authorization.
+- Web TypeScript check and in-memory Vite build passed. Vite reported ignored TanStack use-client directives. CSS and font links checked against the supplied HTML. After matching text nodes, 11 offline Chrome screenshots matched the preview, including desktop, dark mobile, switcher, Engineering, month navigation and all five roles. Used a simulated profile, blocked network and isolated browser profiles under web/node_modules. Online font rendering and real login flows remain unverified.
+- Native sandbox startup failed. Individual commands used Codex approval. No installs, database actions, Git operations or cleanup. Browser profiles were retained under the existing no-deletion rule.
+
+## 2026-12-18 ? ASMEP-STYLE-001
+
+- Recorded the owner's response style in AGENTS.md, docs/ai-agents.md and docs/memory/README.md for agents and sub-agents.
+- The owner will review the new AGENTS.md hash and refresh the integrity baseline manually.
+
+## 2026-12-18 · ASMEP-RBAC-004
+
+- Reused hrms_accessrole under kernel/accounts. Added user_role, role_permission, user_role_session, module icon and menu code. New migrations are accounts 0005_shared_access and hrms 0006_shared_role_state. Historical migrations preserved.
+- Added JWT role session validation, default assignment and Employee fallback, per-login switching, token version checks, logout, navigation, audited Global APIs, project filtering and HRMS active role checks. Added seed_navigation with separate activation and dry run.
+- Integrated the switcher in both web headers and server navigation on the dashboard. Updated the auth and API packages, OpenAPI contract and docs/GLOBAL-RBAC.md.
+- Web TypeScript and in-memory Vite build passed. Ruff, isolated Django checks with dummy backend, migration state comparison, in-memory rule checks and contract regeneration passed. The generator reported a status enum naming warning. Vite ignored dependency use-client directives.
+- Added modules/hrms/tests/test_role_sessions.py. No database or Git access, migration application, seed execution, pytest or real login verification. Owner rollout and testing remain pending. Review non-employee accounts, custom HR rights and assignments before enabling any tenant. Branch scope and a dedicated Global admin editor remain future work.
+
+## 2026-12-19 · ASMEP-PROFILE-005
+
+- Updated the dashboard and feature headers with one profile dropdown, current role, project labels, photo fallback, role selection, profile links and sign out. Removed the standalone native role select.
+- Added batch label lookup through the PMG interface and scope configuration. Updated the my-roles serializer, regression assertions and OpenAPI schema. No migration required.
+- TypeScript, in-memory Vite build, Ruff and database-free Django checks passed. Offline Chrome with simulated data verified desktop and mobile layout, role selection, pending status, outside click and Escape. Real login, database tests and live token replacement remain unverified. No database, Git, install or cleanup operations.
+
+## 2026-12-19 · ASMEP-LAYOUT-006
+
+- Moved authenticated feature routes under frontend/apps/web/src/components/AppLayout.tsx. Removed the duplicate feature header and HRMS sidebar from rendering. Login keeps its existing styles.
+- Updated App, Header, RoleSwitcher, HRMS routes and account pages. Added config/routes.ts and styles/features.css. Account links carry the current module and expanded group in router state. Existing feature guards remain in place.
+- Web TypeScript and in-memory Vite build passed. Offline Chrome with a sample Site Engineer verified a persistent PMG header and sidebar through profile, password, dashboard and project navigation at 1300px light and 390px dark. No horizontal overflow on the profile page. No live account writes or database checks. Menus without an implemented destination retain dashboard selection behavior.
+
+## 2026-12-19 · ASMEP-COMPACT-007
+
+- Combined the photo and employee summary, reduced spacing and grouped employment details and five contact inputs. Added personal email to the existing profile update request and displayed employment type. Kept the full joining date and positioned Save changes beside the title.
+- Updated MyProfile.tsx, scoped features.css and the optional employment_type in the frontend auth type. No backend change.
+- TypeScript and the in-memory web build passed. Offline Chrome used sample data at 1300, 950 and 390 pixels to check layout, five controls, the joining year and account navigation. Live saving and photo upload were not exercised.
+
+## 2026-12-19 · ASMEP-PROFILE-008
+
+- Updated MyProfile.tsx and profile-only styles in features.css. Added Back with dashboard fallback, reduced photo spacing and restored employment rows next to the contact form. Save Changes is inside Contact details.
+- TypeScript, web build and offline Chrome checks at 1300px and 390px passed using sample data. Back navigation and form placement verified. Live uploads and saving were not tested.
+
+
+## 2026-12-19 · Phase 1.3 · ASMEP-GLOBAL-013
+
+- Added Global management pages under frontend/apps/web/src/app with shared navigation, styles, masters, assignment editing, permission matrix, session controls and audit history. Role Hierarchy summarizes assignments by scope without adding role inheritance.
+- Extended backend/kernel/accounts and kernel/rbac with scoped admin lists, audited session revocation, navigation codes and scope labels. Added service and API coverage in backend/modules/hrms/tests/test_role_sessions.py. Updated contracts/openapi/schema.yaml and docs/GLOBAL-MANAGEMENT.md.
+- Passed targeted Ruff, DB-free Django checks, migration comparison, schema generation, web TypeScript, in-memory Vite build and offline Chrome fixture flows at desktop and mobile sizes. Schema status enum naming and bundler directive warnings remain.
+- No database access, Git, dependency changes or deployment. Pending approval for database-backed tests, make check and live tenant verification.
+
+
+## 2026-12-19 · ASMEP-GLOBAL-0131
+
+- Added tenant-scoped account creation and updates, employee choices, session invalidation, account audit records and per-user filters under backend/kernel/accounts and backend/config. Refreshed contracts/openapi/schema.yaml and extended backend/modules/hrms/tests/test_role_sessions.py.
+- Added frontend/apps/web/src/components/ActionMenu.tsx and app/Users.tsx. Updated the Global workspace, editor, data requests and styles. Use the row menu for details, editing, password reset, role mapping, activation, sessions and audit history. Existing employee links cannot be reassigned from this screen.
+- Targeted Ruff, DB-free Django checks, migration comparison, web TypeScript and Vite passed. Offline Chrome fixtures exercised the action menu, selected-user routes, keyboard dismissal, outside click, password and status requests and mobile account creation. Schema enum naming and bundler directive warnings remain.
+- Pending database tests, full make check and live acceptance with authorized test accounts. No Git operation, database access, deployment or dependency installation.
+
+
+## 2026-12-19 · ASMEP-USERS-0132
+
+Updated frontend/apps/web/src/app/Users.tsx and styles/global.css. Session counts respect search, role and account status before applying the session filter. The list refreshes every 30 seconds while visible. Web TypeScript, in-memory build and offline Chrome checks passed for both filters, combined account status and mobile width. Live verification remains pending.
+
+
+## 2026-12-19 · ASMEP-RBAC-014
+
+- Added four regression cases in backend/modules/hrms/tests/test_role_sessions.py for three-role switching, five permission actions and audit records, session expiry and reactivation, and standalone account provisioning and revocation.
+- Fixed backend/modules/hrms/tests/test_leave.py to read the leave year when verifying manager approval, rejection and release of balances across a calendar boundary. Production behavior was unchanged.
+- Ran pytest against modules and kernel with SQLite in memory, synthetic accounts, disabled network and no environment file. Final result was 84 passed. The first targeted run warned about the test signing key length. Subsequent runs used an ephemeral test key without changing deployment settings.
+- Passed targeted Ruff, Django model and migration checks, web TypeScript, in-memory Vite build and eight offline Chrome fixtures covering direct Global routes, missing Users permission and view-only controls. No live database, real login, deployment or Git operation. Full make check and production database validation were outside this isolated run.
+
+
+## 2026-12-19 · ASMEP-ORG-020
+
+- Compared nine masters with the Word design and existing source. Extended the existing HRMS Company, serializer, master service and tests. Generated 0007_company_master offline with eight fields and tenant code uniqueness. No columns renamed or data copied.
+- Added parent menu codes in kernel navigation and refreshed contracts/openapi/schema.yaml. Added the web Company Master page, routing and HR sidebar entry using Core Master Setup rights. See docs/PHASE-2-ORGANIZATION.md.
+- Passed targeted Ruff, isolated Django checks, zero migration drift, offline serializer cases, web TypeScript, Vite and mock Chrome checks including mobile create, view, edit, status toggling and restricted access. Existing schema enum and bundler directive warnings remain.
+- No database access, migration execution, pytest, full make check, Git or deployment. Database tests and live role verification remain pending. Next proposed scope is Branch and Location.
+
+
+## 2026-12-19 · ASMEP-ORG-021
+
+Batch A. Added shared MasterControls and compact master styling. Pending schema, services, screen integration and verification.
+
+
+## 2026-12-19 · ASMEP-ORG-021
+
+Batches B to E schema. Added eight HRMS masters, branch membership, master actor references, branch grant type, location and PMG project fields in source. Migration verification pending.
+
+
+## 2026-12-19 · ASMEP-ORG-021
+
+Batches B, C and E. Added master API registrations, company and hierarchy checks, file and geo validation, actor tracking, record history and idempotent employment defaults. Seed command not run against live data.
+
+
+## 2026-12-19 · ASMEP-ORG-021
+
+Batch D. Reused PMG Project with organization fields and HR master API, kept the original PMG route and resolved cross-module IDs through public interfaces. Added geofence configuration on Location.
+
+
+## 2026-12-19 · ASMEP-ORG-021
+
+Batch F. Added per-master policy keys, separate deactivation rights, branch scope validation and selection. Existing menu codes retained. New labels require the tenant navigation seed before rollout.
+
+
+## 2026-12-19 · ASMEP-ORG-021
+
+Batch A to F integration. Wired shared list, form, search, summary, sort, pagination, action menu, history, access checks and branch selection. Initial five master-specific test scenarios passed in memory. UI checks pending.
+
+
+## 2026-12-19 · ASMEP-ORG-021
+
+Batch G. Completed 13 master endpoints and screens, actor tracking, branch grants, PMG interfaces, audit history, navigation and default seed commands. Added the tracker and rollout guide, updated implementation plan, schema and generated client. The original gap analysis is unchanged.
+
+Final isolated run passed 95 tests across kernel and modules using SQLite in memory, network disabled, synthetic users and a temporary signing key. Targeted Ruff, Django checks, zero migration drift, OpenAPI generation, four TypeScript checks and in-memory web build passed. Chrome fixtures exercised all 13 listing, view and add screens plus audit, deactivation, discard prompt, mobile branch creation and direct access restrictions. The initial read-only check expected one option. The corrected check confirms View Details and Audit History with no write option. Schema status enum naming and Vite directive warnings remain.
+
+No Git, live DB, installs, deployment or full make check. HRMS 0009 finalizes the new document type table name and protects department parents. Staging, actual tenant menu refresh, role review, HR value approval and legacy reconciliation remain with the owner.
+
+
+## 2026-12-19 · ASMEP-NAV-022
+
+Moved Shifts and Geo-fencing to Attendance & Shift Management and KRA and KPI to Performance Management in backend and web configs. The owner-run navigation seed moves existing Core Master Setup rows by code, preserves IDs and direct rules, audits moves and reports inherited access changes. Ruff, 28 isolated tests, TypeScript and Vite passed. No live changes. Preview seed_navigation with --dry-run before applying for each tenant.
+
+## 2026-12-19 | ASMEP-SEED-023
+
+Extended backend/modules/hrms/management/commands/seed_hr_masters.py with
+services/master_catalogue.py and tests/test_master_catalogue.py in HRMS.
+Added 21 departments, 70 designations, 12 editable grades, 33 qualifications and 36 document types.
+Department and grade rows use company scope. Designation names remain tenant-unique.
+Document types and qualifications are tenant-wide. No blanket mandatory upload rule.
+Conflicts preserve existing rows. An inactive or mismatched ENG blocks its eight children.
+Existing grade edits survive reruns when the code remains stable. Creation uses the audited service.
+Ruff passed. All 12 targeted catalogue and organization tests passed on isolated in-memory SQLite,
+including an admin grade PATCH. Test-only default JWT key length warnings occurred.
+No live DB, full make check or HR-specific login test. Owner preview, conflict review and apply pending.
+
+## 2026-12-19 | ASMEP-SEED-024
+
+Updated backend/modules/hrms/services/master_catalogue.py, management/commands/seed_hr_masters.py
+and tests/test_master_catalogue.py under HRMS. Added relationships, skills and an explicit Mumbai
+Office seed based on the offer letter example. HR confirmation and live rollout remain pending.
+Ruff and format checks passed. All 14 targeted tests passed on isolated in-memory SQLite,
+including repeat runs, scope, dry runs and preservation of manual changes. Eight test JWT key
+length warnings occurred. No live database, migrations or full make check.

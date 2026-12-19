@@ -5,6 +5,14 @@ from .views import access, attendance, core, employee, leave, payroll, recruitme
 
 router = DefaultRouter()
 # core
+router.register("branches", core.BranchViewSet, "branches")
+router.register("grades", core.GradeViewSet, "grades")
+router.register("employment-types", core.EmploymentTypeViewSet, "employment-types")
+router.register("employee-statuses", core.EmployeeStatusViewSet, "employee-statuses")
+router.register("document-types", core.DocumentTypeViewSet, "document-types")
+router.register("relationships", core.RelationshipViewSet, "relationships")
+router.register("qualifications", core.QualificationViewSet, "qualifications")
+router.register("skills", core.SkillViewSet, "skills")
 router.register("companies", core.CompanyViewSet, "company")
 router.register("departments", core.DepartmentViewSet, "department")
 router.register("designations", core.DesignationViewSet, "designation")
@@ -30,6 +38,8 @@ router.register("jobs", recruitment.JobPostingViewSet, "job")
 router.register("applicants", recruitment.ApplicantViewSet, "applicant")
 
 urlpatterns = [
+    path("access-dashboard/", access.DashboardView.as_view()),
+    path("reset-password/", access.RedeemView.as_view()),
     path("roles/", access.RoleView.as_view(), name="hrms-roles"),
     path("me/password/", access.PasswordView.as_view(), name="hrms-password"),
     path("me/photo/", employee.MeProfilePhotoView.as_view(), name="hrms-me-photo"),

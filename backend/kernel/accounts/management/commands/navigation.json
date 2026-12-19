@@ -1,0 +1,342 @@
+[
+  {
+    "name": "HRMS",
+    "icon": "users",
+    "menus": [
+      [
+        "Core Master Setup",
+        "db",
+        [
+          "Departments",
+          "Designations",
+          "Grades",
+          "Branches",
+          "Project Sites",
+          "Company Master",
+          "Employment Types",
+          "Employee Statuses",
+          "Work Locations",
+          "Document Types",
+          "Relationships",
+          "Qualifications",
+          "Skills"
+        ]
+      ],
+      [
+        "Employee Management",
+        "user",
+        [
+          "Employee Master"
+        ]
+      ],
+      [
+        "Recruitment & Onboarding",
+        "useradd",
+        [
+          "Candidates",
+          "CTC Calculation",
+          "Offers",
+          "Joining Forms",
+          "Document Verification"
+        ]
+      ],
+      [
+        "Attendance & Shift Management",
+        "clock",
+        [
+          "Mobile Punch",
+          "Late Coming",
+          "Regularization",
+          "Shifts",
+          "Geo-fencing"
+        ]
+      ],
+      [
+        "Leave Management",
+        "calendar",
+        [
+          "Leave Balance",
+          "Applications",
+          "Approvals",
+          "EL Deductions",
+          "LOP"
+        ]
+      ],
+      [
+        "Payroll & Compensation",
+        "wallet",
+        [
+          "CTC",
+          "Monthly Salary",
+          "Statutory Deductions",
+          "Payslips",
+          "Salary Revisions"
+        ]
+      ],
+      [
+        "Performance Management",
+        "target",
+        [
+          "Employee Ratings",
+          "Appraisal",
+          "Increments",
+          "KRA",
+          "KPI"
+        ]
+      ],
+      [
+        "HR Policies & Compliance",
+        "shield",
+        [
+          "Policy Versions",
+          "Acknowledgements",
+          "Statutory Forms",
+          "Confidential POSH Workflow"
+        ]
+      ],
+      [
+        "Employee Engagement",
+        "users",
+        [
+          "Events",
+          "Annual Budgets",
+          "Expenses",
+          "Engagement Calendar"
+        ]
+      ],
+      [
+        "Exit Management",
+        "exit",
+        [
+          "Resignation",
+          "Notice Period",
+          "Handover",
+          "Clearance",
+          "Final Settlement"
+        ]
+      ],
+      [
+        "Reports & Analytics",
+        "chart",
+        [
+          "Headcount",
+          "Attendance",
+          "Payroll",
+          "Attrition",
+          "Management Reports"
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "PMG",
+    "icon": "clip",
+    "menus": [
+      [
+        "Project Setup",
+        "target",
+        [
+          "Project Master",
+          "Work Breakdown",
+          "Budget Baseline"
+        ]
+      ],
+      [
+        "Planning & Scheduling",
+        "calendar",
+        [
+          "Schedule",
+          "Milestones",
+          "Resource Plan"
+        ]
+      ],
+      [
+        "Progress Tracking",
+        "chart",
+        [
+          "Daily Progress",
+          "Weekly Progress",
+          "Delay Analysis"
+        ]
+      ],
+      [
+        "Billing & Cost",
+        "wallet",
+        [
+          "RA Bills",
+          "Cost Control",
+          "Variation Orders"
+        ]
+      ],
+      [
+        "Reports",
+        "doc",
+        [
+          "Project Status",
+          "MIS Reports"
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "Procurement",
+    "icon": "cart",
+    "menus": [
+      [
+        "Vendor Management",
+        "users",
+        [
+          "Vendor Master",
+          "Vendor Registration",
+          "Vendor Evaluation"
+        ]
+      ],
+      [
+        "Purchase Requisition",
+        "doc",
+        [
+          "Create PR",
+          "PR Approval"
+        ]
+      ],
+      [
+        "RFQ & Comparison",
+        "chart",
+        [
+          "RFQ",
+          "Quotation Comparison",
+          "Negotiation"
+        ]
+      ],
+      [
+        "Purchase Orders",
+        "cart",
+        [
+          "Create PO",
+          "PO Approval",
+          "PO Amendments"
+        ]
+      ],
+      [
+        "Stores & GRN",
+        "db",
+        [
+          "GRN",
+          "Material Issue",
+          "Stock Ledger"
+        ]
+      ],
+      [
+        "Procurement Reports",
+        "chart",
+        [
+          "Spend Analysis",
+          "Pending POs"
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "Engineering",
+    "icon": "gear",
+    "menus": [
+      [
+        "Engineering Masters",
+        "db",
+        [
+          "Disciplines",
+          "Drawing Types",
+          "Material Specs"
+        ]
+      ],
+      [
+        "Architecture",
+        "doc",
+        [
+          "Drawing Register",
+          "BOQ",
+          "Inspections",
+          "Technical Queries"
+        ]
+      ],
+      [
+        "Electrical",
+        "gear",
+        [
+          "Drawing Register",
+          "BOQ",
+          "Inspections",
+          "Technical Queries"
+        ]
+      ],
+      [
+        "Plumbing",
+        "db",
+        [
+          "Drawing Register",
+          "BOQ",
+          "Inspections",
+          "Technical Queries"
+        ]
+      ],
+      [
+        "Structural",
+        "shield",
+        [
+          "Drawing Register",
+          "BOQ",
+          "Inspections",
+          "Technical Queries"
+        ]
+      ],
+      [
+        "Engineering Reports",
+        "chart",
+        [
+          "Drawing Status",
+          "BOQ Summary"
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "Global",
+    "icon": "lock",
+    "menus": [
+      [
+        "Role Management (RBAC)",
+        "lock",
+        [
+          "Roles",
+          "Role Hierarchy"
+        ]
+      ],
+      [
+        "User Management",
+        "users",
+        [
+          "Users",
+          "User Role Mapping"
+        ]
+      ],
+      [
+        "Module & Menu Setup",
+        "db",
+        [
+          "Module Master",
+          "Menu Master",
+          "Sub Menu Master"
+        ]
+      ],
+      [
+        "Permission Management",
+        "shield",
+        [
+          "Module Permission",
+          "Menu Permission",
+          "Action Permission"
+        ]
+      ]
+    ]
+  }
+]

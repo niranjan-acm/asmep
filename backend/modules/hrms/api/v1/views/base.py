@@ -2,6 +2,7 @@ from rest_framework import viewsets
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
+from kernel.audit.services import record_audit
 from kernel.common.api import TenantScopedMixin
 from kernel.common.exceptions import DomainError
 from kernel.rbac.permissions import ReadOnlyOrHR
@@ -79,3 +80,20 @@ class MasterDataViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 
 
 __all__ = ["HRActionsMixin", "MasterDataViewSet", "NotFound", "own_employee"]
+
+
+class SensitiveReadMixin:
+    """Record successful reads without copying financial values to audit metadata."""
+
+    audit_action: str
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        if request.method == "GET" and response.status_code == 200:
+            record_audit(
+                actor=request.user,
+                action=self.audit_action,
+                entity_type=self.queryset.model._meta.label,
+                entity_id=kwargs.get("pk", "list"),
+            )
+            response["Cache-Control"] = "private, no-store"
+        return super().finalize_response(request, response, *args, **kwargs)

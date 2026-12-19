@@ -1,0 +1,30 @@
+{
+  "asmep": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB scripts/agent_hook.py before antigravity"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB scripts/agent_hook.py after antigravity"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 -IB scripts/agent_hook.py stop antigravity"
+      }
+    ]
+  }
+}

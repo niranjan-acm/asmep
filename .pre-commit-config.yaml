@@ -14,11 +14,16 @@ repos:
       - id: trailing-whitespace
       - id: detect-private-key
       - id: check-added-large-files
+        exclude: '^docs/sources/business-documents/[^/]+\.[pP][dD][fF]$'
+      - id: check-added-large-files
+        name: check business document PDFs (12 MiB)
+        files: '^docs/sources/business-documents/[^/]+\.[pP][dD][fF]$'
+        args: [--maxkb=12288]
   - repo: local
     hooks:
       - id: module-boundaries
         name: architecture boundaries (import-linter)
-        entry: bash -c 'cd backend && lint-imports'
+        entry: python3 scripts/agent_hook.py boundaries
         language: system
         pass_filenames: false
         files: ^backend/

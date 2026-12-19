@@ -8,9 +8,12 @@ from datetime import date, time
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from kernel.audit.services import record_audit
 from kernel.rbac.roles import Role
 from kernel.tenancy.context import tenant_context
 from kernel.tenancy.models import Tenant
@@ -43,6 +46,10 @@ class Command(BaseCommand):
     def handle(self, *args, **o):
         if Tenant.objects.filter(slug=o["tenant_slug"]).exists():
             raise CommandError(f"Tenant '{o['tenant_slug']}' already exists.")
+        try:
+            validate_password(o["admin_password"], User(username=o["admin_username"]))
+        except ValidationError as exc:
+            raise CommandError(" ".join(exc.messages)) from exc
         tenant = Tenant.objects.create(name=o["tenant_name"], slug=o["tenant_slug"])
         admin = User.objects.create_user(
             username=o["admin_username"],
@@ -51,6 +58,7 @@ class Command(BaseCommand):
             role=Role.ADMIN,
         )
         with tenant_context(tenant.id):
+            record_audit(actor=admin, action="bootstrap_admin", entity_type="accounts.User", entity_id=admin.id)
             company = Company.objects.create(name=o["tenant_name"], weekly_off_days=[5, 6])
             Shift.objects.create(name="General", start_time=time(9, 0), end_time=time(18, 0))
             for name, code, quota, paid, carry in [

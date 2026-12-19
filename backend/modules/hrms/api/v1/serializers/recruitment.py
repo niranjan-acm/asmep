@@ -1,3 +1,4 @@
+from django.urls import reverse
 from rest_framework import serializers
 
 from modules.hrms.models import (
@@ -23,6 +24,12 @@ class JobPostingSerializer(serializers.ModelSerializer):
 
 class ApplicantSerializer(serializers.ModelSerializer):
     job = serializers.PrimaryKeyRelatedField(queryset=JobPosting.objects)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.resume:
+            data["resume"] = reverse("applicant-download", args=[instance.pk])
+        return data
 
     class Meta:
         model = Applicant

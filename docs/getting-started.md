@@ -1,5 +1,7 @@
 # Getting started
 
+See the [technology stack](TECH-STACK.md) for versions, service responsibilities and planned integrations.
+
 ## Run locally
     cp .env.example .env
     make up            # postgres, redis, minio, backend, worker, beat, ai-service

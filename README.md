@@ -1,10 +1,10 @@
 # ASMEP Company Platform
 
-ASMEP is a multi-tenant engineering company platform built as a Django modular monolith, with a React and TypeScript frontend and a separate FastAPI service for AI features. 
-The platform brings 
-    - HRMS, 
-    - Project management (PMG), 
-    - Procurement, 
+ASMEP is a multi-tenant engineering company platform built as a Django modular monolith, with a React and TypeScript frontend and a separate FastAPI service for AI features.
+The platform brings
+    - HRMS,
+    - Project management (PMG),
+    - Procurement,
     - and engineering discipline (Architecture, Electrical, Mechnical, Plumbing, and Structural)
     workflows together behind shared tenant and identity foundations.
 
@@ -207,3 +207,7 @@ For setup details and build guidance, see [`docs/getting-started.md`](docs/getti
 - Treat `frontend/packages/api-client/src/generated/` as generated output. Regenerate the OpenAPI contract with `make schema` after API changes.
 
 Read [`AGENTS.md`](AGENTS.md) for the full repository conventions and required checks. Architecture decisions are documented in [`docs/adr/`](docs/adr/).
+
+## Shared coding agent setup
+
+See [client setup, shared rules and hooks](docs/ai-agents.md) and [project memory](docs/memory/README.md).

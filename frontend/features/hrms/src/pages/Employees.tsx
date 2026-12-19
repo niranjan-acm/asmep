@@ -1,3 +1,4 @@
+import {ResetLogin} from "./SuperAdmin";
 import { roleLabels } from "@platform/auth";
 import { Assignment } from "./Access";
 import { patch, post } from "@platform/api-client";
@@ -21,7 +22,7 @@ export function Employees() {
     <div className="stack">
       <PageHeader
         title="Employees"
-        subtitle={can("employee.view") ? "Everyone in the company." : "You and the people who report to you."}
+        subtitle={can("employee.view") ? "Employees within your access scope." : "You and the people who report to you."}
         actions={<>
           <Field label="Search"><Input placeholder="Name or code" value={q} onChange={(e) => setQ(e.target.value)} /></Field>
           <Field label="Status">
@@ -55,9 +56,10 @@ export function EmployeeForm() {
   const { directory } = useAccess();
   const [created, setCreated] = useState(false);
   const nav = useNavigate();
-  const companies = useList<Company>("companies");
-  const depts = useList<Named>("departments", { is_active: true });
-  const desigs = useList<Named>("designations", { is_active: true });
+  const companies = useList<Company & {is_active:boolean}>("companies");
+ const branches=useList<{id:string;company:string;branch_name:string;is_active:boolean}>("branches",{is_active:true});
+  const depts = useList<Named & {company:string}>("departments", { is_active: true });
+  const desigs = useList<Named & {company?:string}>("designations", { is_active: true });
   const shifts = useList<Named>("shifts", { is_active: true });
   const managers = useList<Employee>("employees");
   const [f, setF] = useState<Record<string, string>>({ employment_type: "full_time", status: "active", date_of_joining: new Date().toLocaleDateString("en-CA") });
@@ -86,9 +88,10 @@ export function EmployeeForm() {
               <Field label="Work email"><Input type="email" value={f.work_email ?? ""} onChange={set("work_email")} /></Field>
               <Field label="Phone"><Input value={f.phone ?? ""} onChange={set("phone")} /></Field>
               <Field label="Joining date"><Input type="date" value={f.date_of_joining} onChange={set("date_of_joining")} required /></Field>
-              <Field label="Company"><Select value={f.company ?? ""} onChange={set("company")} required><option value="">Select…</option>{opts(companies.data)}</Select></Field>
-              <Field label="Department"><Select value={f.department ?? ""} onChange={set("department")}><option value="">None</option>{opts(depts.data)}</Select></Field>
-              <Field label="Designation"><Select value={f.designation ?? ""} onChange={set("designation")}><option value="">None</option>{opts(desigs.data)}</Select></Field>
+              <Field label="Company"><Select value={f.company ?? ""} onChange={e=>setF({...f,company:e.target.value,branch:"",department:"",designation:""})} required><option value="">Select…</option>{opts(companies.data?.filter(row=>row.is_active))}</Select></Field>
+              <Field label="Branch"><Select value={f.branch??""} onChange={set("branch")}><option value="">Select branch</option>{branches.data?.filter(row=>row.is_active&&row.company===f.company).map(row=><option key={row.id} value={row.id}>{row.branch_name}</option>)}</Select></Field>
+              <Field label="Department"><Select value={f.department ?? ""} onChange={set("department")}><option value="">None</option>{opts(depts.data?.filter(row=>row.company===f.company))}</Select></Field>
+              <Field label="Designation"><Select value={f.designation ?? ""} onChange={set("designation")}><option value="">None</option>{opts(desigs.data?.filter(row=>!row.company||row.company===f.company))}</Select></Field>
               <Field label="Shift"><Select value={f.shift ?? ""} onChange={set("shift")}><option value="">None</option>{opts(shifts.data)}</Select></Field>
               <Field label="Reports to"><Select value={f.reports_to ?? ""} onChange={set("reports_to")}><option value="">Nobody</option>{managers.data?.map((m) => <option key={m.id} value={m.id}>{m.full_name} ({m.employee_code})</option>)}</Select></Field>
               <Field label="Employment type">
@@ -150,6 +153,7 @@ export function EmployeeDetail() {
           <Panel title="Access">
             <div className="stack">
               <ErrorNote error={login.error ?? setRoleM.error} />
+              {e.user && <ResetLogin key={e.id} id={e.id} />}
               {e.user ? (
                 <div className="row">
                   <Select aria-label="Role" value={e.role ?? "employee"} onChange={(ev) => setRoleM.mutate(ev.target.value, { onSuccess: () => setMsg("Role updated.") })}>

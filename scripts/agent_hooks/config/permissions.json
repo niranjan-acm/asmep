@@ -1,0 +1,51 @@
+{
+  "read": [
+    "read",
+    "read_file",
+    "view_file",
+    "file_read",
+    "readfile",
+    "pre_read_code",
+    "view"
+  ],
+  "create": [
+    "create",
+    "create_file",
+    "createfile"
+  ],
+  "edit": [
+    "edit",
+    "edit_file",
+    "editfile",
+    "replace",
+    "multi_edit",
+    "multiedit",
+    "replace_file_content",
+    "multi_replace_file_content",
+    "str_replace_editor",
+    "str_replace",
+    "file_edit"
+  ],
+  "write": [
+    "write",
+    "write_file",
+    "write_to_file",
+    "writefile",
+    "pre_write_code",
+    "file_write"
+  ],
+  "patch": [
+    "apply_patch",
+    "applypatch"
+  ],
+  "shell": [
+    "shell",
+    "bash",
+    "run_command",
+    "run_shell_command",
+    "powershell",
+    "exec_command",
+    "pre_run_command",
+    "beforeshellexecution"
+  ]
+}

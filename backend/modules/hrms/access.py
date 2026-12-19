@@ -1,11 +1,12 @@
 """Tenant HR permissions, delegated rights and employee visibility."""
 
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 
+from kernel.rbac.policy import administrator, current_role, hr_rights
 from kernel.rbac.roles import HR_ROLES, Role
-from kernel.tenancy.context import tenant_context
-from modules.hrms.models import Department, Employee, EmployeeAccess
+from kernel.tenancy.context import get_current_tenant_id, tenant_context
+from modules.hrms.models import Department, Employee, EmployeeAccess, ScopedRole
 
 # Only these rights may be delegated. Login administration stays separate.
 RIGHTS = {
@@ -19,8 +20,77 @@ RIGHTS = {
 }
 
 
+SCOPED_RIGHTS = frozenset({"employee.view", "attendance.approve", "leave.approve"})
+
+
+def active_assignments(user):
+    if hasattr(user, "active_assignment"):
+        return ScopedRole.objects.none()
+    now = timezone.now()
+    return (
+        ScopedRole.objects.filter(
+            employee__user_id=user.id,
+            employee__tenant_id=user.tenant_id,
+            employee__is_deleted=False,
+            role__tenant_id=user.tenant_id,
+            revoked_at=None,
+            is_active=True,
+            # Unsupported scopes must never widen access to the whole company.
+            branch_id=None,
+            project_id=None,
+            valid_from__lte=now,
+        )
+        .filter(Q(user_id=None) | Q(user_id=user.id))
+        .filter(Q(expires_at=None) | Q(expires_at__gt=now))
+        .filter(
+            Q(scope__in=["self", "team"])
+            | Q(scope="company", company__tenant_id=user.tenant_id, company__is_active=True)
+            | Q(
+                scope="department",
+                company__tenant_id=user.tenant_id,
+                company__is_active=True,
+                department__tenant_id=user.tenant_id,
+                department__is_active=True,
+                department__company_id=F("company_id"),
+            )
+        )
+        .select_related("role")
+    )
+
+
+def scoped_filter(user, me, right: str) -> Q:
+    permitted = Q(pk__in=[])
+    selected = getattr(user, "active_assignment", None)
+    if selected:
+        if right not in SCOPED_RIGHTS or right not in hr_rights(selected):
+            return permitted
+        if selected.scope_type == "branch":
+            return Q(branch_id=selected.scope_id, branch__company_id=F("company_id"), branch__is_active=True)
+        if selected.scope_type == "company":
+            return Q(company_id=selected.scope_id)
+        if selected.scope_type == "department":
+            return Q(department_id=selected.scope_id)
+        if selected.scope_type == "team" and me:
+            return Q(pk__in=team_employee_ids(me))
+        return permitted
+    if right not in SCOPED_RIGHTS:
+        return permitted
+    for grant in active_assignments(user):
+        if right not in grant.role.permissions:
+            continue
+        if grant.scope == "company":
+            permitted |= Q(company_id=grant.company_id)
+        elif grant.scope == "department":
+            permitted |= Q(company_id=grant.company_id, department_id=grant.department_id)
+        elif grant.scope == "team":
+            permitted |= Q(pk__in=team_employee_ids(me))
+        elif grant.scope == "self":
+            permitted |= Q(pk=me.pk)
+    return permitted
+
+
 def is_admin(user) -> bool:
-    return user.role == Role.ADMIN and user.is_active and bool(user.tenant_id)
+    return administrator(user)
 
 
 def effective_rights(user) -> set[str]:
@@ -28,7 +98,11 @@ def effective_rights(user) -> set[str]:
         return set()
     if is_hr(user):
         return set(RIGHTS)
-    rights = {"employee.view"} if user.role in (Role.CEO, Role.DIRECTOR) else set()
+    grant = getattr(user, "active_assignment", None)
+    if grant:
+        with tenant_context(user.tenant_id):
+            return hr_rights(grant) if grant.scope_type == "tenant" else set()
+    rights = {"employee.view"} if current_role(user) in (Role.CEO, Role.DIRECTOR) else set()
     # DRF checks permissions before TenantScopedMixin.initial binds the tenant.
     with tenant_context(user.tenant_id):
         grant = (
@@ -40,7 +114,7 @@ def effective_rights(user) -> set[str]:
         )
         if grant:
             rights.update(grant.permissions)
-            for role in grant.roles.all():
+            for role in grant.roles.filter(tenant_id=user.tenant_id):
                 rights.update(role.permissions)
     return rights.intersection(RIGHTS)
 
@@ -51,11 +125,19 @@ def allowed(user, right: str) -> bool:
 
 def profile_permissions(user) -> dict:
     rights = effective_rights(user)
+    selected = getattr(user, "active_assignment", None)
+    if selected and selected.scope_type in ("team", "company", "department", "branch"):
+        rights.update(SCOPED_RIGHTS.intersection(hr_rights(selected)))
+    # Navigation hints only. Never turn a scoped role into a tenant-wide authorization.
+    if user.is_active:
+        for grant in active_assignments(user):
+            eligible = {"employee.view"} if grant.scope == "self" else SCOPED_RIGHTS
+            rights.update(eligible.intersection(grant.role.permissions))
     return {
         "manage_hr": is_hr(user),
         "manage_access": is_admin(user),
         "rights": sorted(rights),
-        "approve_team_requests": user.role in (Role.MANAGER, Role.DEPARTMENT_HEAD)
+        "approve_team_requests": current_role(user) in (Role.MANAGER, Role.DEPARTMENT_HEAD)
         or bool(rights & {"leave.approve", "attendance.approve"}),
     }
 
@@ -65,7 +147,7 @@ def department_ids(employee: Employee):
 
 
 def is_hr(user) -> bool:
-    return getattr(user, "role", None) in HR_ROLES
+    return current_role(user) in HR_ROLES
 
 
 def get_employee(user) -> Employee | None:
@@ -91,23 +173,31 @@ def _lookup(employee_field: str | None) -> str:
 
 def scope_team(user, qs, employee_field: str | None = "employee", *, right: str = ""):
     """HR: all. Manager: self + team. Employee: self. Pass employee_field=None for Employee querysets."""
+    if not user.is_active or user.tenant_id != get_current_tenant_id():
+        return qs.none()
     if is_hr(user) or (right and allowed(user, right)):
         return qs
     me = get_employee(user)
+    if getattr(getattr(user, "active_assignment", None), "scope_type", None) == "branch" and right:
+        ids = Employee.objects.filter(scoped_filter(user, me, right), is_deleted=False).values("pk")
+        return qs.filter(**{_lookup(employee_field): ids})
     if me is None:
         return qs.none()
     ids = {me.id}
-    if user.role == Role.MANAGER:
+    if current_role(user) == Role.MANAGER:
         ids |= team_employee_ids(me)
-    if user.role == Role.DEPARTMENT_HEAD:
+    if current_role(user) == Role.DEPARTMENT_HEAD:
         ids.update(
             Employee.objects.filter(department_id__in=department_ids(me), is_deleted=False).values_list("id", flat=True)
         )
-    return qs.filter(**{_lookup(employee_field): ids})
+    visible = Employee.objects.filter(Q(pk__in=ids) | scoped_filter(user, me, right), is_deleted=False)
+    return qs.filter(**{_lookup(employee_field): visible.values("pk")})
 
 
 def scope_self(user, qs, employee_field: str | None = "employee"):
     """HR: all. Everyone else (managers included): only their own records."""
+    if not user.is_active or user.tenant_id != get_current_tenant_id():
+        return qs.none()
     if is_hr(user):
         return qs
     me = get_employee(user)
@@ -118,18 +208,26 @@ def scope_self(user, qs, employee_field: str | None = "employee"):
 
 def can_decide_for(user, target: Employee, *, right: str = "") -> bool:
     """May `user` approve/reject requests made by `target`? Nobody approves their own."""
+    if not user.is_active or user.tenant_id != get_current_tenant_id() or target.is_deleted:
+        return False
     me = get_employee(user)
     if target.tenant_id != user.tenant_id or target.user_id == user.id or (me and me.id == target.id):
         return False
     if is_hr(user) or (right and allowed(user, right)):
         return True
-    if me and user.role == Role.DEPARTMENT_HEAD:
+    if me and Employee.objects.filter(scoped_filter(user, me, right), pk=target.pk).exists():
+        return True
+    if me and current_role(user) == Role.DEPARTMENT_HEAD:
         return target.department_id in department_ids(me)
-    if user.role == Role.MANAGER and me is not None:
+    if current_role(user) == Role.MANAGER and me is not None:
         return target.id in team_employee_ids(me)
     return False
 
 
 def can_act_for(user, target: Employee) -> bool:
     """May `user` create/modify self-service data (documents, bank, leave) for `target`?"""
-    return is_hr(user) or target.user_id == user.id
+    return (
+        user.is_active
+        and target.tenant_id == user.tenant_id == get_current_tenant_id()
+        and (is_hr(user) or target.user_id == user.id)
+    )

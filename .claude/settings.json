@@ -1,32 +1,44 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(make:*)", "Bash(pytest:*)", "Bash(ruff:*)", "Bash(lint-imports:*)",
-      "Bash(python manage.py:*)", "Bash(python3 scripts/new_module.py:*)", "Bash(pnpm:*)",
-      "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)"
-    ],
-    "deny": ["Read(./.env)", "Read(./.env.*)", "Bash(git push --force:*)", "Bash(rm -rf:*)"]
+    "allow": [],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./.git/**)",
+      "Bash(git:*)",
+      "Bash(gh:*)",
+      "Bash(rm:*)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect_files.py\"" }]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/bash_guard.py\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB scripts/agent_hook.py before claude"
+          }
+        ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_on_edit.py\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB scripts/agent_hook.py after claude"
+          }
+        ]
       }
     ],
     "Stop": [
       {
-        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/arch_check.py\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB scripts/agent_hook.py stop claude"
+          }
+        ]
       }
     ]
   }

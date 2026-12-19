@@ -4,13 +4,14 @@ from rest_framework.views import exception_handler as drf_exception_handler
 
 from kernel.common.exceptions import DomainError, PermissionDeniedError
 from kernel.rbac.permissions import IsTenantMember
+from kernel.rbac.policy import HasRolePermission
 from kernel.tenancy.context import clear_current_tenant, set_current_tenant
 
 
 class TenantScopedMixin:
     """Put FIRST in the MRO of every business API view. Binds the user's tenant for the request."""
 
-    permission_classes = [IsAuthenticated, IsTenantMember]
+    permission_classes = [IsAuthenticated, IsTenantMember, HasRolePermission]
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)

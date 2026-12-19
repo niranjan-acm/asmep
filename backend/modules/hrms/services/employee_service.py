@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from kernel.accounts.models import AccessRole, UserRole
 from kernel.audit.services import record_audit
 from kernel.common.exceptions import DomainError, PermissionDeniedError
 from kernel.events.publisher import publish
@@ -22,6 +23,28 @@ SELF_EDITABLE = {
 }
 
 
+def _check_organization(data, employee=None):
+    if employee and not {"company", "department", "branch", "designation", "location", "shift"}.intersection(data):
+        return
+    company = data.get("company", getattr(employee, "company", None))
+    branch = data.get("branch", getattr(employee, "branch", None))
+    if not company or not company.is_active:
+        raise DomainError("Select an active company.")
+    for key in ("branch", "designation", "department", "location", "shift"):
+        row = data.get(key, getattr(employee, key, None))
+        if not row:
+            continue
+        if (
+            row.tenant_id != company.tenant_id
+            or getattr(row, "company_id", None) not in (None, company.pk)
+            or key in data
+            and not row.is_active
+        ):
+            raise DomainError("Invalid organization selection.")
+        if key == "location" and branch and row.branch_id and row.branch_id != branch.id:
+            raise DomainError("Location belongs to another branch.")
+
+
 def _check_manager(employee: Employee | None, reports_to: Employee | None) -> None:
     if reports_to is None:
         return
@@ -36,6 +59,7 @@ def _check_manager(employee: Employee | None, reports_to: Employee | None) -> No
 
 @transaction.atomic
 def create_employee(*, actor, **data) -> Employee:
+    _check_organization(data)
     _check_manager(None, data.get("reports_to"))
     leaving, joining = data.get("date_of_leaving"), data["date_of_joining"]
     if leaving and leaving < joining:
@@ -61,6 +85,7 @@ def create_employee(*, actor, **data) -> Employee:
 
 @transaction.atomic
 def update_employee(*, actor, employee: Employee, **data) -> Employee:
+    _check_organization(data, employee)
     if "reports_to" in data:
         _check_manager(employee, data["reports_to"])
     if "employee_code" in data and (
@@ -118,6 +143,7 @@ def offboard_employee(*, actor, employee: Employee, date_of_leaving, status: str
         User.objects.filter(pk=employee.user_id).update(is_active=False)
     record_audit(
         action="offboard",
+        target_user_id=employee.user_id,
         entity_type="hrms.Employee",
         entity_id=employee.id,
         actor=actor,
@@ -170,8 +196,19 @@ def create_login(*, actor, employee: Employee, username: str, password: str, rol
         raise DomainError("Could not create the login.") from exc
     employee.user = user
     employee.save(update_fields=["user", "updated_at"])
+    baseline = AccessRole.objects.filter(is_system=True, code="EMPLOYEE", is_active=True).first()
+    if baseline:
+        grant = UserRole.objects.create(user=user, role=baseline, scope_type="self", assigned_by=actor)
+        record_audit(
+            action="assign_employee",
+            actor=actor,
+            target_user_id=user.pk,
+            entity_type="accounts.UserRole",
+            entity_id=grant.pk,
+        )
     record_audit(
         action="create_login",
+        target_user_id=employee.user_id,
         entity_type="hrms.Employee",
         entity_id=employee.id,
         actor=actor,
@@ -194,6 +231,7 @@ def set_role(*, actor, employee: Employee, role: str) -> Employee:
     employee.user.save(update_fields=["role"])
     record_audit(
         action="set_role",
+        target_user_id=employee.user_id,
         entity_type="hrms.Employee",
         entity_id=employee.id,
         actor=actor,

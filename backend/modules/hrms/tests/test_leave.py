@@ -35,23 +35,23 @@ def apply(client, world, start, end=None, **extra):
     )
 
 
-def balance(world, emp):
+def balance(world, emp, start):
     with tenant_context(world.tenant.id):
-        return LeaveBalance.objects.get(employee=emp, leave_type__code="CL", year=timezone.localdate().year)
+        return LeaveBalance.objects.get(employee=emp, leave_type__code="CL", year=start.year)
 
 
 def test_apply_reserves_balance_then_manager_approval_consumes_it(world, client_for):
     start = future_monday()
     res = apply(client_for(world.emp.user), world, start)
     assert res.status_code == 201 and res.json()["days"] == "1.0"
-    assert (balance(world, world.emp).pending, balance(world, world.emp).used) == (
+    assert (balance(world, world.emp, start).pending, balance(world, world.emp, start).used) == (
         Decimal("1"),
         Decimal("0"),
     )
 
     res = client_for(world.mgr.user).post(f"{B}/leave-requests/{res.json()['id']}/approve/", {"note": "ok"})
     assert res.status_code == 200 and res.json()["status"] == "approved"
-    b = balance(world, world.emp)
+    b = balance(world, world.emp, start)
     assert (b.pending, b.used, b.available) == (Decimal("0"), Decimal("1"), Decimal("1"))
     with tenant_context(world.tenant.id):
         assert Attendance.objects.filter(employee=world.emp, date=start, status="on_leave").exists()
@@ -70,9 +70,10 @@ def test_only_the_teams_manager_or_hr_can_approve(world, client_for):
 
 
 def test_reject_releases_balance(world, client_for):
-    rid = apply(client_for(world.emp.user), world, future_monday()).json()["id"]
+    start = future_monday()
+    rid = apply(client_for(world.emp.user), world, start).json()["id"]
     assert client_for(world.mgr.user).post(f"{B}/leave-requests/{rid}/reject/", {"note": "busy"}).status_code == 200
-    assert balance(world, world.emp).available == Decimal("2")
+    assert balance(world, world.emp, start).available == Decimal("2")
 
 
 def test_insufficient_balance_and_overlap(world, client_for):
@@ -104,7 +105,7 @@ def test_cancel_approved_restores_balance_and_attendance(world, client_for):
     rid = apply(client_for(world.emp.user), world, start).json()["id"]
     client_for(world.mgr.user).post(f"{B}/leave-requests/{rid}/approve/")
     assert client_for(world.emp.user).post(f"{B}/leave-requests/{rid}/cancel/").status_code == 200
-    assert balance(world, world.emp).available == Decimal("2")
+    assert balance(world, world.emp, start).available == Decimal("2")
     with tenant_context(world.tenant.id):
         assert not Attendance.objects.filter(employee=world.emp, date=start).exists()
 

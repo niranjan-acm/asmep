@@ -1,0 +1,34 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB scripts/agent_hook.py before gemini"
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB scripts/agent_hook.py after gemini"
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -IB scripts/agent_hook.py stop gemini"
+          }
+        ]
+      }
+    ]
+  }
+}

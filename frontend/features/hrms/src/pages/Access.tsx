@@ -1,3 +1,4 @@
+import {ScopedAccess} from "./SuperAdmin";
 import { apiFetch, post } from "@platform/api-client";
 import { useAuth } from "@platform/auth";
 import { Button, DataTable, Field, Input, Loading, Notice, Panel } from "@platform/ui";
@@ -9,7 +10,7 @@ import { ErrorNote } from "../components/common";
 import { passwordSchema, roleSchema, grantSchema } from "../schemas/access";
 
 type Role = { id: string; name: string; permissions: string[] };
-type Catalog = { roles: Role[]; permissions: Record<string, string> };
+type Catalog = { roles: Role[]; scoped_permissions: string[]; permissions: Record<string, string> };
 type Grant = { roles: string[]; permissions: string[]; expires_at: string | null };
 
 function useCatalog() {
@@ -147,7 +148,7 @@ export function Assignment({ id }: { id: string }) {
   });
   if (current.error || catalog.error) return <ErrorNote error={current.error ?? catalog.error} />;
   if (!current.data || !catalog.data) return <Loading />;
-  return <GrantForm url={url} initial={current.data} catalog={catalog.data} />;
+  return <><ScopedAccess id={id} roles={catalog.data.roles.filter(role => role.permissions.every(code => catalog.data.scoped_permissions.includes(code)))}/><GrantForm url={url} initial={current.data} catalog={catalog.data} /></>;
 }
 
 function GrantForm({ url, initial, catalog }: { url: string; initial: Grant; catalog: Catalog }) {
@@ -165,7 +166,7 @@ function GrantForm({ url, initial, catalog }: { url: string; initial: Grant; cat
     catalog.roles.filter((r) => roles.includes(r.id)).flatMap((r) => r.permissions),
   );
   return (
-    <Panel title="Additional HRMS access">
+    <Panel title="Tenant-wide HRMS access">
       <form
         className="stack"
         onChange={() => {
@@ -219,7 +220,7 @@ function GrantForm({ url, initial, catalog }: { url: string; initial: Grant; cat
             variant="danger"
             disabled={save.isPending}
             onClick={() => {
-              if (confirm("Revoke all additional roles and permissions?")) {
+              if (confirm("Revoke tenant-wide extras? Scoped roles will stay active.")) {
                 save.mutate(
                   { roles: [], permissions: [], expires_at: null },
                   {
@@ -234,7 +235,7 @@ function GrantForm({ url, initial, catalog }: { url: string; initial: Grant; cat
               }
             }}
           >
-            Revoke additional access
+            Revoke tenant-wide extras
           </Button>
         </div>
       </form>
@@ -247,7 +248,7 @@ export function Password() {
   const [error, setError] = useState("");
   const change = useAction((body: unknown) => post(HR + "/me/password/", body));
   return (
-    <Panel title="Change password">
+    <Panel>
       <form
         className="stack"
         onSubmit={(e) => {

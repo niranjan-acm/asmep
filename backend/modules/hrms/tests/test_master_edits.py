@@ -67,3 +67,43 @@ def test_custom_role_edit_replaces_permissions(world, client_for):
     updated = {**role, "name": "Updated", "permissions": ["leave.approve"]}
     assert admin.post(url, updated, format="json").status_code == 200
     assert admin.get(url).json()["roles"] == [updated]
+
+
+def test_company_code_scope_and_audit(world, other_tenant):
+    from kernel.common.exceptions import DomainError
+    from modules.hrms.models import Company
+
+    with tenant_context(world.tenant.id):
+        first = master_data.create(Company, actor=world.admin, name="First", company_code=" demo ", pan="ABCDE1234F")
+        assert first.company_code == "DEMO"
+        assert "ABCDE1234F" not in str(AuditLog.objects.get(entity_id=str(first.pk)).changes)
+        with pytest.raises(DomainError):
+            master_data.create(Company, actor=world.admin, name="Second", company_code="demo")
+    with tenant_context(other_tenant.id):
+        assert Company.objects.create(name="Independent", company_code="DEMO").tenant_id == other_tenant.id
+        assert not Company.objects.filter(pk=first.pk).exists()
+
+
+def test_company_master_api(world, client_for):
+    path = f"{BASE}/companies/"
+    hr = client_for(world.hr.user)
+    staff = client_for(world.emp.user)
+    data = {
+        "name": "Display",
+        "legal_name": "Registered",
+        "company_code": "co1",
+        "pan": "abcde1234f",
+        "incorporation_date": "2020-01-01",
+        "weekly_off_days": [6, 5, 6],
+    }
+    assert staff.post(path, data, format="json").status_code == 403
+    result = hr.post(path, data, format="json")
+    assert result.status_code == 201, result.content
+    assert result.data["weekly_off_days"] == [5, 6]
+    assert result.data["company_code"] == "CO1"
+    assert result.data["pan"] == "ABCDE1234F"
+    detail = path + str(result.data["id"]) + "/"
+    assert "pan" not in staff.get(detail).data
+    assert hr.patch(detail, {"gstin": "bad"}, format="json").status_code == 400
+    assert hr.patch(detail, {"is_active": False}, format="json").data["is_active"] is False
+    assert hr.patch(detail, {"is_active": True}, format="json").data["is_active"] is True

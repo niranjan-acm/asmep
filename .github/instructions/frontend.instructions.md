@@ -1,4 +1,5 @@
 ---
-applyTo: "frontend/**/*.{ts,tsx}"
+applyTo: "frontend/**"
 ---
-Follow frontend/AGENTS.md. Features depend only on packages/*; fetch via TanStack Query and @platform/api-client.
+Follow root AGENTS.md. Discuss first. No file reads, writes, tools, testing or delegation before a reviewed plan and owner GO. Git, GitHub, direct databases, deletion and outside paths are owner-only. Stop on denial.
+Apply frontend/AGENTS.md only within approved scope.

@@ -1,3 +1,4 @@
+from django.urls import reverse
 from rest_framework import serializers
 
 from kernel.rbac.roles import Role
@@ -32,6 +33,12 @@ class EmployeeSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         request = self.context.get("request")
+        if instance.profile_photo:
+            data["profile_photo"] = (
+                (reverse("hrms-me-photo") + "?v=" + instance.profile_photo.name.split("/")[-1])
+                if request and request.user.id == instance.user_id
+                else None
+            )
         if not request or not is_admin(request.user):
             data.pop("username", None)
         if request and not (is_hr(request.user) or instance.user_id == request.user.id):
@@ -87,6 +94,12 @@ class EmployeeDocumentSerializer(serializers.ModelSerializer):
     employee = serializers.PrimaryKeyRelatedField(
         queryset=Employee.objects, required=False, help_text="HR only: upload on behalf of"
     )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.file:
+            data["file"] = reverse("document-download", args=[instance.pk])
+        return data
 
     class Meta:
         model = EmployeeDocument

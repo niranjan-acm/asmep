@@ -1,0 +1,9 @@
+{
+  "claude": ".claude/settings.json",
+  "codex": ".codex/hooks.json",
+  "cursor": ".cursor/hooks.json",
+  "gemini": ".gemini/settings.json",
+  "antigravity": ".agents/hooks.json",
+  "copilot": ".github/hooks/asmep.json",
+  "windsurf": ".windsurf/hooks.json"
+}

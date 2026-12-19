@@ -13,9 +13,10 @@ export interface MeEmployee {
   work_email: string; phone: string; personal_email?: string; address?: string; profile_photo?: string | null;
   emergency_contact_name?: string; emergency_contact_phone?: string; date_of_birth?: string | null;
   department_name: string | null; designation_name: string | null; manager_name: string | null;
-  date_of_joining: string; status: string; 
+  date_of_joining: string; employment_type?: string; status: string;
 }
 export interface Me {
+  active_assignment_id?: string;
   user: { id: string; username: string; role: Role };
   employee: MeEmployee | null;
   permissions: { rights: string[]; manage_access: boolean; manage_hr: boolean; approve_team_requests: boolean };
@@ -30,7 +31,11 @@ export function setTokens(access: string, refresh?: string) {
   store?.setItem(ACCESS, access);
   if (refresh) store?.setItem(REFRESH, refresh);
 }
+let roleSession = 0;
+export const getRoleSession = () => roleSession;
+export function changeRoleSession() { roleSession += 1; }
 export function clearTokens() {
+  changeRoleSession();
   store?.removeItem(ACCESS);
   store?.removeItem(REFRESH);
 }
@@ -44,8 +49,10 @@ export function refreshAccessToken(): Promise<string | null> {
     const res = await fetch(`${API_BASE}/api/v1/auth/token/refresh/`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refresh }),
     });
+    if (store?.getItem(REFRESH) !== refresh) return null;
     if (!res.ok) return null;
     const data = (await res.json()) as { access: string; refresh?: string };
+    if (store?.getItem(REFRESH) !== refresh) return null;
     setTokens(data.access, data.refresh);
     return data.access;
   })().finally(() => { refreshing = null; });
@@ -73,6 +80,11 @@ const Ctx = createContext<AuthApi | null>(null);
 export function AuthProvider({ children, loadProfile }: { children: ReactNode; loadProfile: () => Promise<Me> }) {
   const [state, setState] = useState<AuthState>({ status: "loading", me: null });
 
+  const photo = state.me?.employee?.profile_photo;
+  useEffect(() => () => {
+    if (photo?.startsWith("blob:")) URL.revokeObjectURL(photo);
+  }, [photo]);
+
   const load = useCallback(async () => {
     if (!getAccessToken() && !store?.getItem(REFRESH)) return setState({ status: "anon", me: null });
     try {
@@ -93,7 +105,16 @@ export function AuthProvider({ children, loadProfile }: { children: ReactNode; l
   const value = useMemo<AuthApi>(() => ({
     ...state,
     signIn: async (u, p) => { await login(u, p); await load(); },
-    signOut: () => { clearTokens(); announceLogout(); },
+    signOut: () => {
+      const token = getAccessToken();
+      if (token && state.me?.active_assignment_id) {
+        void fetch(API_BASE + "/api/v1/auth/logout/", {
+          method: "POST", headers: { Authorization: "Bearer " + token }, keepalive: true
+        }).catch(() => undefined);
+      }
+      clearTokens();
+      announceLogout();
+    },
     reload: load,
   }), [state, load]);
 

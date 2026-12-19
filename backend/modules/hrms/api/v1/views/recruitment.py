@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -16,6 +17,7 @@ from modules.hrms.selectors import recruitment_selectors as sel
 from modules.hrms.services import recruitment_service as svc
 
 from .base import MasterDataViewSet, RecruitmentAccess
+from .private_files import private_file
 
 
 class JobPostingViewSet(MasterDataViewSet):
@@ -52,6 +54,12 @@ class ApplicantViewSet(
     queryset = Applicant.objects.none()
     serializer_class = ApplicantSerializer
     parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    @extend_schema(responses={(200, "application/octet-stream"): bytes})
+    @action(detail=True, methods=["get"])
+    def download(self, request, pk=None):
+        item = self.get_object()
+        return private_file(request, item, item.resume, "download_resume")
 
     def get_queryset(self):
         return sel.applicants(self.request.query_params)

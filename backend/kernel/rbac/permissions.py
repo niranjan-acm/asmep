@@ -1,5 +1,6 @@
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
+from kernel.rbac.policy import current_role
 from kernel.rbac.roles import HR_ROLES
 
 
@@ -14,7 +15,7 @@ class IsHROrAdmin(BasePermission):
     message = "Only HR or Admin can perform this action."
 
     def has_permission(self, request, view) -> bool:
-        return bool(request.user.is_authenticated and request.user.role in HR_ROLES)
+        return bool(request.user.is_authenticated and current_role(request.user) in HR_ROLES)
 
 
 class ReadOnlyOrHR(BasePermission):
@@ -25,4 +26,4 @@ class ReadOnlyOrHR(BasePermission):
     def has_permission(self, request, view) -> bool:
         if request.method in SAFE_METHODS:
             return True
-        return bool(request.user.is_authenticated and request.user.role in HR_ROLES)
+        return bool(request.user.is_authenticated and current_role(request.user) in HR_ROLES)
