@@ -2,6 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .views import access, attendance, core, employee, leave, payroll, recruitment
+from .views.workspace import EmployeeWorkspaceView
 
 router = DefaultRouter()
 # core
@@ -38,6 +39,7 @@ router.register("jobs", recruitment.JobPostingViewSet, "job")
 router.register("applicants", recruitment.ApplicantViewSet, "applicant")
 
 urlpatterns = [
+    path("employee-profiles/<uuid:pk>/<slug:section>/", EmployeeWorkspaceView.as_view(), name="employee-workspace"),
     path("access-dashboard/", access.DashboardView.as_view()),
     path("reset-password/", access.RedeemView.as_view()),
     path("roles/", access.RoleView.as_view(), name="hrms-roles"),

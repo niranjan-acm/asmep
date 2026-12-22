@@ -137,7 +137,8 @@ def generate_payslips(*, actor, year: int, month: int, employee_ids=None) -> dic
     """Create/refresh DRAFT payslips. Published payslips are never touched."""
     first, last = date(year, month, 1), date(year, month, monthrange(year, month)[1])
     employees = (
-        Employee.objects.select_related("company")
+        Employee.objects.filter(profile_status="active")
+        .select_related("company")
         .filter(is_deleted=False, date_of_joining__lte=last)
         .filter(Q(date_of_leaving__isnull=True) | Q(date_of_leaving__gte=first))
     )

@@ -1,3 +1,4 @@
+import { DateControl } from "@platform/ui";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { errorMessage } from "@platform/api-client";
@@ -46,8 +47,8 @@ export function Editor({
   function field(key: string, title: string, required = true, locked = false, type = "text") {
     return (
       <label className="field">
-        {title}
-        <input
+        <span className="control-caption">{title}</span>
+        <DateControl
           type={type}
           name={key}
           required={required}
@@ -64,7 +65,7 @@ export function Editor({
   function pick(key: string, title: string, items: Entry[], change?: (id: string) => void) {
     return (
       <label className="field">
-        {title}
+        <span className="control-caption">{title}</span>
         <select
           name={key}
           required

@@ -142,9 +142,8 @@ export function SearchableSelect({
         }
       }}
     >
-      <label htmlFor={id}>
+      <label htmlFor={id} className={required && !disabled ? "required-caption" : undefined}>
         {label}
-        {required ? " *" : ""}
       </label>
       <input
         id={id}

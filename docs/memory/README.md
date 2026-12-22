@@ -1,8 +1,27 @@
 # ASMEP project memory
 
-Last updated 2026-12-19 · G1–G8 repository controls implemented · Phase 2 locally implemented and tested, owner rollout pending
+Last updated 2026-12-21 · G1–G8 repository controls implemented · Phase 2 locally implemented and tested, owner rollout pending
 
 After owner approval, read the authorized handoff entries. Never inspect Git or run a command to resume automatically.
+
+## ASMEP-EMP-034 | Phase 3 Group 3
+
+The owner reported HRMS 0011 and 0012 applied. Profile APIs, directory and review workflow
+are local. [Rollout guide](../HRMS-PHASE-3-EMPLOYEE.md) covers 0013, optional language seed
+and staging UAT. Next development batch is 3M Excel import.
+
+## ASMEP-EMP-033 | Phase 3 Group 2
+
+Local 3F through 3I work passed 110 isolated HRMS tests and a synthetic upgrade.
+Read the [rollout notes](../HRMS-PHASE-3-EMPLOYEE.md) before applying 0011 and 0012.
+Owner key setup and deployment pending. Next development batch is 3J.
+
+## ASMEP-EMP-032 | Phase 3 Group 1
+
+See the [employee handoff](../HRMS-PHASE-3-EMPLOYEE.md). Owner reported HRMS 0010 applied successfully.
+Owner confirmed cryptography 51.0.1 and migration 0010. All 103 isolated HRMS tests passed.
+Deployment key configuration remains unverified. Next is 3F including the approved
+employee_bankdetail rename. No backfill was performed by the agent.
 
 ## ASMEP-SEED-024 | 2026-12-19
 

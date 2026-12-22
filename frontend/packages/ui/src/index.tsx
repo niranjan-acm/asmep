@@ -1,5 +1,8 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
+import { DateControl } from "./DateControl";
+export { DateControl, displayDate, displayTimestamp } from "./DateControl";
+
 /* ---------- Button ---------- */
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 export function Button({
@@ -51,17 +54,17 @@ export function Empty({ title, hint, action }: { title: string; hint?: string; a
 export const Loading = () => <p className="muted" role="status">Loading…</p>;
 
 /* ---------- Forms ---------- */
-export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string | null; children: ReactNode }) {
+export function Field({ label, hint, error, children, showRequiredMark }: { label: string; showRequiredMark?: boolean; hint?: string; error?: string | null; children: ReactNode }) {
   return (
     <label className="field">
-      <span className="field-label">{label}</span>
+      <span className={showRequiredMark ? "field-label required-caption" : "field-label"}>{label}</span>
       {children}
       {hint && <span className="field-hint">{hint}</span>}
       {error && <span className="field-error">{error}</span>}
     </label>
   );
 }
-export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={`control ${p.className ?? ""}`} />;
+export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <DateControl {...p} className={`control ${p.className ?? ""}`} />;
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={`control ${p.className ?? ""}`} />;
 export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={`control ${p.className ?? ""}`} />;
 export function Check({ label, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {

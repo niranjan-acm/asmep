@@ -22,7 +22,8 @@ export function AppLayout({ me, children }: { me: Me; children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const path = location.pathname.replace(/\/+$/, "") || "/";
-  const account = path === "/hrms/profile" || path === "/hrms/password";
+  const account =
+    path === "/hrms/profile" || path === "/hrms/profile/details" || path === "/hrms/password";
   const [role, setRole] = useState(() =>
     preview && !me.active_assignment_id ? Object.keys(PERMS)[0] : undefined,
   );

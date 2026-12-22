@@ -18,6 +18,21 @@ PRIVATE_FIELDS = (
 
 
 class EmployeeSerializer(serializers.ModelSerializer):
+    profile_can_edit = serializers.SerializerMethodField()
+
+    def get_profile_can_edit(self, instance) -> bool:
+        from kernel.rbac.policy import Policy
+
+        request = self.context.get("request")
+        if not request or not is_hr(request.user) or instance.profile_status in ("submitted", "approved"):
+            return False
+        grant = getattr(request.user, "active_assignment", None)
+        if not grant:
+            return True
+        if not hasattr(self, "_profile_policy"):
+            self._profile_policy = Policy(grant)
+        return self._profile_policy.permits("HRMS", "employee-master", "edit")
+
     full_name = serializers.CharField(read_only=True)
     department_name = serializers.CharField(source="department.name", read_only=True, default=None)
     designation_name = serializers.CharField(source="designation.name", read_only=True, default=None)
@@ -27,7 +42,23 @@ class EmployeeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Employee
-        exclude = ("tenant", "is_deleted", "deleted_at")
+        # Keep the existing API stable until profile permissions and serializer fields ship together.
+        exclude = (
+            "tenant",
+            "is_deleted",
+            "deleted_at",
+            "profile_note",
+            "profile_verified_by",
+            "profile_verified_at",
+            "middle_name",
+            "official_phone",
+            "grade",
+            "employment_type_master",
+            "employee_status",
+            "confirmation_date",
+            "notice_period_days",
+            "contract_end_date",
+        )
         read_only_fields = (*RO, "user", "date_of_leaving")
 
     def to_representation(self, instance):
@@ -103,7 +134,18 @@ class EmployeeDocumentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = EmployeeDocument
-        exclude = ("tenant",)
+        fields = (
+            "id",
+            "employee",
+            "doc_type",
+            "title",
+            "file",
+            "expiry_date",
+            "is_verified",
+            "uploaded_by",
+            "created_at",
+            "updated_at",
+        )
         read_only_fields = (*RO, "uploaded_by", "is_verified")
 
 
@@ -112,16 +154,30 @@ class BankDetailSerializer(serializers.ModelSerializer):
         queryset=Employee.objects, required=False, help_text="HR only: set for another employee"
     )
 
+    account_number = serializers.CharField(max_length=34, min_length=5)
+
     class Meta:
         model = BankDetail
-        exclude = ("tenant",)
+        fields = (
+            "id",
+            "employee",
+            "account_holder_name",
+            "bank_name",
+            "account_number",
+            "ifsc_code",
+            "branch",
+            "account_type",
+            "created_at",
+            "updated_at",
+        )
         read_only_fields = RO
 
     def to_representation(self, instance):
+        from modules.hrms.services.employee_records import bank_display
+
         data = super().to_representation(instance)
         request = self.context.get("request")
-        if request and not is_hr(request.user):  # the employee sees only the last 4 digits
-            data["account_number"] = "*" * max(len(instance.account_number) - 4, 0) + instance.account_number[-4:]
+        data["account_number"] = bank_display(instance, actor=request.user if request else None)
         return data
 
 

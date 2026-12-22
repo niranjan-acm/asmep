@@ -3058,6 +3058,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/EmployeeDocument'
           description: ''
+  /api/v1/hrms/employee-profiles/{id}/{section}/:
+    get:
+      operationId: v1_hrms_employee_profiles_retrieve
+      description: Profile sections. GET returns editable fields and permitted actions.
+        POST uses operation, row_id and values.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: section
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: v1_hrms_employee_profiles_create
+      description: Profile sections. GET returns editable fields and permitted actions.
+        POST uses operation, row_id and values.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: section
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileCommand'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfileCommand'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfileCommand'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/hrms/employee-statuses/:
     get:
       operationId: v1_hrms_employee_statuses_list
@@ -6480,14 +6551,6 @@ components:
           type: string
           format: uuid
           description: 'HR only: set for another employee'
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
         account_holder_name:
           type: string
           maxLength: 160
@@ -6497,6 +6560,7 @@ components:
         account_number:
           type: string
           maxLength: 34
+          minLength: 5
         ifsc_code:
           type: string
           maxLength: 20
@@ -6505,6 +6569,14 @@ components:
           maxLength: 120
         account_type:
           $ref: '#/components/schemas/AccountTypeEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - account_holder_name
       - account_number
@@ -6880,8 +6952,9 @@ components:
           maxLength: 120
         level:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         is_active:
           type: boolean
         created_by:
@@ -7027,8 +7100,9 @@ components:
         allowed_file_types: {}
         max_file_size_mb:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 1
+          format: int64
         created_by:
           type: string
           format: uuid
@@ -7054,6 +7128,9 @@ components:
         id:
           type: string
           format: uuid
+          readOnly: true
+        profile_can_edit:
+          type: boolean
           readOnly: true
         full_name:
           type: string
@@ -7081,15 +7158,19 @@ components:
           type: string
           format: date-time
           readOnly: true
+        profile_status:
+          allOf:
+          - $ref: '#/components/schemas/ProfileStatusEnum'
+          readOnly: true
         employee_code:
           type: string
           maxLength: 32
         first_name:
           type: string
-          maxLength: 80
+          maxLength: 100
         last_name:
           type: string
-          maxLength: 80
+          maxLength: 100
         work_email:
           oneOf:
           - type: string
@@ -7187,6 +7268,8 @@ components:
       - full_name
       - id
       - manager_name
+      - profile_can_edit
+      - profile_status
       - role
       - updated_at
       - user
@@ -7223,14 +7306,6 @@ components:
           type: string
           format: uuid
           description: 'HR only: upload on behalf of'
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
         doc_type:
           $ref: '#/components/schemas/DocTypeEnum'
         title:
@@ -7251,6 +7326,14 @@ components:
           format: uuid
           readOnly: true
           nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
       required:
       - created_at
       - file
@@ -7481,8 +7564,9 @@ components:
           type: string
         grade_level:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         created_by:
           type: string
           format: uuid
@@ -7653,8 +7737,9 @@ components:
           maxLength: 20
         openings:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         description:
           type: string
         requirements:
@@ -7946,8 +8031,9 @@ components:
           nullable: true
         geofence_radius:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 1
+          format: int64
           nullable: true
         geofence_enabled:
           type: boolean
@@ -8219,6 +8305,26 @@ components:
       description: |-
         * `resigned` - resigned
         * `terminated` - terminated
+    OperationEnum:
+      enum:
+      - submit
+      - return
+      - approve
+      - activate
+      - add
+      - edit
+      - delete
+      - verify
+      type: string
+      description: |-
+        * `submit` - submit
+        * `return` - return
+        * `approve` - approve
+        * `activate` - activate
+        * `add` - add
+        * `edit` - edit
+        * `delete` - delete
+        * `verify` - verify
     PaginatedApplicantList:
       type: object
       required:
@@ -9397,8 +9503,9 @@ components:
           maxLength: 120
         level:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         is_active:
           type: boolean
         created_by:
@@ -9452,8 +9559,9 @@ components:
         allowed_file_types: {}
         max_file_size_mb:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 1
+          format: int64
         created_by:
           type: string
           format: uuid
@@ -9470,6 +9578,9 @@ components:
         id:
           type: string
           format: uuid
+          readOnly: true
+        profile_can_edit:
+          type: boolean
           readOnly: true
         full_name:
           type: string
@@ -9497,15 +9608,19 @@ components:
           type: string
           format: date-time
           readOnly: true
+        profile_status:
+          allOf:
+          - $ref: '#/components/schemas/ProfileStatusEnum'
+          readOnly: true
         employee_code:
           type: string
           maxLength: 32
         first_name:
           type: string
-          maxLength: 80
+          maxLength: 100
         last_name:
           type: string
-          maxLength: 80
+          maxLength: 100
         work_email:
           oneOf:
           - type: string
@@ -9713,8 +9828,9 @@ components:
           type: string
         grade_level:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         created_by:
           type: string
           format: uuid
@@ -9777,8 +9893,9 @@ components:
           maxLength: 20
         openings:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         description:
           type: string
         requirements:
@@ -9886,8 +10003,9 @@ components:
           nullable: true
         geofence_radius:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 1
+          format: int64
           nullable: true
         geofence_enabled:
           type: boolean
@@ -10195,16 +10313,19 @@ components:
           format: time
         grace_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         full_day_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         half_day_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         is_active:
           type: boolean
     PatchedSkill:
@@ -10448,6 +10569,22 @@ components:
       - employee
       - permissions
       - user
+    ProfileCommand:
+      type: object
+      properties:
+        operation:
+          $ref: '#/components/schemas/OperationEnum'
+        note:
+          type: string
+          maxLength: 1000
+        row_id:
+          type: string
+          format: uuid
+        values:
+          type: object
+          additionalProperties: {}
+      required:
+      - operation
     ProfilePhoto:
       type: object
       properties:
@@ -10456,6 +10593,20 @@ components:
           format: uri
       required:
       - photo
+    ProfileStatusEnum:
+      enum:
+      - draft
+      - submitted
+      - returned
+      - approved
+      - active
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `submitted` - Submitted
+        * `returned` - Returned
+        * `approved` - Approved
+        * `active` - Active
     Project:
       type: object
       properties:
@@ -11078,16 +11229,19 @@ components:
           format: time
         grace_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         full_day_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         half_day_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         is_active:
           type: boolean
       required:

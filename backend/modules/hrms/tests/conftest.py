@@ -84,3 +84,10 @@ def client_for():
         return c
 
     return make
+
+
+@pytest.fixture(autouse=True)
+def employee_private_key(monkeypatch):
+    from cryptography.fernet import Fernet
+
+    monkeypatch.setenv("HRMS_PRIVATE_KEY", Fernet.generate_key().decode("ascii"))

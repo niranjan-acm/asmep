@@ -18,9 +18,49 @@ from .core import (
 from .employee import BankDetail, Employee, EmployeeDocument
 from .leave import Holiday, LeaveBalance, LeaveRequest, LeaveType
 from .payroll import Payslip, SalaryComponent, SalaryStructure
+from .profile import (
+    EmployeeAddress,
+    EmployeeEmergencyContact,
+    EmployeeExperience,
+    EmployeeFamilyDetails,
+    EmployeeLanguage,
+    EmployeeNominee,
+    EmployeePersonalDetails,
+    EmployeeQualification,
+    EmployeeSkill,
+    EmployeeTraining,
+    Language,
+)
+from .records import (
+    EmployeeDeclaration,
+    EmployeeEmploymentHistory,
+    EmployeeOtherInformation,
+    EmployeeProjectAssignment,
+    EmployeeReference,
+    EmployeeStatusHistory,
+    EmployeeStatutoryDetails,
+)
 from .recruitment import Applicant, JobPosting
 
 __all__ = [
+    "EmployeeStatutoryDetails",
+    "EmployeeReference",
+    "EmployeeOtherInformation",
+    "EmployeeDeclaration",
+    "EmployeeProjectAssignment",
+    "EmployeeEmploymentHistory",
+    "EmployeeStatusHistory",
+    "Language",
+    "EmployeePersonalDetails",
+    "EmployeeAddress",
+    "EmployeeEmergencyContact",
+    "EmployeeFamilyDetails",
+    "EmployeeNominee",
+    "EmployeeQualification",
+    "EmployeeTraining",
+    "EmployeeExperience",
+    "EmployeeSkill",
+    "EmployeeLanguage",
     "Branch",
     "Grade",
     "EmploymentType",

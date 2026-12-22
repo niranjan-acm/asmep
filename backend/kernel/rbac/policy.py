@@ -264,6 +264,11 @@ class HasRolePermission(BasePermission):
             if verb != "view":
                 verb = CUSTOM.get(action, verb)
             policy = Policy(grant)
+            if name == "EmployeeWorkspaceView":
+                # HR section and workflow actions are checked inside the workspace service.
+                if grant.scope_type == "tenant" and current_role(user) in ("hr", "admin"):
+                    return policy.permits("HRMS", "employee-master", "view")
+                return grant.scope_type == "self" and grant.role.is_system and grant.role.code == "EMPLOYEE"
             if name == "ProjectListCreateView":
                 return (grant.scope_type != "project" or verb == "view") and policy.permits(
                     "PMG", "project-master", verb

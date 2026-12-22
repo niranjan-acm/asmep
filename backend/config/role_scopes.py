@@ -55,7 +55,7 @@ def scope_labels(grants):
 
 def account_employees(tenant_id):
     return (
-        Employee.objects.filter(tenant_id=tenant_id, user_id=None, is_deleted=False)
+        Employee.objects.filter(tenant_id=tenant_id, user_id=None, is_deleted=False, profile_status="active")
         .exclude(status__in=["resigned", "terminated"])
         .order_by("employee_code")
     )

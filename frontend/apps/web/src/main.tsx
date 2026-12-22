@@ -6,6 +6,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
+import "./styles/required.css";
+import "./styles/forms.css";
 import { App } from "./app/App";
 
 const queryClient = new QueryClient({

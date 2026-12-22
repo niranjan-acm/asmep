@@ -115,7 +115,9 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
         return sel.visible_employees(self.request.user, self.request.query_params)
 
     def perform_create(self, serializer):
-        serializer.instance = svc.create_employee(actor=self.request.user, **serializer.validated_data)
+        serializer.instance = svc.create_employee(
+            actor=self.request.user, profile_status="draft", **serializer.validated_data
+        )
 
     def perform_update(self, serializer):
         serializer.instance = svc.update_employee(

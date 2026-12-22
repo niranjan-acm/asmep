@@ -12,9 +12,17 @@ def visible_employees(user, params):
     for field in ("department", "company", "branch", "status", "reports_to"):
         if params.get(field):
             qs = qs.filter(**{f"{field}_id" if field != "status" else field: params[field]})
+    if params.get("profile_status"):
+        qs = qs.filter(profile_status=params["profile_status"])
     if params.get("q"):
         q = params["q"]
-        qs = qs.filter(Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(employee_code__icontains=q))
+        qs = qs.filter(
+            Q(first_name__icontains=q)
+            | Q(middle_name__icontains=q)
+            | Q(work_email__icontains=q)
+            | Q(last_name__icontains=q)
+            | Q(employee_code__icontains=q)
+        )
     return qs
 
 

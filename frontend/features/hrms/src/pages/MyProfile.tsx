@@ -111,6 +111,9 @@ export function MyProfile() {
     <section className="panel compact-profile" aria-labelledby="profile-title">
       <header className="profile-heading">
         <h1 id="profile-title">My Profile</h1>
+        <Button type="button" onClick={() => navigate("/hrms/profile/details")}>
+          Profile details
+        </Button>
         <Button onClick={goBack} type="button">
           <svg
             width="16"

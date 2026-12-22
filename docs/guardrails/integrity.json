@@ -40,5 +40,5 @@
   "scripts/agent_hooks/policy_engine.py": "974d067907c8633b3d58adc628e9af7116d3a274d89c82ccf600fdab85bf0c85",
   "scripts/agent_hooks/protect_files.py": "ddfe87dffa34d7fd352c61c6d5f84803e39e3a2a5598eada9b4597a9169b8cd6",
   "scripts/owner_approval.py": "dcc51008f32755d0486a0551532feea2e14d1a43c043cbb48246d149d52a91f9",
-  "scripts/test_agent_hooks.py": "05484cb0b979f522f0d0fbea8d364ee604cff573669d71f0cd01384d38f5dae4"
+  "scripts/test_agent_hooks.py": "faa067772426c162df7a8854e311b82aa9d800b6ffa98901b0e8de56cdd8e220"
 }

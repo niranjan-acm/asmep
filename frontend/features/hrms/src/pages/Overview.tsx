@@ -1,3 +1,4 @@
+import { displayDate } from "@platform/ui";
 import { post } from "@platform/api-client";
 import { BalanceRuler, Button, Loading, PageHeader, Panel, StatusBadge } from "@platform/ui";
 import { Link } from "react-router-dom";
@@ -26,7 +27,7 @@ export function Overview() {
     <div className="stack">
       <PageHeader
         title={`Hello, ${employee?.first_name ?? me?.user.username}`}
-        subtitle={new Intl.DateTimeFormat("en-IN", { dateStyle: "full" }).format(new Date())}
+        subtitle={displayDate(new Date().toLocaleDateString("en-CA"))}
       />
       <NeedsProfile>
         <div className="grid-2">

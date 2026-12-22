@@ -1,0 +1,21 @@
+/* Keep the marker tied to the current validation state of the control. */
+label:has(> .date-entry > input:required:enabled:not([readonly])) > :is(.field-label, .control-caption)::after,
+label:has(> :is(input, select, textarea):required:enabled:not([readonly])) > :is(.field-label, .control-caption)::after,
+.required-caption::after,
+.required-inline::after {
+  content: " *" / "";
+  color: red;
+}
+
+.required-inline {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+
+.required-inline::after {
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 2px;
+  pointer-events: none;
+}

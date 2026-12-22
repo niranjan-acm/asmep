@@ -27,3 +27,19 @@ All 13 rows have a local model, management API, screen, menu action mapping and 
 - Validate migration and navigation on an approved staging copy. Check existing codes and duplicate or missing links before any backfill.
 - Get HR approval for identifiers, values, project date meanings and employee mappings. No employee status or type conversion has been performed.
 - Phase 3 covers the employee master and supporting records. Phase 5 owns attendance enforcement and calendar policy.
+
+## Phase 3 Group 1 | 21 December 2026
+
+[Employee profile plan and rollout](HRMS-PHASE-3-EMPLOYEE.md). Batches 3A to 3E have local
+models and service checks in HRMS 0010. Owner reported migration 0010 applied. All 103 isolated HRMS tests passed including nominee encryption. Deployment key configuration remains unverified.
+API, UI and import follow in later batches.
+
+## Phase 3 Group 2 | 21 December 2026
+
+3F through 3I models and services implemented locally. [Migration and key handoff](HRMS-PHASE-3-EMPLOYEE.md).
+HRMS 0011 and 0012 pending owner deployment. Next is 3J APIs and role checks.
+
+## Phase 3 Group 3 | 21 December 2026
+
+3J through 3L implemented locally. Owner confirmed 0011 and 0012. Migration 0013 and staging UAT
+are pending. See [Group 3 rollout and access](HRMS-PHASE-3-EMPLOYEE.md). Next is Excel import.

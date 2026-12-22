@@ -16,6 +16,7 @@ from modules.hrms.models import (
     EmployeeStatus,
     EmploymentType,
     Grade,
+    Language,
     Qualification,
     Relationship,
     Skill,
@@ -28,7 +29,7 @@ COMPANY = ("departments", "designations", "grades", "branches")
 DEFAULTS = (
     BASE + ("departments", "designations", "grades") + ("qualifications", "document-types", "relationships", "skills")
 )
-MASTERS = DEFAULTS + ("branches",)
+MASTERS = DEFAULTS + ("branches", "languages")
 
 
 def entries(master):
@@ -42,6 +43,16 @@ def entries(master):
         for name in names:
             extra = {"is_terminal": name in ("Resigned", "Terminated", "Retired")} if statuses else {}
             yield name.upper().replace(" ", "_"), name, extra
+    elif master == "languages":
+        for code, name in {
+            "EN": "English",
+            "HI": "Hindi",
+            "MR": "Marathi",
+            "GU": "Gujarati",
+            "TA": "Tamil",
+            "TE": "Telugu",
+        }.items():
+            yield code, name, {}
     elif master == "branches":
         for code, (name, city, state) in data.BRANCHES.items():
             yield code, name, {"city": city, "state": state, "is_head_office": False}
@@ -82,6 +93,7 @@ def entries(master):
 
 
 FIELDS = {
+    "languages": (Language, "language_code", "language_name"),
     "branches": (Branch, "branch_code", "branch_name"),
     "relationships": (Relationship, "relationship_code", "relationship_name"),
     "skills": (Skill, "skill_code", "skill_name"),

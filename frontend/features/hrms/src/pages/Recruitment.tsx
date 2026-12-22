@@ -74,8 +74,8 @@ function Candidates({ job, companyId }: { job: Job; companyId: string }) {
         <ErrorNote error={move.error ?? hire.error ?? add.error} />
         {job.status !== "open" && <Notice tone="warn">This job is {job.status}. Open it to add candidates.</Notice>}
         <form className="row" onSubmit={(e) => { e.preventDefault(); add.mutate({ job: job.id, full_name: name, email }, { onSuccess: () => { setName(""); setEmail(""); } }); }}>
-          <Input aria-label="Candidate name" placeholder="Candidate name" value={name} onChange={(e) => setName(e.target.value)} required />
-          <Input aria-label="Candidate email" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <label className="required-inline"><Input aria-label="Candidate name" placeholder="Candidate name" value={name} onChange={(e) => setName(e.target.value)} required /></label>
+          <label className="required-inline"><Input aria-label="Candidate email" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
           <Button type="submit" disabled={add.isPending}>Add candidate</Button>
         </form>
       </div>
@@ -90,9 +90,9 @@ function Candidates({ job, companyId }: { job: Job; companyId: string }) {
             if (r.status === "hired" || r.status === "rejected") return null;
             if (hiring === r.id) return (
               <span className="row">
-                <Input aria-label="Employee code" placeholder="Employee code" value={code} onChange={(e) => setCode(e.target.value)} style={{ width: 130 }} />
+                <label className="required-inline"><Input aria-label="Employee code" placeholder="Employee code" value={code} onChange={(e) => setCode(e.target.value)} style={{ width: 130 }} /></label>
                 <Input aria-label="Joining date" type="date" value={joining} onChange={(e) => setJoining(e.target.value)} />
-                <Button small variant="primary" disabled={!code || hire.isPending} onClick={() => hire.mutate({ id: r.id }, { onSuccess: () => setHiring(null) })}>Confirm hire</Button>
+                <Button small variant="primary" disabled={!code || !joining || hire.isPending} onClick={() => hire.mutate({ id: r.id }, { onSuccess: () => setHiring(null) })}>Confirm hire</Button>
                 <Button small variant="ghost" onClick={() => setHiring(null)}>Back</Button>
               </span>
             );

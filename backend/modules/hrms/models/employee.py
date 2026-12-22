@@ -36,9 +36,37 @@ class Employee(TenantOwnedModel, SoftDeleteModel):
         on_delete=models.SET_NULL,
         related_name="employee_profile",
     )
+
+    class ProfileState(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        SUBMITTED = "submitted", "Submitted"
+        RETURNED = "returned", "Returned"
+        APPROVED = "approved", "Approved"
+        ACTIVE = "active", "Active"
+
+    profile_status = models.CharField(
+        max_length=16, choices=ProfileState.choices, default=ProfileState.ACTIVE, editable=False
+    )
+    profile_note = models.TextField(blank=True, editable=False)
+    profile_verified_at = models.DateTimeField(null=True, blank=True, editable=False)
+    profile_verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, related_name="+", on_delete=models.PROTECT, editable=False
+    )
     employee_code = models.CharField(max_length=32)
-    first_name = models.CharField(max_length=80)
-    last_name = models.CharField(max_length=80, blank=True)
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100, blank=True)
+    middle_name = models.CharField(max_length=100, blank=True)
+    official_phone = models.CharField(max_length=20, blank=True)
+    grade = models.ForeignKey("hrms.Grade", on_delete=models.PROTECT, null=True, blank=True)
+    # Preserve legacy choices until HR approves the mapping for each tenant.
+    employment_type_master = models.ForeignKey(
+        "hrms.EmploymentType", db_column="employment_type_id", on_delete=models.PROTECT, null=True, blank=True
+    )
+    employee_status = models.ForeignKey("hrms.EmployeeStatus", on_delete=models.PROTECT, null=True, blank=True)
+    confirmation_date = models.DateField(null=True, blank=True)
+    notice_period_days = models.PositiveIntegerField(null=True, blank=True)
+    contract_end_date = models.DateField(null=True, blank=True)
+
     work_email = models.EmailField(blank=True)
     personal_email = models.EmailField(blank=True)
     phone = models.CharField(max_length=32, blank=True)
@@ -96,7 +124,7 @@ class Employee(TenantOwnedModel, SoftDeleteModel):
 
     @property
     def full_name(self) -> str:
-        return f"{self.first_name} {self.last_name}".strip()
+        return " ".join(part for part in (self.first_name, self.middle_name, self.last_name) if part).strip()
 
     def __str__(self) -> str:
         return f"{self.employee_code} - {self.full_name}"
@@ -118,6 +146,21 @@ class EmployeeDocument(TenantOwnedModel):
     employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="documents")
     doc_type = models.CharField(max_length=20, choices=DocType.choices, default=DocType.OTHER)
     title = models.CharField(max_length=200)
+    document_type = models.ForeignKey("hrms.DocumentType", on_delete=models.PROTECT, null=True, blank=True)
+    document_number_ciphertext = models.TextField(blank=True, editable=False)
+    version = models.PositiveIntegerField(default=1)
+    issue_date = models.DateField(null=True, blank=True)
+    issue_place = models.CharField(max_length=150, blank=True)
+    issuing_country = models.CharField(max_length=100, blank=True)
+    file_hash = models.CharField(max_length=64, blank=True)
+    file_size = models.PositiveBigIntegerField(null=True, blank=True)
+    mime_type = models.CharField(max_length=150, blank=True)
+    verification_status = models.CharField(max_length=20, default="pending")
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    verified_at = models.DateTimeField(null=True, blank=True)
+    remarks = models.TextField(blank=True)
     file = models.FileField(upload_to=employee_document_path, max_length=255)
     expiry_date = models.DateField(null=True, blank=True)
     is_verified = models.BooleanField(default=False)
@@ -130,19 +173,39 @@ class EmployeeDocument(TenantOwnedModel):
 
 
 class BankDetail(TenantOwnedModel):
-    """Sensitive. Visible only to HR/Admin and the employee. Encrypt at rest in production."""
+    """The legacy account_number column stays empty after migration."""
 
     class AccountType(models.TextChoices):
         SAVINGS = "savings", "Savings"
         CURRENT = "current", "Current"
 
-    employee = models.OneToOneField(Employee, on_delete=models.PROTECT, related_name="bank_detail")
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="bank_details")
     account_holder_name = models.CharField(max_length=160)
     bank_name = models.CharField(max_length=120)
-    account_number = models.CharField(max_length=34)
+    account_number = models.CharField(max_length=34, blank=True, editable=False)
     ifsc_code = models.CharField(max_length=20)
     branch = models.CharField(max_length=120, blank=True)
     account_type = models.CharField(max_length=10, choices=AccountType.choices, default=AccountType.SAVINGS)
 
+    account_number_ciphertext = models.TextField(blank=True, editable=False)
+    account_number_last4 = models.CharField(max_length=4, blank=True, editable=False)
+    is_primary = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    effective_from = models.DateField(null=True, blank=True)
+    effective_to = models.DateField(null=True, blank=True)
+    verification_status = models.CharField(max_length=20, default="pending")
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    verified_at = models.DateTimeField(null=True, blank=True)
+
     class Meta:
-        ordering = ["employee__employee_code"]
+        db_table = "employee_bankdetail"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["employee"],
+                condition=models.Q(is_primary=True, is_active=True),
+                name="hr_one_primary_salary_bank",
+            )
+        ]
+        ordering = ["employee__employee_code", "-is_primary", "-created_at"]

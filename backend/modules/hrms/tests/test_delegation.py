@@ -111,6 +111,19 @@ def test_admin_provisions_junior_hr_login(world, client_for):
     credentials = {"username": "junior01", "password": PW}
     data = {**credentials, "role": "junior_hr"}
     assert client_for(world.hr.user).post(url, data).status_code == 403
+    assert admin.post(url, data).status_code == 400
+    from modules.hrms.models import Branch, Grade
+
+    with tenant_context(world.tenant.pk):
+        branch = Branch.objects.create(company=world.company, branch_code="B", branch_name="Branch")
+        grade = Grade.objects.create(company=world.company, grade_code="G", grade_name="Grade", grade_level=1)
+    overview = f"{B}/employee-profiles/{profile.json()['id']}/overview/"
+    fields = dict(
+        branch=str(branch.pk), department=str(world.dept.pk), grade=str(grade.pk), designation=str(world.desig.pk)
+    )
+    assert admin.post(overview, {"operation": "edit", "values": fields}, format="json").status_code == 200
+    for op in ("submit", "approve", "activate"):
+        assert admin.post(overview, {"operation": op}, format="json").status_code == 200
     assert admin.post(url, {**data, "password": "123"}).status_code == 400
     response = admin.post(url, data)
     assert response.status_code == 201 and response.json()["username"] == "junior01"

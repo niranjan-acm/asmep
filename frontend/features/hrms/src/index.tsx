@@ -4,7 +4,9 @@ import { Route, Routes } from "react-router-dom";
 import { useAccess } from "./components/common";
 import { Roles, Password } from "./pages/Access";
 import { Approvals } from "./pages/Approvals";
-import { EmployeeDetail, EmployeeForm, Employees } from "./pages/Employees";
+import { EmployeeDirectory } from "./pages/EmployeeDirectory";
+import { EmployeeWorkspace } from "./pages/EmployeeWorkspace";
+import { EmployeeDetail, EmployeeForm } from "./pages/Employees";
 import { MyAttendance } from "./pages/MyAttendance";
 import { MyLeave } from "./pages/MyLeave";
 import { MyPayslips } from "./pages/MyPayslips";
@@ -34,15 +36,19 @@ export default function HrmsApp() {
       <Route path="leave" element={<MyLeave />} />
       <Route path="attendance" element={<MyAttendance />} />
       <Route path="payslips" element={<MyPayslips />} />
+      <Route path="profile/details" element={<EmployeeWorkspace />} />
+      {directory && <Route path="employees/:id/access" element={<EmployeeDetail />} />}
       <Route path="profile" element={<MyProfile />} />
       {isApprover && <Route path="approvals" element={<Approvals />} />}
       {(can("attendance.approve") ||
         ["manager", "department_head"].includes(me?.user.role ?? "")) && (
         <Route path="team-attendance" element={<TeamAttendance />} />
       )}
-      {directory && <Route path="employees" element={<Employees />} />}
+      {directory && <Route path="employees" element={<EmployeeDirectory />} />}
       {can("employee.create") && <Route path="employees/new" element={<EmployeeForm />} />}
-      {directory && <Route path="employees/:id" element={<EmployeeDetail />} />}
+      {directory && (
+        <Route path="employees/:id" element={isHr ? <EmployeeWorkspace /> : <EmployeeDetail />} />
+      )}
       {payroll && <Route path="payroll" element={<Payroll />} />}
       {can("recruitment.manage") && <Route path="recruitment" element={<Recruitment />} />}
       {isHr && <Route path="settings" element={<Settings />} />}

@@ -1,3 +1,4 @@
+import { displayTimestamp } from "@platform/ui";
 import { apiFetch, post } from "@platform/api-client";
 import {
   Button,
@@ -75,7 +76,7 @@ export function SuperAdmin() {
           rows={d.events}
           rowKey={(r) => r.id}
           columns={[
-            { header: "Time", render: (r) => new Date(r.created_at).toLocaleString() },
+            { header: "Time", render: (r) => displayTimestamp(r.created_at) },
             { header: "User", render: (r) => r.actor },
             { header: "Action", render: (r) => r.action.replaceAll("_", " ") },
             {
@@ -155,11 +156,11 @@ export function ScopedAccess({ id, roles }: { id: string; roles: Role[] }) {
                 render: (g) =>
                   [g.scope, g.company_name, g.department_name].filter(Boolean).join(" · "),
               },
-              { header: "Starts", render: (g) => new Date(g.valid_from).toLocaleString() },
+              { header: "Starts", render: (g) => displayTimestamp(g.valid_from) },
               {
                 header: "Expires",
                 render: (g) =>
-                  g.expires_at ? new Date(g.expires_at).toLocaleString() : "No expiry",
+                  g.expires_at ? displayTimestamp(g.expires_at) : "No expiry",
               },
               {
                 header: "Access",

@@ -120,3 +120,6 @@ ROLE_SCOPE_LABELS = "config.role_scopes.scope_labels"
 ACCOUNT_EMPLOYEE_CODE = "config.role_scopes.employee_code"
 ACCOUNT_EMPLOYEE_LINK = "config.role_scopes.link_account"
 ACCOUNT_EMPLOYEE_OPTIONS = "config.role_scopes.account_employees"
+
+EMPLOYEE_PROJECT_OPTIONS = "modules.pmg.interfaces.employee_project_options"
+HRMS_ENCRYPT_SENSITIVE_DATA = True

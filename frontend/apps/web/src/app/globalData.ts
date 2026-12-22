@@ -1,3 +1,4 @@
+import { displayTimestamp } from "@platform/ui";
 import { apiFetch } from "@platform/api-client";
 
 export const pages = {
@@ -50,7 +51,7 @@ export function label(r?: Entry) {
 }
 export function date(value: unknown) {
   return value
-    ? new Date(String(value)).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+    ? displayTimestamp(String(value))
     : "None";
 }
 export const actions = ["view", "add", "edit", "delete", "approve"];

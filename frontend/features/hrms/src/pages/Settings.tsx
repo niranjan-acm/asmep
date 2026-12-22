@@ -1,3 +1,4 @@
+import { displayDate } from "@platform/ui";
 import { apiFetch, patch, post } from "@platform/api-client";
 import {
   Button,
@@ -216,7 +217,7 @@ function MasterManager({ def }: { def: MasterDef }) {
           ? row[key]
             ? "Yes"
             : "No"
-          : String(row[key] ?? ""),
+          : displayDate(String(row[key] ?? "")),
   }));
   if (active)
     cols.push({

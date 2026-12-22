@@ -406,7 +406,7 @@ function AccountForm({
         {!reset &&
           fields.map((key, i) => (
             <label className="field" key={key}>
-              {["Username", "First name", "Last name", "Email"][i]}
+              <span className="control-caption">{["Username", "First name", "Last name", "Email"][i]}</span>
               <input
                 name={key}
                 type={key === "email" ? "email" : "text"}
@@ -419,7 +419,7 @@ function AccountForm({
         {(!user || reset) &&
           ["password", "repeat"].map((name, i) => (
             <label className="field" key={name}>
-              {i ? "Confirm password" : "New password"}
+              <span className="control-caption">{i ? "Confirm password" : "New password"}</span>
               <input
                 type="password"
                 autoComplete="new-password"

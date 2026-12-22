@@ -44,7 +44,11 @@ def allocate_balances(*, year: int, employee: Employee | None = None) -> int:
     employees = (
         [employee]
         if employee
-        else list(Employee.objects.filter(is_deleted=False).exclude(status__in=["resigned", "terminated"]))
+        else list(
+            Employee.objects.filter(is_deleted=False, profile_status="active").exclude(
+                status__in=["resigned", "terminated"]
+            )
+        )
     )
     created = 0
     for emp in employees:

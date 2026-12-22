@@ -9,8 +9,10 @@ from kernel.audit.services import record_audit
 from kernel.common.exceptions import DomainError, PermissionDeniedError
 from kernel.events.publisher import publish
 from kernel.rbac.roles import Role
-from modules.hrms.access import can_act_for, is_admin, is_hr, team_employee_ids
-from modules.hrms.models import BankDetail, Employee, EmployeeDocument
+from kernel.tenancy.context import get_current_tenant_id
+from modules.hrms.access import is_admin, team_employee_ids
+from modules.hrms.models import BankDetail, Employee, EmployeeDocument, EmployeeStatus, EmploymentType, Grade
+from modules.hrms.services import employee_records as records
 from modules.hrms.services import leave_service
 
 User = get_user_model()
@@ -21,6 +23,47 @@ SELF_EDITABLE = {
     "emergency_contact_name",
     "emergency_contact_phone",
 }
+
+
+def _check_profile_links(actor, data, employee=None):
+    tenant = get_current_tenant_id()
+    if not tenant or actor.tenant_id != tenant or (employee and employee.tenant_id != tenant):
+        raise DomainError("Invalid tenant.")
+
+    if {"grade_id", "employment_type_master_id", "employee_status_id"}.intersection(data):
+        raise DomainError("Use resolved HR master records.")
+
+    def current(field):
+        return data.get(field, getattr(employee, field, None))
+
+    company = current("company")
+    if not company or company.tenant_id != tenant:
+        raise DomainError("Invalid employee company.")
+    for key, model in (
+        ("grade", Grade),
+        ("employment_type_master", EmploymentType),
+        ("employee_status", EmployeeStatus),
+    ):
+        if key not in data and not (key == "grade" and "company" in data):
+            continue
+        link = current(key)
+        if link is None:
+            continue
+        if not isinstance(link, model) or not model.objects.filter(pk=link.pk, is_active=True).exists():
+            raise DomainError("Select an active HR master in this tenant.")
+        if key == "grade" and link.company_id != company.pk:
+            raise DomainError("Grade belongs to another company.")
+    if employee:
+        for legacy, link in (("employment_type", "employment_type_master"), ("status", "employee_status")):
+            if legacy in data and data[legacy] != getattr(employee, legacy) and link not in data:
+                data[link] = None
+    dates = ("confirmation_date", "contract_end_date")
+    if "date_of_joining" in data or any(field in data for field in dates):
+        for field in dates:
+            if current(field) and current(field) < current("date_of_joining"):
+                raise DomainError("Confirmation and contract end cannot precede joining.")
+    if data.get("notice_period_days") is not None and data["notice_period_days"] < 0:
+        raise DomainError("Notice period cannot be negative.")
 
 
 def _check_organization(data, employee=None):
@@ -59,6 +102,7 @@ def _check_manager(employee: Employee | None, reports_to: Employee | None) -> No
 
 @transaction.atomic
 def create_employee(*, actor, **data) -> Employee:
+    _check_profile_links(actor, data)
     _check_organization(data)
     _check_manager(None, data.get("reports_to"))
     leaving, joining = data.get("date_of_leaving"), data["date_of_joining"]
@@ -68,7 +112,9 @@ def create_employee(*, actor, **data) -> Employee:
         raise DomainError(f"Employee code '{data['employee_code']}' already exists.")
 
     employee = Employee.objects.create(**data)
-    leave_service.allocate_balances(year=timezone.localdate().year, employee=employee)
+    records.log_changes(employee=employee, actor=actor, previous={}, effective_date=joining)
+    if employee.profile_status == "active":
+        leave_service.allocate_balances(year=timezone.localdate().year, employee=employee)
     record_audit(
         action="create",
         entity_type="hrms.Employee",
@@ -85,6 +131,11 @@ def create_employee(*, actor, **data) -> Employee:
 
 @transaction.atomic
 def update_employee(*, actor, employee: Employee, **data) -> Employee:
+    employee = Employee.objects.select_for_update().get(pk=employee.pk, is_deleted=False)
+    previous = records.snapshot(employee)
+    if employee.profile_status in ("submitted", "approved"):
+        raise DomainError("Return the profile for correction before editing.")
+    _check_profile_links(actor, data, employee)
     _check_organization(data, employee)
     if "reports_to" in data:
         _check_manager(employee, data["reports_to"])
@@ -95,10 +146,13 @@ def update_employee(*, actor, employee: Employee, **data) -> Employee:
     changes = {}
     for field, value in data.items():
         if getattr(employee, field) != value:
-            changes[field] = str(getattr(value, "pk", value))
+            changes[field] = (
+                "[redacted]" if field in {"official_phone", "middle_name"} else str(getattr(value, "pk", value))
+            )
             setattr(employee, field, value)
     if changes:
         employee.save()
+        records.log_changes(employee=employee, actor=actor, previous=previous, effective_date=timezone.localdate())
         record_audit(
             action="update",
             entity_type="hrms.Employee",
@@ -121,6 +175,10 @@ def update_own_profile(*, actor, employee: Employee, **data) -> Employee:
 
 @transaction.atomic
 def offboard_employee(*, actor, employee: Employee, date_of_leaving, status: str) -> Employee:
+    employee = Employee.objects.select_for_update().get(pk=employee.pk, is_deleted=False)
+    previous = records.snapshot(employee)
+    if employee.profile_status != "active":
+        raise DomainError("Only active profiles can be offboarded.")
     if status not in (Employee.Status.RESIGNED, Employee.Status.TERMINATED):
         raise DomainError("status must be 'resigned' or 'terminated'.")
     if date_of_leaving < employee.date_of_joining:
@@ -138,7 +196,9 @@ def offboard_employee(*, actor, employee: Employee, date_of_leaving, status: str
     ):
         raise PermissionDeniedError("You cannot disable this login.")
     employee.status, employee.date_of_leaving = status, date_of_leaving
-    employee.save(update_fields=["status", "date_of_leaving", "updated_at"])
+    employee.employee_status = None
+    employee.save(update_fields=["status", "employee_status", "date_of_leaving", "updated_at"])
+    records.log_changes(employee=employee, actor=actor, previous=previous, effective_date=date_of_leaving)
     if employee.user_id:
         User.objects.filter(pk=employee.user_id).update(is_active=False)
     record_audit(
@@ -166,6 +226,8 @@ def _check_login_target(actor, employee: Employee, role: str) -> None:
         raise PermissionDeniedError("Invalid tenant.")
     Employee.objects.select_for_update().get(pk=employee.pk, tenant_id=actor.tenant_id, is_deleted=False)
     employee.refresh_from_db()
+    if employee.profile_status != "active":
+        raise DomainError("Activate the profile before linking a login.")
     if employee.status in ("resigned", "terminated"):
         raise DomainError("This employee has left the company.")
 
@@ -242,42 +304,17 @@ def set_role(*, actor, employee: Employee, role: str) -> Employee:
 
 @transaction.atomic
 def add_document(*, actor, employee: Employee, **data) -> EmployeeDocument:
-    if not can_act_for(actor, employee):
-        raise PermissionDeniedError("You can only upload your own documents.")
-    doc = EmployeeDocument.objects.create(employee=employee, uploaded_by=actor, **data)
-    record_audit(
-        action="upload_document",
-        entity_type="hrms.EmployeeDocument",
-        entity_id=doc.id,
-        actor=actor,
-        changes={"employee": str(employee.id), "title": doc.title},
-    )
-    return doc
+    return records.upload(actor=actor, employee=employee, **data)
 
 
 @transaction.atomic
 def verify_document(*, actor, document: EmployeeDocument) -> EmployeeDocument:
-    if not is_hr(actor):
-        raise PermissionDeniedError("Only HR can verify documents.")
-    document.is_verified = True
-    document.save(update_fields=["is_verified", "updated_at"])
-    record_audit(action="verify", entity_type="hrms.EmployeeDocument", entity_id=document.id, actor=actor)
-    return document
+    return records.verify(actor=actor, record=document)
 
 
 @transaction.atomic
 def upsert_bank_detail(*, actor, employee: Employee, **data) -> BankDetail:
-    if not can_act_for(actor, employee):
-        raise PermissionDeniedError("You can only manage your own bank details.")
-    bank, created = BankDetail.objects.update_or_create(employee=employee, defaults=data)
-    record_audit(
-        action="create" if created else "update",
-        entity_type="hrms.BankDetail",
-        entity_id=bank.id,
-        actor=actor,
-        changes={"employee": str(employee.id), "bank_name": bank.bank_name},
-    )
-    return bank
+    return records.save_bank(actor=actor, employee=employee, **data)
 
 
 @transaction.atomic

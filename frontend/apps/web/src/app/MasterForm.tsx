@@ -1,3 +1,4 @@
+import { DateControl } from "@platform/ui";
 import { useEffect, useState } from "react";
 import { SearchableSelect } from "@platform/ui/src/MasterControls";
 import { defaults, fieldsFor, isLink, display, type Row, type Master } from "../config/masters";
@@ -177,8 +178,7 @@ export function MasterForm({
           const numeric = type === "coordinate" || type === "number";
           return (
             <label className={"field " + (type === "area" ? "master-wide" : "")} key={key}>
-              {label}
-              {required && !view ? " *" : ""}
+              <span className={required && !view ? "required-caption" : undefined}>{label}</span>
               {type === "choice" ? (
                 <select {...props}>
                   {f.extra?.split(",").map((o) => (
@@ -190,7 +190,7 @@ export function MasterForm({
               ) : type === "area" ? (
                 <textarea {...props} />
               ) : (
-                <input
+                <DateControl
                   {...props}
                   maxLength={Number(type) || undefined}
                   type={

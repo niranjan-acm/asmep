@@ -210,3 +210,65 @@ Office seed based on the offer letter example. HR confirmation and live rollout 
 Ruff and format checks passed. All 14 targeted tests passed on isolated in-memory SQLite,
 including repeat runs, scope, dry runs and preservation of manual changes. Eight test JWT key
 length warnings occurred. No live database, migrations or full make check.
+
+## 2026-12-21 | ASMEP-EMP-032
+
+Added Group 1 models and exports, services/employee_service.py and profile_service.py,
+api/v1/serializers/employee.py field exclusions, migration 0010 and tests/test_employee_profile.py
+under backend/modules/hrms. Declared cryptography in backend/requirements/base.txt without
+installing it. Updated the tracker and HRMS-PHASE-3-EMPLOYEE.md. Isolated HRMS tests passed
+102 with one encrypted round-trip skipped. Missing key handling and share limits passed.
+Ruff, format, Django system and migration checks passed. No live database, Git, install,
+full make check or deployment. Pending owner dependency and secret setup, legacy mapping review,
+staging migration and remaining batches 3F through 3N.
+
+## 2026-12-21 | ASMEP-EMP-032 follow-up
+
+Owner reported successful application of HRMS 0010. Confirmed cryptography 51.0.1 in the backend
+environment. All 103 isolated HRMS tests passed, including nominee encryption with an ephemeral key.
+No live database or deployment key was inspected. Next planned batch is 3F.
+
+## 2026-12-21 | ASMEP-EMP-033
+
+Added HRMS models/records.py, services/employee_records.py, migrations 0011 and 0012,
+tests/test_employee_records.py and updated model exports, employee models and serializers,
+employee and profile services, test key fixture, tracker and employee rollout guide.
+110 isolated HRMS tests passed. Ruff and Django checks passed with no HRMS migration drift.
+Synthetic SQLite 0010 to 0012 preserved bank and employee IDs, leading zeros and document
+verification. No live deployment, external key access, full make check or PostgreSQL rehearsal.
+Owner must provision HRMS_PRIVATE_KEY and plan backup and downtime for the table rename.
+Next is Group 3. Sensitive question collection remains policy-gated.
+
+## 2026-12-21 | ASMEP-EMP-034
+
+Owner reported successful Group 2 migrations. Added HRMS 0013, workspace serializers and views,
+onboarding and service checks, directory selectors, login controls in config/role_scopes.py,
+kernel RBAC mapping, language seed, HRMS tests and contracts/openapi/schema.yaml. Updated web
+AppLayout and HRMS feature pages, schema and navigation. See the employee rollout guide.
+116 HRMS tests passed on synthetic SQLite. Ruff, migration checks, TypeScript and isolated
+Vite builds passed. Chrome used mock data only in separate dist/employee-check-034 and 034b
+build folders. OpenAPI has two status naming warnings, zero errors. No live migration, Git,
+installs or full make check. Staging sign-off, 0013 and Group 4 remain pending.
+
+## 2026-12-21 | ASMEP-EMP-035 | Employee Master layout
+
+- Compact directory filters, shared Add and Edit profile progress with Returned corrections, centered form controls.
+- HRMS and web typechecks and isolated Vite builds passed. Offline Chrome with synthetic markup and app styles measured 1 row at 1280px, 2 at 950px and 720px, 3 at 360px. Both action groups centered.
+- Live app review pending. No backend or database changes. Group 4 Excel import remains pending.
+
+## 2026-12-21 | ASMEP-EMP-036 | Add employee panel
+
+- Placed compact progress above the shared Add employee panel. Removed the separate page title and subtitle. Kept centered form actions.
+- HRMS and web typechecks and isolated Vite build passed. Offline Chrome using synthetic markup measured 36px desktop and 50px mobile progress, 8px gap and no horizontal overflow at five widths. Live UI review pending.
+
+## 2026-12-21 | ASMEP-EMP-038 | Employee forms and HRMS storage
+
+- Employee projects now use the same tenant, company, active flag and branch filter as assignment validation. Branchless company projects remain eligible. Language options use active language names. Run the existing languages seed for tenants without rows.
+- Shared date controls use DD-MM-YYYY and ISO submission. Labels and dropdowns capitalize visually. Access and Offboard controls align.
+- HRMS_ENCRYPT_SENSITIVE_DATA defaults to true. Local/test false stores new private values with a readable plain:v1: prefix. Production always encrypts new values. Existing data is not converted. Retain both keys. Authentication and permission checks are unchanged.
+- 118 isolated HRMS tests passed. Django checks, Ruff, frontend typechecks, isolated Vite build and synthetic Chrome date and alignment checks passed. Live seed, project mapping and UAT remain owner tasks. No migration required.
+
+## 2026-12-21 | ASMEP-UI-039 | Employee Master actions
+
+- EmployeeDirectory now uses a native auto popover for the existing role-filtered actions. It opens above or below the trigger, closes on outside interaction, scroll, Escape or selection, and supports arrow keys.
+- HRMS and web typechecks and isolated Vite build passed. Offline Chrome with synthetic rows confirmed zero row height change, both opening directions, Escape focus return and Edit profile selection. Live UAT pending.

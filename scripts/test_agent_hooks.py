@@ -327,12 +327,17 @@ class Policies(unittest.TestCase):
 
     def test_fail_closed_if_runtime_unavailable(self):
         with (
-            patch.object(approval_guard, "journal", side_effect=OSError),
+            patch.object(
+                approval_guard, "journal", side_effect=OSError
+            ) as journal_mock,
             patch.object(sys, "argv", ["hook", "before", "codex"]),
+            patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(b"{}"))),
             redirect_stdout(io.StringIO()) as out,
         ):
             hook.main()
-        self.assertIn("deny", out.getvalue())
+        journal_mock.assert_called_once_with()
+        result = json.loads(out.getvalue())
+        self.assertEqual(result["hookSpecificOutput"]["permissionDecision"], "deny")
 
     def test_offline_check_requires_approval(self):
         item = event("Bash", command="python3 -IB scripts/test_agent_hooks.py")

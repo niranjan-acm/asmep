@@ -1,8 +1,8 @@
+import { displayDate } from "@platform/ui";
 export const todayIso = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in the user's timezone
 
-const dateFmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-export const fmtDate = (d: string | null) => (d ? dateFmt.format(new Date(`${d}T00:00:00`)) : "—");
-export const fmtShortDate = (d: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(`${d}T00:00:00`));
+export const fmtDate = (d: string | null) => d ? displayDate(d) : "-";
+export const fmtShortDate = displayDate;
 export const fmtTime = (iso: string | null) =>
   iso ? new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false }) : "—";
 export const fmtDuration = (m: number) => (m ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m` : "—");

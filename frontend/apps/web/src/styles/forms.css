@@ -1,0 +1,63 @@
+#root :is(.field-label, .control-caption, .required-caption, .check, label, select, option, [role="option"], dt, th, .master-search input[role="combobox"]) {
+  text-transform: capitalize;
+}
+
+#root label :is(input, textarea), #root label .field-hint, #root label .field-error {
+  text-transform: none;
+}
+
+#root input[role="combobox"]:not(:focus) {
+  text-transform: capitalize;
+}
+
+#root .access-credentials {
+  align-items: start;
+}
+
+#root .offboard-fields {
+  align-items: flex-end;
+}
+
+#root .offboard-fields :is(.btn, select, input:not(.date-picker)) {
+  height: 40px;
+  box-sizing: border-box;
+}
+
+.date-entry {
+  display: inline-grid;
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#root .date-entry > input:first-child {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  padding-right: 34px;
+}
+
+#root .date-entry > .date-picker {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 28px;
+  width: 26px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  color: transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.date-picker::-webkit-datetime-edit {
+  display: none;
+}
+
+.date-picker::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  margin: auto;
+  padding: 5px;
+}

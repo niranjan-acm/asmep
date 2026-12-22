@@ -1,3 +1,4 @@
+import { displayTimestamp, displayDate } from "@platform/ui";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -84,7 +85,7 @@ function AuditHistory({ url }: { url: string }) {
           <strong>
             {e.action} · {e.actor}
           </strong>
-          <p className="muted">{new Date(e.created_at).toLocaleString()}</p>
+          <p className="muted">{displayTimestamp(String(e.created_at))}</p>
           {e.fields.join(", ")}
         </div>
       ))}
@@ -164,7 +165,7 @@ function Directory({
       const record = links[definition.type]?.find((r) => r.id === value);
       return record ? display(record, definition.type) : "Unavailable";
     }
-    return String(value);
+    return definition?.type === "date" ? displayDate(String(value)) : String(value);
   }
   const matching = (list.data?.rows || []).filter(
     (r) =>
