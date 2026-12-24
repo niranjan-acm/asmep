@@ -176,6 +176,8 @@ MASTER_RESOURCES = (
     "RelationshipViewSet",
     "QualificationViewSet",
     "SkillViewSet",
+    "RecruitmentSourceViewSet",
+    "InterviewTypeViewSet",
 )
 RESOURCES = {
     "CompanyViewSet": "company-master",
@@ -188,6 +190,8 @@ RESOURCES = {
     "RelationshipViewSet": "relationships",
     "QualificationViewSet": "qualifications",
     "SkillViewSet": "skills",
+    "RecruitmentSourceViewSet": "recruitment-sources",
+    "InterviewTypeViewSet": "interview-types",
     "DepartmentViewSet": "departments",
     "DesignationViewSet": "designations",
     "LocationViewSet": "work-locations",
@@ -205,7 +209,8 @@ RESOURCES = {
     "LeaveRequestViewSet": "applications",
     "SalaryStructureViewSet": "ctc",
     "PayslipViewSet": "payslips",
-    "JobPostingViewSet": "recruitment-onboarding",
+    "JobPostingViewSet": "vacancy-management",
+    "CandidateViewSet": "candidates",
     "ApplicantViewSet": "candidates",
 }
 METHODS = {
@@ -218,6 +223,8 @@ METHODS = {
     "DELETE": "delete",
 }
 CUSTOM = {
+    "parse_resume": "view",
+    "duplicates": "view",
     "approve": "approve",
     "reject": "approve",
     "publish": "approve",
@@ -264,6 +271,12 @@ class HasRolePermission(BasePermission):
             if verb != "view":
                 verb = CUSTOM.get(action, verb)
             policy = Policy(grant)
+            if name == "JobPostingViewSet" and grant.scope_type == "self":
+                return (
+                    action in ("list", "retrieve")
+                    and verb == "view"
+                    and policy.permits("HRMS", "vacancy-management", "view")
+                )
             if name == "EmployeeViewSet" and action in (
                 "import_template",
                 "import_preview",

@@ -12,7 +12,7 @@ from kernel.common.exceptions import DomainError
 from kernel.common.models import MasterRecord
 from kernel.tenancy.context import get_current_tenant_id
 from modules.hrms.models import Department, DocumentType, Location
-from modules.hrms.models.core import Company
+from modules.hrms.models.core import Company, InterviewType, RecruitmentSource
 
 
 def validate_master(model, data, actor, obj=None):
@@ -21,6 +21,19 @@ def validate_master(model, data, actor, obj=None):
     tenant = get_current_tenant_id()
     if not tenant or actor.tenant_id != tenant or (obj and obj.tenant_id != tenant):
         raise DomainError("Invalid organization.")
+
+    if model in (RecruitmentSource, InterviewType):
+        prefix = "source" if model is RecruitmentSource else "type"
+        for suffix in ("code", "name"):
+            key = f"{prefix}_{suffix}"
+            if obj is not None and key not in data:
+                continue
+            value = data.get(key)
+            if not isinstance(value, str) or not value.strip():
+                raise DomainError(f"Enter a {suffix}.")
+            data[key] = value.strip()
+            if len(data[key]) > model._meta.get_field(key).max_length:
+                raise DomainError(f"Master {suffix} is too long.")
 
     def get(field):
         return data.get(field, getattr(obj, field, None))

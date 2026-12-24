@@ -295,6 +295,40 @@ class Qualification(MasterRecord):
         return self.qualification_name
 
 
+class RecruitmentSource(MasterRecord):
+    source_code = models.CharField(max_length=20)
+    source_name = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "recruitment_source_master"
+        ordering = ["source_name", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                models.functions.Upper("source_code"), "tenant", name="unique_recruitment_source_code"
+            ),
+        ]
+
+    def __str__(self):
+        return self.source_name
+
+
+class InterviewType(MasterRecord):
+    type_code = models.CharField(max_length=20)
+    type_name = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "interview_type_master"
+        ordering = ["type_name", "pk"]
+        constraints = [
+            models.UniqueConstraint(models.functions.Upper("type_code"), "tenant", name="unique_interview_type_code"),
+        ]
+
+    def __str__(self):
+        return self.type_name
+
+
 class Skill(MasterRecord):
     skill_code = models.CharField(max_length=20)
     skill_name = models.CharField(max_length=100)

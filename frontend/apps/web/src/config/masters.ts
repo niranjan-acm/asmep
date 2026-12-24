@@ -52,6 +52,15 @@ export const masters = [
     "qualification_name",
   ],
   ["Skill", "skills", "skills", "Skill", "skill_code", "skill_name"],
+  [
+    "RecruitmentSource",
+    "recruitment-sources",
+    "recruitment-sources",
+    "Recruitment Source",
+    "source_code",
+    "source_name",
+  ],
+  ["InterviewType", "interview-types", "interview-types", "Interview Type", "type_code", "type_name"],
 ] as const;
 export type Master = (typeof masters)[number];
 export const byResource = new Map<string, Master>(masters.map((m) => [m[1], m]));
@@ -110,6 +119,8 @@ const definitions: Record<string, string> = {
   relationships: "description:area",
   qualifications: "qualification_level!:50 description:area",
   skills: "skill_category!:100 description:area",
+  "recruitment-sources": "description:area",
+  "interview-types": "description:area",
 };
 export function fieldsFor(master: Master): Field[] {
   const [, resource, , , code, name] = master;
@@ -175,4 +186,6 @@ export const columnKeys: Record<string, string[]> = {
   "document-types": ["category", "is_mandatory", "max_file_size_mb"],
   qualifications: ["qualification_level"],
   skills: ["skill_category"],
+  "recruitment-sources": ["description"],
+  "interview-types": ["description"],
 };

@@ -13,8 +13,10 @@ from modules.hrms.models import (
     EmployeeStatus,
     EmploymentType,
     Grade,
+    InterviewType,
     Location,
     Qualification,
+    RecruitmentSource,
     Relationship,
     Shift,
     Skill,
@@ -146,6 +148,20 @@ class RelationshipSerializer(serializers.ModelSerializer):
 class QualificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Qualification
+        exclude = ("tenant",)
+        read_only_fields = (*RO, "created_by", "updated_by")
+
+
+class RecruitmentSourceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RecruitmentSource
+        exclude = ("tenant",)
+        read_only_fields = (*RO, "created_by", "updated_by")
+
+
+class InterviewTypeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InterviewType
         exclude = ("tenant",)
         read_only_fields = (*RO, "created_by", "updated_by")
 

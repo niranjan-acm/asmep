@@ -1,5 +1,13 @@
 from .access import AccessRole, EmployeeAccess, ScopedRole
 from .attendance import Attendance, AttendancePunch, AttendanceRegularization, BiometricDevice
+from .candidate import (
+    Candidate,
+    CandidateExperience,
+    CandidateLanguage,
+    CandidateQualification,
+    CandidateResume,
+    CandidateSkill,
+)
 from .core import (
     Branch,
     Company,
@@ -9,8 +17,10 @@ from .core import (
     EmployeeStatus,
     EmploymentType,
     Grade,
+    InterviewType,
     Location,
     Qualification,
+    RecruitmentSource,
     Relationship,
     Shift,
     Skill,
@@ -41,9 +51,15 @@ from .records import (
     EmployeeStatusHistory,
     EmployeeStatutoryDetails,
 )
-from .recruitment import Applicant, JobPosting
+from .recruitment import Applicant, JobPosting, VacancySkill
 
 __all__ = [
+    "Candidate",
+    "CandidateExperience",
+    "CandidateLanguage",
+    "CandidateQualification",
+    "CandidateResume",
+    "CandidateSkill",
     "EmployeeImportBatch",
     "EmployeeImportRow",
     "EmployeeStatutoryDetails",
@@ -71,6 +87,8 @@ __all__ = [
     "DocumentType",
     "Relationship",
     "Qualification",
+    "InterviewType",
+    "RecruitmentSource",
     "Skill",
     "AccessRole",
     "ScopedRole",
@@ -88,6 +106,7 @@ __all__ = [
     "EmployeeDocument",
     "Holiday",
     "JobPosting",
+    "VacancySkill",
     "LeaveBalance",
     "LeaveRequest",
     "LeaveType",

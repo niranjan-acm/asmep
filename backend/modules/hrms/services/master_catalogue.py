@@ -1,5 +1,29 @@
 """Stable HR catalogue codes. Keep codes unchanged when editing display labels."""
 
+RECRUITMENT_SOURCES = {
+    "DIRECT": "Direct Application",
+    "NAUKRI": "Naukri",
+    "LINKEDIN": "LinkedIn",
+    "INDEED": "Indeed",
+    "REFERRAL": "Employee Referral",
+    "CONSULTANT": "Recruitment Consultant",
+    "CAMPUS": "Campus Recruitment",
+    "WALKIN": "Walk-in Interview",
+    "WEBSITE": "Company Website",
+    "EMAIL": "Email",
+    "OTHER": "Other",
+}
+
+INTERVIEW_TYPES = {
+    "SCREENING": "Initial Screening",
+    "TELEPHONIC": "Telephonic Interview",
+    "TECHNICAL": "Technical Interview",
+    "PRACTICAL": "Practical Test",
+    "HR": "HR Interview",
+    "MANAGEMENT": "Management Interview",
+    "FINAL": "Final Interview",
+}
+
 DEPARTMENTS = {
     "MGT": "Management",
     "HR": "Human Resources",

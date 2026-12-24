@@ -1,40 +1,197 @@
 from django.db import IntegrityError, transaction
+from django.db.models.functions import Length
 from django.utils import timezone
 
 from kernel.audit.services import record_audit
 from kernel.common.exceptions import DomainError
-from modules.hrms.models import Applicant, Employee, JobPosting
-from modules.hrms.services import employee_service
+from kernel.tenancy.context import get_current_tenant_id
+from modules.hrms.access import allowed
+from modules.hrms.models import Applicant, Company, Employee, JobPosting, Skill, VacancySkill
+from modules.hrms.services import employee_service, resume_parser
 
 A = Applicant.Status
-# Pipeline order. HIRED only through hire_applicant(); REJECTED allowed from any open stage.
 PIPELINE = [A.APPLIED, A.SCREENING, A.INTERVIEW, A.OFFERED]
+
+
+def _authorize(actor):
+    if not actor.tenant_id or actor.tenant_id != get_current_tenant_id() or not allowed(actor, "recruitment.manage"):
+        raise DomainError("Recruitment access required.")
+
+
+def _number(actor):
+    # Serialize allocation even when two companies create their first vacancy together.
+    tenant = actor.tenant
+    type(tenant).objects.select_for_update().get(pk=tenant.pk)
+    prefix = f"VAC-{timezone.localdate().year}-"
+    last = (
+        JobPosting.objects.filter(vacancy_code__startswith=prefix)
+        .order_by(Length("vacancy_code").desc(), "-vacancy_code")
+        .values_list("vacancy_code", flat=True)
+        .first()
+    )
+    number = int(last[len(prefix) :]) + 1 if last else 1
+    return f"{prefix}{number:04d}"
+
+
+def _filled(job):
+    return Applicant.objects.filter(job=job, status=A.HIRED).count()
+
+
+def _validate(job):
+    if not job.company_id or not job.company.is_active or job.company.tenant_id != job.tenant_id:
+        raise DomainError("Select an active company.")
+    if not job.title.strip() or not 1 <= job.openings <= 32767:
+        raise DomainError("Enter a title and between 1 and 32767 openings.")
+    if job.visibility not in JobPosting.Visibility.values or job.employment_type not in Employee.EmploymentType.values:
+        raise DomainError("Invalid visibility or employment type.")
+    if job.closes_on and job.closes_on < timezone.localdate():
+        raise DomainError("Choose a closing date today or later.")
+    for low, high in ((job.min_experience, job.max_experience), (job.min_annual_ctc, job.max_annual_ctc)):
+        if any(value is not None and value < 0 for value in (low, high)):
+            raise DomainError("Experience and CTC cannot be negative.")
+        if low is not None and high is not None and low > high:
+            raise DomainError("Minimum cannot exceed maximum.")
+    for ref in (
+        job.branch,
+        job.department,
+        job.designation,
+        job.location,
+        job.grade,
+        job.qualification,
+        job.employment_type_master,
+    ):
+        if ref and (
+            ref.tenant_id != job.tenant_id
+            or not ref.is_active
+            or getattr(ref, "company_id", None) not in (None, job.company_id)
+        ):
+            raise DomainError("Choose active masters for the vacancy company.")
+    if job.location and job.location.branch_id and job.location.branch_id != job.branch_id:
+        raise DomainError("Select the branch for this location.")
+    manager = job.hiring_manager
+    if manager and (
+        manager.tenant_id != job.tenant_id
+        or manager.company_id != job.company_id
+        or manager.is_deleted
+        or manager.status in ("resigned", "terminated")
+    ):
+        raise DomainError("Select an active hiring manager in this company.")
+
+
+def _audit(job, actor, action, fields):
+    record_audit(
+        action=action,
+        entity_type="hrms.JobPosting",
+        entity_id=job.pk,
+        actor=actor,
+        changes={"fields": sorted(fields)},
+    )
+
+
+def _sync_skills(job, skills):
+    wanted = {s.pk for s in skills}
+    if len(wanted) != len(skills) or Skill.objects.filter(pk__in=wanted, is_active=True).count() != len(wanted):
+        raise DomainError("Select distinct active skills.")
+    for link in VacancySkill.objects.filter(vacancy=job):
+        active = link.skill_id in wanted
+        wanted.discard(link.skill_id)
+        if active != link.is_active:
+            link.is_active = active
+            link.save(update_fields=["is_active", "updated_at"])
+    for skill_id in wanted:
+        VacancySkill.objects.create(vacancy=job, skill_id=skill_id)
+
+
+@transaction.atomic
+def save_job(*, actor, data, job=None):
+    _authorize(actor)
+    values = dict(data)
+    skills = values.pop("skills", None)
+    creating = job is None
+    job = JobPosting(tenant_id=actor.tenant_id) if creating else JobPosting.objects.select_for_update().get(pk=job.pk)
+    if job.company_id and "company" in values and values["company"] != job.company:
+        raise DomainError("The vacancy company cannot change.")
+    protected = {"tenant", "tenant_id", "id", "pk", "vacancy_code", "status", "opened_at", "closed_at"}
+    if protected.intersection(values):
+        raise DomainError("Vacancy identity and status are managed by the system.")
+    for key, value in values.items():
+        setattr(job, key, value)
+    if not job.company_id:
+        companies = list(Company.objects.filter(is_active=True)[:2])
+        if len(companies) == 1:
+            job.company = companies[0]
+    _validate(job)
+    filled = 0 if creating else _filled(job)
+    if job.openings < filled:
+        raise DomainError("Openings cannot be lower than the number already hired.")
+    if not job.vacancy_code:
+        job.vacancy_code = _number(actor)
+    if filled == job.openings and job.status == JobPosting.Status.OPEN:
+        job.status = JobPosting.Status.CLOSED
+        job.closed_at = timezone.now()
+        values.update(status=job.status, closed_at=job.closed_at)
+    job.save()
+    if skills is not None:
+        _sync_skills(job, skills)
+        values["skills"] = skills
+    _audit(job, actor, "create" if creating else "update", values)
+    return job
 
 
 @transaction.atomic
 def open_job(*, actor, job: JobPosting) -> JobPosting:
+    _authorize(actor)
+    job = JobPosting.objects.select_for_update().get(pk=job.pk)
     if job.status == JobPosting.Status.OPEN:
         raise DomainError("This job is already open.")
-    if job.openings < 1:
-        raise DomainError("A job needs at least one opening.")
-    job.status, job.opened_at = JobPosting.Status.OPEN, timezone.now()
-    job.save(update_fields=["status", "opened_at", "updated_at"])
-    record_audit(action="open", entity_type="hrms.JobPosting", entity_id=job.id, actor=actor)
+    _validate(job)
+    if job.skill_links.filter(is_active=True, skill__is_active=False).exists():
+        raise DomainError("Review inactive skills before opening.")
+    if _filled(job) >= job.openings:
+        raise DomainError("Increase openings before reopening a filled vacancy.")
+    if not job.vacancy_code:
+        job.vacancy_code = _number(actor)
+    job.status, job.opened_at, job.closed_at = JobPosting.Status.OPEN, timezone.now(), None
+    job.save()
+    _audit(job, actor, "open", ["status", "opened_at", "closed_at"])
     return job
 
 
 @transaction.atomic
 def close_job(*, actor, job: JobPosting) -> JobPosting:
-    job.status = JobPosting.Status.CLOSED
-    job.save(update_fields=["status", "updated_at"])
-    record_audit(action="close", entity_type="hrms.JobPosting", entity_id=job.id, actor=actor)
+    _authorize(actor)
+    job = JobPosting.objects.select_for_update().get(pk=job.pk)
+    if job.status != JobPosting.Status.OPEN:
+        raise DomainError("Only open vacancies can be closed.")
+    job.status, job.closed_at = JobPosting.Status.CLOSED, timezone.now()
+    job.save(update_fields=["status", "closed_at", "updated_at"])
+    _audit(job, actor, "close", ["status", "closed_at"])
     return job
+
+
+def _require_opening(job):
+    if job.status != JobPosting.Status.OPEN or _filled(job) >= job.openings:
+        raise DomainError("This vacancy is closed or filled.")
+    _validate(job)
 
 
 @transaction.atomic
 def add_applicant(*, actor, job: JobPosting, **data) -> Applicant:
-    if job.status != JobPosting.Status.OPEN:
-        raise DomainError("Applicants can only be added to an open job.")
+    _authorize(actor)
+    job = JobPosting.objects.select_for_update().get(pk=job.pk)
+    _require_opening(job)
+    if data.get("resume"):
+        resume_parser.extract(data["resume"])
+    if Applicant.objects.filter(job=job, email__iexact=data["email"]).exists():
+        raise DomainError("This email has already applied to this job.")
+    candidate = data.get("candidate")
+    version = data.get("resume_version")
+    if candidate and (
+        candidate.tenant_id != actor.tenant_id or Applicant.objects.filter(job=job, candidate=candidate).exists()
+    ):
+        raise DomainError("Candidate unavailable or already applied.")
+    if version and (not candidate or version.candidate_id != candidate.pk or version.tenant_id != actor.tenant_id):
+        raise DomainError("Invalid resume version.")
     try:
         with transaction.atomic():
             applicant = Applicant.objects.create(job=job, **data)
@@ -46,6 +203,8 @@ def add_applicant(*, actor, job: JobPosting, **data) -> Applicant:
 
 @transaction.atomic
 def move_applicant(*, actor, applicant: Applicant, status: str) -> Applicant:
+    _authorize(actor)
+    applicant = Applicant.objects.select_for_update().get(pk=applicant.pk)
     if applicant.status in (A.HIRED, A.REJECTED):
         raise DomainError(f"A {applicant.status} applicant cannot be moved.")
     if status == A.HIRED:
@@ -69,7 +228,19 @@ def move_applicant(*, actor, applicant: Applicant, status: str) -> Applicant:
 @transaction.atomic
 def hire_applicant(*, actor, applicant: Applicant, **employee_data) -> Employee:
     """Convert an OFFERED applicant into an Employee (onboarding start)."""
-    applicant = Applicant.objects.select_for_update().select_related("job").get(pk=applicant.pk)
+    _authorize(actor)
+    # All hires and capacity changes take the same lock before checking occupancy.
+    job = JobPosting.objects.select_for_update().get(pk=applicant.job_id)
+    applicant = Applicant.objects.select_for_update().get(pk=applicant.pk, job=job)
+    _require_opening(job)
+    if employee_data.get("company") != job.company:
+        raise DomainError("Hire into the vacancy company.")
+    for key in ("branch", "department", "designation", "location", "grade", "employment_type_master"):
+        if getattr(job, key + "_id"):
+            employee_data[key] = getattr(job, key)
+    if job.employment_type in Employee.EmploymentType.values:
+        employee_data.setdefault("employment_type", job.employment_type)
+    employee_data["profile_status"] = Employee.ProfileState.DRAFT
     if applicant.status != A.OFFERED:
         raise DomainError("Only applicants in the 'offered' stage can be hired.")
     name = applicant.full_name.split(" ", 1)
@@ -83,8 +254,7 @@ def hire_applicant(*, actor, applicant: Applicant, **employee_data) -> Employee:
     )
     applicant.status, applicant.employee = A.HIRED, employee
     applicant.save(update_fields=["status", "employee", "updated_at"])
-    job = applicant.job
-    if Applicant.objects.filter(job=job, status=A.HIRED).count() >= job.openings:
+    if _filled(job) >= job.openings:
         close_job(actor=actor, job=job)
     record_audit(
         action="hire",

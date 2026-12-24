@@ -8,8 +8,10 @@ from modules.hrms.api.v1.serializers.core import (
     EmployeeStatusSerializer,
     EmploymentTypeSerializer,
     GradeSerializer,
+    InterviewTypeSerializer,
     LocationSerializer,
     QualificationSerializer,
+    RecruitmentSourceSerializer,
     RelationshipSerializer,
     ShiftSerializer,
     SkillSerializer,
@@ -23,8 +25,10 @@ from modules.hrms.models import (
     EmployeeStatus,
     EmploymentType,
     Grade,
+    InterviewType,
     Location,
     Qualification,
+    RecruitmentSource,
     Relationship,
     Shift,
     Skill,
@@ -102,6 +106,18 @@ class RelationshipViewSet(MasterHistory, MasterDataViewSet):
 class QualificationViewSet(MasterHistory, MasterDataViewSet):
     queryset = Qualification.objects.none()
     serializer_class = QualificationSerializer
+    filter_fields = ("is_active",)
+
+
+class RecruitmentSourceViewSet(MasterHistory, MasterDataViewSet):
+    queryset = RecruitmentSource.objects.none()
+    serializer_class = RecruitmentSourceSerializer
+    filter_fields = ("is_active",)
+
+
+class InterviewTypeViewSet(MasterHistory, MasterDataViewSet):
+    queryset = InterviewType.objects.none()
+    serializer_class = InterviewTypeSerializer
     filter_fields = ("is_active",)
 
 

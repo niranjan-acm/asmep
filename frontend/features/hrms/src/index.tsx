@@ -13,6 +13,7 @@ import { MyPayslips } from "./pages/MyPayslips";
 import { MyProfile } from "./pages/MyProfile";
 import { Overview } from "./pages/Overview";
 import { Payroll } from "./pages/Payroll";
+import { VacancyManagement } from "./pages/VacancyManagement";
 import { Recruitment } from "./pages/Recruitment";
 import { Settings } from "./pages/Settings";
 import { TeamAttendance } from "./pages/TeamAttendance";
@@ -50,6 +51,7 @@ export default function HrmsApp() {
         <Route path="employees/:id" element={isHr ? <EmployeeWorkspace /> : <EmployeeDetail />} />
       )}
       {payroll && <Route path="payroll" element={<Payroll />} />}
+      <Route path="vacancies" element={<VacancyManagement />} />
       {can("recruitment.manage") && <Route path="recruitment" element={<Recruitment />} />}
       {isHr && <Route path="settings" element={<Settings />} />}
       <Route path="*" element={<h1>Page not found</h1>} />

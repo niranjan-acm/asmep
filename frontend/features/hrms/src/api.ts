@@ -2,6 +2,8 @@ import { apiFetch } from "@platform/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
+  CandidateDetail, CandidateSummary, ResumePreview,
+  Job, VacancyEvent, VacancyOptions,
   EmployeeImportMode, EmployeeImportPreview, ImportBatch, ImportDetail, ImportOutcome, Page,
 } from "./types";
 
@@ -146,5 +148,118 @@ export function useAction<V, R = unknown>(fn: (v: V) => Promise<R>, refresh: str
   return useMutation({
     mutationFn: fn,
     onSuccess: () => { for (const r of refresh) void qc.invalidateQueries({ queryKey: ["hrms", r] }); },
+  });
+}
+
+export function useVacancyList(scope: string, manage: boolean) {
+  return useQuery({
+    queryKey: ["hrms", "jobs", scope, manage],
+    queryFn: async ({ signal }) => {
+      const rows: Job[] = [];
+      for (let page = 1; ; page++) {
+        const batch = await apiFetch<Page<Job>>(HR + "/jobs/" + qs({ page, page_size: 100 }), { signal });
+        rows.push(...batch.results);
+        if (!batch.results.length || rows.length >= batch.count) return rows;
+      }
+    },
+  });
+}
+
+export function useVacancyOptions(scope: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["hrms", "vacancy-choices", scope],
+    queryFn: ({ signal }) => apiFetch<VacancyOptions>(HR + "/jobs/choices/", { signal }),
+    enabled,
+  });
+}
+
+export function useVacancyHistory(scope: string, id?: string) {
+  return useQuery({
+    queryKey: ["hrms", "jobs", "history", scope, id],
+    queryFn: ({ signal }) => apiFetch<VacancyEvent[]>(HR + "/jobs/" + id + "/history/", { signal }),
+    enabled: !!id,
+  });
+}
+
+export function useVacancyWrite() {
+  return useAction<{ id?: string; action?: "open" | "close"; values?: object }, Job>(
+    ({ id, action, values }) => {
+      const path = HR + "/jobs/" + (id ? id + "/" : "") + (action ? action + "/" : "");
+      return apiFetch<Job>(path, { method: id && !action ? "PATCH" : "POST", json: values ?? {} });
+    },
+    ["jobs"],
+  );
+}
+
+const candidatesUrl = HR + "/candidates/";
+
+export function useCandidates(scope: string, search: string, status: string, page: number) {
+  return useQuery({
+    queryKey: ["hrms", "candidates", scope, search, status, page],
+    queryFn: ({ signal }) => apiFetch<Page<CandidateSummary>>(
+      candidatesUrl + qs({ search, status, page, page_size: 15 }), { signal },
+    ),
+    gcTime: 0, retry: false,
+  });
+}
+
+export function useCandidate(scope: string, id: string) {
+  return useQuery({
+    queryKey: ["hrms", "candidates", scope, id],
+    queryFn: ({ signal }) => apiFetch<CandidateDetail>(candidatesUrl + id + "/", { signal }),
+    enabled: !!id, gcTime: 0, retry: false,
+  });
+}
+
+export function useCandidateOptions(scope: string) {
+  return useQuery({
+    queryKey: ["hrms", "candidate-choices", scope],
+    queryFn: ({ signal }) => apiFetch<VacancyOptions>(candidatesUrl + "choices/", { signal }),
+    gcTime: 0,
+  });
+}
+
+export function useCandidateSave() {
+  const client = useQueryClient();
+  return useMutation({
+    retry: false, gcTime: 0,
+    mutationFn: ({ id, payload, resume }: { id?: string; payload: object; resume?: File }) => {
+      const body = new FormData();
+      body.append("payload", JSON.stringify(payload));
+      if (resume) body.append("resume", resume);
+      return apiFetch<CandidateDetail>(candidatesUrl + (id ? id + "/" : ""), {
+        method: id ? "PATCH" : "POST", body,
+      });
+    },
+    onSuccess: () => {
+      for (const key of ["applicants", "candidates"]) void client.invalidateQueries({ queryKey: ["hrms", key] });
+    },
+  });
+}
+
+export function useCandidateDuplicates() {
+  return useMutation({
+    mutationFn: (json: { email: string; phone: string; exclude?: string }) =>
+      apiFetch<CandidateSummary[]>(candidatesUrl + "duplicates/", { method: "POST", json }),
+    gcTime: 0, retry: false,
+  });
+}
+
+export function useResumePreview() {
+  return useMutation({
+    mutationFn: (resume: File) => {
+      const body = new FormData();
+      body.append("resume", resume);
+      return apiFetch<ResumePreview>(candidatesUrl + "parse-resume/", { method: "POST", body });
+    },
+    gcTime: 0, retry: false,
+  });
+}
+
+export function useResumeFile() {
+  return useMutation({
+    mutationFn: ({ id, version }: { id: string; version: number }) =>
+      apiFetch<Blob>(candidatesUrl + id + "/resumes/" + version + "/", { binary: true }),
+    gcTime: 0, retry: false,
   });
 }

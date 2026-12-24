@@ -296,3 +296,54 @@ installs or full make check. Staging sign-off, 0013 and Group 4 remain pending.
 - Visual review remains deferred. Field checks, frontend exit status and target
   deployment checks remain open. Next proposed task is ASMEP-EMP-045 for
   Phase 3 gaps and legacy reconciliation.
+
+## 2026-12-24 | ASMEP-REC-001D | Recruitment planning
+
+- Added docs/HRMS-PHASE-4-RECRUITMENT.md and docs/HRMS-RECRUITMENT-TRACKER.md.
+  Updated docs/HRMS-IMPLEMENTATION-TRACKER.md, docs/memory/README.md and this log.
+- Recorded owner decisions on manual vacancies, restricted visibility, hiring capacity,
+  draft employee conversion and HR-reviewed resume entry without OCR. Existing applicant
+  and vacancy APIs need compatibility checks. No new application behavior was implemented.
+- Source and document review informed the design. No runtime, database, external AI or
+  deployment checks were performed. Offer order, CTC rules and checklist conflicts remain open.
+- Next proposed work is REC-002 master integration inspection. EMP-045A remains deferred.
+
+## 2026-12-24 | ASMEP-REC-002 | Recruitment masters
+
+- Added RecruitmentSource and InterviewType in backend/modules/hrms/models/core.py and
+  models/__init__.py, migration 0015_recruitment_masters.py, services/master_data.py
+  validation, services/master_catalogue.py entries and management/commands/seed_hr_masters.py
+  opt-in seeds. Existing default seeds and workflow statuses remain unchanged.
+- Updated HRMS api/v1/views/core.py, api/v1/serializers/core.py and api/v1/urls.py.
+  Added tests/test_recruitment_masters.py and frontend/apps/web/src/config/masters.ts entries.
+  Shared web fields use the master definitions. The HRMS settings schema was unchanged.
+- Updated docs/HRMS-PHASE-4-RECRUITMENT.md, docs/HRMS-RECRUITMENT-TRACKER.md,
+  docs/HRMS-IMPLEMENTATION-TRACKER.md and docs/memory/README.md.
+- HRMS Ruff lint and formatting passed across 124 Python files. Menu and policy integration
+  needs verification. Owner migration, seed, regression, OpenAPI regeneration, client and
+  browser checks remain pending. No database or source control operations were performed.
+
+## 2026-12-24 | ASMEP-REC-003A-K | Manual vacancy management
+
+- Extended HRMS recruitment models, migration 0016, services, selectors, serializers, jobs API
+  and service/API tests. Added tenant numbering, active master checks, skills, history,
+  internal visibility, vacancy locks, last-slot closure and draft conversion.
+- Updated kernel role policy, navigation manifest, web routes and static menu. Added HRMS
+  vacancy pages, form schema, styles, queries and vacancy-specific candidate navigation.
+- Updated recruitment guide, trackers and memory. REC-002 owner results apply to migration 0015.
+- Ruff lint and format checks passed. No database or source control actions by the agent.
+  Owner checks remain for migration, menu seed, grants, tests including PostgreSQL concurrency,
+  OpenAPI generation, client, typechecks and browser behavior. Review legacy company assignments.
+
+## 2026-12-24 | ASMEP-REC-004A-J | Candidate management and resume review
+
+- Owner reported REC-003 UI review, both typechecks and 40 passing tests. The PostgreSQL
+  concurrency test was skipped. Navigation dry-run reported no writes.
+- Extended HRMS models and migration 0017, candidate services, selectors, API and Candidates
+  permission mapping. Preserved legacy applicants without automatic linking.
+- Added the Candidates directory, reviewed form, local PDF and DOCX suggestions, master
+  matching, duplicate checks, application links, private database resume versions and tests.
+- Updated the Phase 4 guide, both trackers and memory. Ruff checks passed. No Git, database,
+  dependency installation or runtime tests by the agent. Owner verification includes Poppler,
+  schema and client generation, migration, tests, typechecks and browser checks. Review storage,
+  retention and legacy reconciliation before rollout.

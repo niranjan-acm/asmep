@@ -1,0 +1,69 @@
+.vacancy {
+  color: #383838;
+  font-family: Arial, sans-serif;
+  background: #FFFFFF;
+  border: 1px solid #33338F;
+  border-radius: 12px;
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vacancy :is(h1, h2, h3, legend, dt, strong) { color: #010073; }
+.vacancy :is(h1, h2) { margin: 0; }
+.vacancy :is(h3, .vac-state, .vac-stats button) { text-transform: capitalize; }
+.vacancy :is(button, input, select, textarea, a) {
+  font: inherit;
+  color: #010073;
+  background: #FFFFFF;
+  border: 1px solid #33338F;
+  border-radius: 6px;
+  padding: .65rem .8rem;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.vacancy :is(button, a) { cursor: pointer; text-decoration: none; }
+.vacancy :is(button:enabled, a):hover { text-decoration: underline; }
+.vacancy :focus-visible { outline: 2px solid #33338F; outline-offset: 2px; }
+.vacancy :disabled { cursor: default; opacity: .6; }
+.vacancy :is(.vac-primary, [aria-pressed="true"]) { color: #FFFFFF; background: #010073; }
+.vacancy [aria-pressed="true"] strong { color: inherit; }
+.vacancy .vac-head, .vacancy .vac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+.vacancy .vac-head { justify-content: space-between; padding-block: .75rem; }
+.vacancy :is(.vac-stats, .vac-filters, fieldset, dl, .vac-skills) {
+  display: grid;
+  gap: .8rem;
+  margin: 1rem 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.vacancy .vac-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vacancy .vac-stats button { text-align: left; }
+.vacancy .vac-stats strong { display: block; font-size: 1.5rem; }
+.vacancy .vac-scroll { overflow: auto; max-height: 65vh; }
+.vacancy .vac-scroll table { border-spacing: 0; width: 100%; min-width: 48rem; }
+.vacancy .vac-scroll :is(th, td) {
+  padding: .75rem;
+  text-align: left;
+  border-bottom: 1px solid #33338F;
+  overflow-wrap: normal;
+}
+.vacancy .vac-scroll th { position: sticky; top: 0; background: #F5F6F8; z-index: 1; color: #010073; }
+.vacancy .vac-scroll td:nth-child(2) { min-width: 10rem; overflow-wrap: anywhere; }
+.vacancy small { display: block; color: #33338F; margin-top: .35rem; }
+.vacancy .vac-state { display: inline-block; background: #F5F6F8; color: #010073; padding: .35rem .7rem; border-radius: 1rem; }
+.vacancy .vac-card p { white-space: pre-wrap; }
+.vacancy .vac-card dl > div { background: #F5F6F8; padding: .75rem; }
+.vacancy dd { margin: .4rem 0 0; }
+.vacancy form.vac-card fieldset { border: 1px solid #33338F; min-width: 0; padding: 1rem; }
+.vacancy form.vac-card label { display: grid; gap: .4rem; align-content: start; min-width: 0; }
+.vacancy .vac-skills { grid-column: 1 / -1; margin: 0; }
+.vacancy form.vac-card .vac-skills label { display: flex; align-items: center; }
+.vacancy textarea { resize: vertical; }
+@media (max-width: 40rem) {
+  .vacancy { padding: .6rem; }
+  .vacancy .vac-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

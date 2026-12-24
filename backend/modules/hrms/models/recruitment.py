@@ -9,6 +9,28 @@ class JobPosting(TenantOwnedModel):
         OPEN = "open", "Open"
         CLOSED = "closed", "Closed"
 
+    class Visibility(models.TextChoices):
+        INTERNAL = "internal", "Internal"
+        EXTERNAL = "external", "External"
+        BOTH = "both", "Both"
+
+    vacancy_code = models.CharField(max_length=32, null=True, blank=True, editable=False)
+    visibility = models.CharField(max_length=10, choices=Visibility.choices, default=Visibility.INTERNAL)
+    responsibilities = models.TextField(blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    company = models.ForeignKey("hrms.Company", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    branch = models.ForeignKey("hrms.Branch", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    grade = models.ForeignKey("hrms.Grade", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    qualification = models.ForeignKey(
+        "hrms.Qualification", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    employment_type_master = models.ForeignKey(
+        "hrms.EmploymentType", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    min_experience = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    max_experience = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    min_annual_ctc = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    max_annual_ctc = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     title = models.CharField(max_length=200)
     department = models.ForeignKey(
         "hrms.Department", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
@@ -29,7 +51,21 @@ class JobPosting(TenantOwnedModel):
     closes_on = models.DateField(null=True, blank=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["tenant", "vacancy_code"], name="unique_vacancy_code_per_tenant"),
+        ]
         ordering = ["-created_at"]
+
+
+class VacancySkill(TenantOwnedModel):
+    vacancy = models.ForeignKey(JobPosting, on_delete=models.CASCADE, related_name="skill_links")
+    skill = models.ForeignKey("hrms.Skill", on_delete=models.PROTECT, related_name="+")
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["tenant", "vacancy", "skill"], name="unique_vacancy_skill"),
+        ]
 
 
 def resume_path(instance, filename: str) -> str:
@@ -46,6 +82,8 @@ class Applicant(TenantOwnedModel):
         REJECTED = "rejected", "Rejected"
 
     job = models.ForeignKey(JobPosting, on_delete=models.PROTECT, related_name="applicants")
+    candidate = models.ForeignKey("hrms.Candidate", models.PROTECT, related_name="applications", null=True, blank=True)
+    resume_version = models.ForeignKey("hrms.CandidateResume", models.PROTECT, related_name="+", null=True, blank=True)
     full_name = models.CharField(max_length=160)
     email = models.EmailField()
     phone = models.CharField(max_length=32, blank=True)
@@ -58,4 +96,7 @@ class Applicant(TenantOwnedModel):
 
     class Meta:
         ordering = ["-created_at"]
-        constraints = [models.UniqueConstraint(fields=["tenant", "job", "email"], name="uniq_applicant_per_job")]
+        constraints = [
+            models.UniqueConstraint(fields=["tenant", "job", "email"], name="uniq_applicant_per_job"),
+            models.UniqueConstraint(fields=["tenant", "job", "candidate"], name="uniq_candidate_application"),
+        ]

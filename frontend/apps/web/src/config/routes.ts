@@ -11,6 +11,7 @@ const destinations: Record<string, Record<string, string>> = {
     Branches: "/hrms/settings",
     Shifts: "/hrms/settings",
     "Employee Master": "/hrms/employees",
+    "Vacancy Management": "/hrms/vacancies",
     Candidates: "/hrms/recruitment",
     "Mobile Punch": "/hrms/attendance",
     Regularization: "/hrms/attendance",

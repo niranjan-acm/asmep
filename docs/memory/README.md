@@ -4,6 +4,31 @@ Last updated 2026-12-24 · G1–G8 repository controls implemented · Phase 2 lo
 
 After owner approval, read the authorized handoff entries. Never inspect Git or run a command to resume automatically.
 
+## ASMEP-REC-004 | Candidate management and resume review
+
+REC-004A-J implemented locally. See [owner verification](../HRMS-PHASE-4-RECRUITMENT.md#rec-004-owner-verification).
+Keep OCR and external extraction disabled. Saved resume versions use tenant database storage.
+Confirm runtime, schema, browser and privacy checks before rollout. REC-005 covers applications
+and interviews.
+
+## ASMEP-REC-003 | Manual vacancy management
+
+Implementation and Ruff checks complete locally. See [owner verification](../HRMS-PHASE-4-RECRUITMENT.md#rec-003-owner-verification)
+for migration 0016, navigation, role checks, PostgreSQL tests, API generation, typechecks and UI.
+Owner reported 40 tests passed, one PostgreSQL concurrency test skipped, typechecks and UI review. Keep manual vacancy creation and draft hiring.
+
+## ASMEP-REC-001D | Phase 4 recruitment and onboarding
+
+[Design](../HRMS-PHASE-4-RECRUITMENT.md) and [delivery tracker](../HRMS-RECRUITMENT-TRACKER.md)
+record the planning baseline. The owner deferred the detailed EMP-045A audit.
+HR creates vacancies manually without requisition or approval. Keep single-company auto-selection,
+capacity checks, restricted vacancy visibility and draft-only employee conversion in scope.
+Support manual entry and HR-reviewed text PDF or DOCX auto-fill. No OCR or external AI calls.
+
+- [x] REC-002 master patterns reviewed and local recruitment source and interview type changes added.
+- [x] Owner reported migration 0015, 26 passing tests, typechecks and REC-002 UI review.
+- [ ] Keep Finance, HR and privacy decisions in the Phase 4 guide open until confirmed.
+
 ## ASMEP-EMP-044K | Phase 3 Group 4
 
 Employee Excel import is implemented locally. Owner UI checks covered four modes,
@@ -12,7 +37,7 @@ invalid and duplicate rows, cancellation and history. See the
 
 - [x] ASMEP-EMP-044K-4 owner-run import suite passed with 257 tests in 36.61 seconds.
 - [ ] Review 54 PyJWT key-length warnings in the test environment.
-- [ ] Next action is to plan ASMEP-EMP-045 for Phase 3 gaps and legacy reconciliation.
+- [ ] Resume deferred EMP-045A when requested. Legacy reconciliation remains open.
 - [ ] Confirm remaining field mappings and frontend typecheck exit status.
 - [ ] Revisit visual checks when requested. Keep legacy reconciliation and rollout open.
 
@@ -123,7 +148,7 @@ The tracker measures work against [the v1.4 implementation plan](../HRMS-IMPLEME
 | 1 | Implemented locally | Super Admin and scoped access |
 | 2 | Next | Company, branch and HR masters, PMG integration |
 | 3 | Pending | Employee profiles, history, documents and protected identifiers |
-| 4 | Pending | Recruitment, offers and onboarding |
+| 4 | Recruitment masters in progress | [Recruitment, offers and onboarding](../HRMS-RECRUITMENT-TRACKER.md) |
 | 5 | Pending | Shifts, attendance and corrections |
 | 6 | Pending | Leave policies, ledger and attendance reconciliation |
 | 7 | Pending | Compensation, payroll and payment reconciliation |

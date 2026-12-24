@@ -51,3 +51,17 @@ are pending. See [Group 3 rollout and access](HRMS-PHASE-3-EMPLOYEE.md). Next is
 - [x] Owner-run employee import regression passed with 257 tests and 54 JWT warnings in 36.61 seconds.
 - [ ] Review the test signing key and finish the [remaining import checks](HRMS-EMPLOYEE-IMPORT.md#remaining-checks).
 - [ ] Verify deployment prerequisites, legacy reconciliation and 3N staging sign-off.
+
+## Phase 4 | Recruitment and onboarding | 24 December 2026
+
+- [x] REC-001D documented the [Phase 4 baseline](HRMS-PHASE-4-RECRUITMENT.md).
+- [x] REC-002 added recruitment source and interview type models, API routes, seeds and web definitions.
+- [x] Owner reported REC-002 migration 0015, 26 passing tests, typechecks and UI review.
+- [x] REC-003 added manual vacancies, employee visibility, history and draft-only hiring.
+- [ ] Complete [REC-003 owner checks](HRMS-PHASE-4-RECRUITMENT.md#rec-003-owner-verification) and verify the refreshed contract and client.
+- [ ] Follow the [recruitment tracker](HRMS-RECRUITMENT-TRACKER.md) for delivery and verification.
+- [ ] Resolve offer sequencing, privacy, compensation and checklist decisions before dependent features.
+- Phase 3 rollout checks remain open. Phase 4 planning does not close those checks.
+
+- [x] REC-004A-J implemented candidate entry, local resume suggestions, review and private versions.
+- [ ] Run [REC-004 owner verification](HRMS-PHASE-4-RECRUITMENT.md#rec-004-owner-verification) before rollout.

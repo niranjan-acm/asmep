@@ -189,14 +189,45 @@ export interface Payslip {
     deductions: { name: string; amount: string }[];
   };
 }
+export type VacancyChoice = Named & { company?: string | null; branch?: string | null; code?: string };
+export type VacancyOptions = Record<string, VacancyChoice[]>;
+export interface VacancyEvent {
+  created_at: string;
+  actor: string;
+  action: string;
+  fields: string[];
+}
+
 export interface Job {
   id: string;
+  vacancy_code: string | null;
   title: string;
   openings: number;
-  status: string;
+  filled?: number;
+  remaining?: number;
+  status: "open" | "closed" | "draft";
+  visibility?: "internal" | "external" | "both";
   description: string;
+  responsibilities: string;
+  requirements: string;
   department: string | null;
+  company?: string | null;
+  branch?: string | null;
+  designation?: string | null;
+  hiring_manager?: string | null;
+  grade?: string | null;
+  location: string | null;
+  qualification?: string | null;
+  skill_ids?: string[];
   employment_type: string;
+  employment_type_master?: string | null;
+  min_experience?: string | null;
+  max_experience?: string | null;
+  min_annual_ctc?: string | null;
+  max_annual_ctc?: string | null;
+  opened_at?: string | null;
+  closes_on: string | null;
+  closed_at?: string | null;
 }
 export interface Applicant {
   id: string;
@@ -215,3 +246,22 @@ export interface Device {
   is_active: boolean;
   last_seen_at: string | null;
 }
+
+export type CandidateSummary = {
+  id: string; first_name: string; middle_name: string; last_name: string;
+  email: string; phone: string; current_company: string; submitted: boolean;
+};
+export type CandidateEducation = { qualification: string; institute: string; passing_year: number | null };
+export type CandidateExperience = {
+  employer: string; position: string; started_on: string | null; ended_on: string | null;
+};
+export type ResumeVersion = { id: string; version: number; extension: string; created_at: string };
+export type CandidateDetail = CandidateSummary & {
+  revision: number; draft_job: string | null; source: string | null;
+  skills: string[]; languages: string[]; education: CandidateEducation[]; experience: CandidateExperience[];
+  resumes: ResumeVersion[];
+  applications: { id: string; job_id: string; job__title: string; status: string; resume_version_id: string | null }[];
+};
+export type ResumePreview = {
+  fields: Record<string, string | string[]>; preview: string; warnings: string[]; missing: string[];
+};

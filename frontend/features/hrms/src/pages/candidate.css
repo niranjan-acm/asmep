@@ -1,0 +1,52 @@
+.candidate {
+  min-width: 0;
+  color: #383838;
+  background: #FFFFFF;
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  border: 1px solid #33338F;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.candidate :is(h2, h3, h4, label) { color: #010073; }
+.candidate :is(input, select, button) {
+  font: inherit;
+  padding: .65rem;
+  background: #FFFFFF;
+  color: #010073;
+  border: 1px solid #33338F;
+  border-radius: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.candidate :is(label input:not([type=checkbox]), label select) { display: block; width: 100%; margin-top: .35rem; }
+.candidate input[type=search] { flex: 1 1 16rem; }
+.candidate button { cursor: pointer; }
+.candidate button:hover { text-decoration: underline; }
+.candidate .cand-main { color: #FFFFFF; background: #010073; }
+.candidate :disabled { opacity: .65; cursor: default; }
+.candidate :focus-visible { outline: 2px solid #33338F; outline-offset: 2px; }
+.candidate .cand-bar { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-block: .8rem; }
+.candidate .cand-bar h2 { margin: 0 auto 0 0; }
+.candidate .cand-scroll { overflow: auto; }
+.candidate table { width: 100%; border-collapse: collapse; }
+.candidate :is(th, td) { padding: .75rem; text-align: left; border-bottom: 1px solid #33338F; }
+.candidate :is(th, .cand-note, .cand-review) { background: #F5F6F8; color: #010073; }
+.candidate :is(.cand-note, .cand-review) { padding: 1rem; border-radius: 8px; }
+.candidate .cand-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; }
+.candidate fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+.candidate .cand-review { position: sticky; top: .5rem; max-height: 78vh; overflow: auto; }
+.candidate pre { white-space: pre-wrap; font: inherit; color: #383838; }
+.candidate .cand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .8rem;
+  margin-bottom: 1rem;
+  align-items: end;
+}
+.candidate .cand-grid label { min-width: 0; }
+.candidate .cand-checks { max-height: 12rem; overflow: auto; }
+@media (max-width: 56rem) {
+  .candidate .cand-layout { grid-template-columns: minmax(0, 1fr); }
+  .candidate .cand-review { position: static; max-height: 50vh; }
+}

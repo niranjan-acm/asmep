@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from .views import access, attendance, core, employee, leave, payroll, recruitment
+from .views import access, attendance, candidate, core, employee, leave, payroll, recruitment
 from .views.workspace import EmployeeWorkspaceView
 
 router = DefaultRouter()
@@ -13,6 +13,8 @@ router.register("employee-statuses", core.EmployeeStatusViewSet, "employee-statu
 router.register("document-types", core.DocumentTypeViewSet, "document-types")
 router.register("relationships", core.RelationshipViewSet, "relationships")
 router.register("qualifications", core.QualificationViewSet, "qualifications")
+router.register("recruitment-sources", core.RecruitmentSourceViewSet, "recruitment-sources")
+router.register("interview-types", core.InterviewTypeViewSet, "interview-types")
 router.register("skills", core.SkillViewSet, "skills")
 router.register("companies", core.CompanyViewSet, "company")
 router.register("departments", core.DepartmentViewSet, "department")
@@ -36,6 +38,7 @@ router.register("salary-structures", payroll.SalaryStructureViewSet, "salary-str
 router.register("payslips", payroll.PayslipViewSet, "payslip")
 # recruitment
 router.register("jobs", recruitment.JobPostingViewSet, "job")
+router.register("candidates", candidate.CandidateViewSet, "candidate")
 router.register("applicants", recruitment.ApplicantViewSet, "applicant")
 
 urlpatterns = [
