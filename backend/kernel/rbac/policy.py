@@ -264,6 +264,19 @@ class HasRolePermission(BasePermission):
             if verb != "view":
                 verb = CUSTOM.get(action, verb)
             policy = Policy(grant)
+            if name == "EmployeeViewSet" and action in (
+                "import_template",
+                "import_preview",
+                "import_confirm",
+                "import_cancel",
+                "import_history",
+                "import_history_detail",
+            ):
+                return (
+                    grant.scope_type == "tenant"
+                    and policy.permits("HRMS", "employee-master", "view")
+                    and policy.permits("HRMS", "employee-master", "add")
+                )
             if name == "EmployeeWorkspaceView":
                 # HR section and workflow actions are checked inside the workspace service.
                 if grant.scope_type == "tenant" and current_role(user) in ("hr", "admin"):

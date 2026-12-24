@@ -43,3 +43,11 @@ HRMS 0011 and 0012 pending owner deployment. Next is 3J APIs and role checks.
 
 3J through 3L implemented locally. Owner confirmed 0011 and 0012. Migration 0013 and staging UAT
 are pending. See [Group 3 rollout and access](HRMS-PHASE-3-EMPLOYEE.md). Next is Excel import.
+
+## Phase 3 Group 4 | 24 December 2026
+
+- [x] 3M local Excel template, validation, confirmation, cancellation and history.
+- [x] Owner exercised all four modes and checked batch outcomes.
+- [x] Owner-run employee import regression passed with 257 tests and 54 JWT warnings in 36.61 seconds.
+- [ ] Review the test signing key and finish the [remaining import checks](HRMS-EMPLOYEE-IMPORT.md#remaining-checks).
+- [ ] Verify deployment prerequisites, legacy reconciliation and 3N staging sign-off.

@@ -16,6 +16,7 @@ from .core import (
     Skill,
 )
 from .employee import BankDetail, Employee, EmployeeDocument
+from .employee_import import EmployeeImportBatch, EmployeeImportRow
 from .leave import Holiday, LeaveBalance, LeaveRequest, LeaveType
 from .payroll import Payslip, SalaryComponent, SalaryStructure
 from .profile import (
@@ -43,6 +44,8 @@ from .records import (
 from .recruitment import Applicant, JobPosting
 
 __all__ = [
+    "EmployeeImportBatch",
+    "EmployeeImportRow",
     "EmployeeStatutoryDetails",
     "EmployeeReference",
     "EmployeeOtherInformation",

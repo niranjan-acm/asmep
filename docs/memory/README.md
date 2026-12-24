@@ -1,8 +1,20 @@
 # ASMEP project memory
 
-Last updated 2026-12-21 · G1–G8 repository controls implemented · Phase 2 locally implemented and tested, owner rollout pending
+Last updated 2026-12-24 · G1–G8 repository controls implemented · Phase 2 locally implemented and tested, owner rollout pending
 
 After owner approval, read the authorized handoff entries. Never inspect Git or run a command to resume automatically.
+
+## ASMEP-EMP-044K | Phase 3 Group 4
+
+Employee Excel import is implemented locally. Owner UI checks covered four modes,
+invalid and duplicate rows, cancellation and history. See the
+[import guide](../HRMS-EMPLOYEE-IMPORT.md#remaining-checks) for remaining checks.
+
+- [x] ASMEP-EMP-044K-4 owner-run import suite passed with 257 tests in 36.61 seconds.
+- [ ] Review 54 PyJWT key-length warnings in the test environment.
+- [ ] Next action is to plan ASMEP-EMP-045 for Phase 3 gaps and legacy reconciliation.
+- [ ] Confirm remaining field mappings and frontend typecheck exit status.
+- [ ] Revisit visual checks when requested. Keep legacy reconciliation and rollout open.
 
 ## ASMEP-EMP-034 | Phase 3 Group 3
 
@@ -73,13 +85,6 @@ The four submenu moves are implemented in source. Preview the tenant navigation 
 - [x] Implemented the [Global management UI and admin API](../GLOBAL-MANAGEMENT.md) in source. Static checks and offline UI exercises passed.
 - [ ] Next, use an approved isolated test database to run the role session tests and full checks. Verify live access, switching, session revocation and audit history with test accounts.
 
-## Shared agent setup
-
-- [x] Shared rules and client hooks are in place. See [agent setup](../ai-agents.md) and [ADR 0003](../adr/0003-shared-agent-hooks.md). Git pre-commit is installed in this checkout.
-- [x] [G1–G8 policy](../guardrails/README.md), owner console, local audit and 23 offline tests. No approval carries across handoffs.
-- [ ] Owner verification of actual editor interception and workspace trust. G9 OS isolation needs its own plan and approval.
-- All previous commands, automatic workflows and handoff suggestions are subject to current owner controls. No agent Git, GitHub, direct database operations or deletion.
-- Clone setup is owner-only. Actual client trust and native event execution require per-client verification.
 
 ## Resume here
 

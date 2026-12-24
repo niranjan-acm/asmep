@@ -157,3 +157,14 @@ web TypeScript, Vite build and offline Chrome checks passed. Browser mocks cover
 actions, editing, save feedback, draft form and a 390px edit view. The OpenAPI contract validated
 with two status enum naming warnings. No live UAT or production migration was run by the agent.
 Group 4 covers Excel imports, legacy reconciliation and final validation.
+
+## Group 4 | Employee Excel import | 24 December 2026
+
+ASMEP-EMP-041 through 044 implemented the local 3M workbook, preview, execution
+and history workflow. See the [import guide](HRMS-EMPLOYEE-IMPORT.md) for fields,
+mode selection, recovery and owner UI results. The owner verified creation,
+updates, mixed upsert, rejection and cancellation. Import table styling was revised
+after the walkthrough. Visual review is deferred.
+
+Before rollout, verify HRMS 0014 and its prerequisites in the target environment.
+Keep legacy reconciliation, complete regression and 3N staging checks open.

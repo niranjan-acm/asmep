@@ -272,3 +272,27 @@ installs or full make check. Staging sign-off, 0013 and Group 4 remain pending.
 
 - EmployeeDirectory now uses a native auto popover for the existing role-filtered actions. It opens above or below the trigger, closes on outside interaction, scroll, Escape or selection, and supports arrow keys.
 - HRMS and web typechecks and isolated Vite build passed. Offline Chrome with synthetic rows confirmed zero row height change, both opening directions, Escape focus return and Edit profile selection. Live UAT pending.
+
+## 2026-12-24 | ASMEP-EMP-044K-3 | Employee import handoff
+
+- Added docs/HRMS-EMPLOYEE-IMPORT.md. Updated docs/HRMS-PHASE-3-EMPLOYEE.md,
+  docs/HRMS-IMPLEMENTATION-TRACKER.md, docs/memory/README.md and this log.
+- Recorded owner UI results for validation, creation, duplicates, unchanged and
+  modified updates, upsert, invalid rows and cancellation. Preview counts can
+  include unchanged employees that execution skips.
+- The focused owner run passed 60 tests with 44 JWT warnings. Inventory found
+  135 top-level test functions in 20 files. No test suite or database action
+  was run during this documentation phase.
+- Next is owner-run isolated import regression. Post-change visual review is
+  deferred. Check remaining field mappings and rollout prerequisites in the guide.
+
+## 2026-12-24 | ASMEP-EMP-044K-5 | Import regression closure
+
+- Recorded the owner's ASMEP-EMP-044K-4 result in docs/HRMS-EMPLOYEE-IMPORT.md,
+  docs/HRMS-IMPLEMENTATION-TRACKER.md and docs/memory/README.md.
+- Employee import suite passed with 257 tests and 54 warnings in 36.61 seconds.
+  PyJWT reported a 9-byte HMAC key during API tests. Test configuration review
+  remains open. No tests or database operations were run during this update.
+- Visual review remains deferred. Field checks, frontend exit status and target
+  deployment checks remain open. Next proposed task is ASMEP-EMP-045 for
+  Phase 3 gaps and legacy reconciliation.

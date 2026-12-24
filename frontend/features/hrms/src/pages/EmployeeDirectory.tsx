@@ -3,22 +3,33 @@ import { Link, useNavigate } from "react-router-dom";
 import { apiFetch, errorMessage } from "@platform/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { useAccess } from "../components/common";
-import { HR, useList } from "../api";
+import { HR, useEmployeeTemplateDownload, useList } from "../api";
 import type { Employee, Named } from "../types";
+import { EmployeeImport } from "./EmployeeImport";
+import { EmployeeImportHistory } from "./EmployeeImportHistory";
 import "./employee.css";
 
 export function EmployeeDirectory() {
   const { me, can, isHr, admin } = useAccess();
   const go = useNavigate();
-  const [filters, setFilters] = useState({
+  const canDownload = can("employee.view") && can("employee.create");
+  const companies = useList<Named>("companies", {}, isHr || canDownload);
+  const soleCompany = canDownload && companies.data?.length === 1 ? companies.data[0].id : "";
+  const [selection, setFilters] = useState({
     q: "",
-    company: "",
+    company: undefined as string | undefined,
     branch: "",
     department: "",
     status: "",
     profile_status: "",
   });
   const [page, setPage] = useState(1);
+  // An explicit empty string means the user chose All Companies.
+  const company = selection.company === "" || companies.data?.some((c) => c.id === selection.company)
+    ? selection.company ?? ""
+    : soleCompany;
+  const filters = { ...selection, company };
+  const templateCompany = filters.company || soleCompany;
   const query = new URLSearchParams({ ...filters, page: String(page), page_size: "25" });
   const list = useQuery({
     queryKey: ["hrms", "employees", "directory", me?.active_assignment_id, query.toString()],
@@ -28,7 +39,10 @@ export function EmployeeDirectory() {
         { signal },
       ),
   });
-  const companies = useList<Named>("companies", {}, isHr);
+  const [importOpen, setImportOpen] = useState(false);
+  const [historyBatch, setHistoryBatch] = useState<string | null>(null);
+  const importScope = [me?.user.id, me?.active_assignment_id].join("/");
+  const download = useEmployeeTemplateDownload();
   const branches = useList<{ id: string; company: string; branch_name: string }>(
     "branches",
     {},
@@ -36,6 +50,7 @@ export function EmployeeDirectory() {
   );
   const departments = useList<Named & { company: string }>("departments", {}, isHr);
   function change(key: keyof typeof filters, value: string) {
+    if (key === "company") download.reset();
     setPage(1);
     setFilters((prev) => ({
       ...prev,
@@ -44,7 +59,12 @@ export function EmployeeDirectory() {
     }));
   }
   const select = (key: keyof typeof filters, title: string, items: [string, string][]) => (
-    <select aria-label={title} value={filters[key]} onChange={(e) => change(key, e.target.value)}>
+    <select
+      aria-label={title}
+      value={filters[key]}
+      disabled={key === "company" && download.isPending}
+      onChange={(e) => change(key, e.target.value)}
+    >
       <option value="">All {title}</option>
       {items.map(([id, text]) => (
         <option key={id} value={id}>
@@ -61,11 +81,73 @@ export function EmployeeDirectory() {
           Employee Master <small>{list.data?.count ?? ""}</small>
         </h1>
         {can("employee.create") && (
-          <Link className="primary" to="new">
-            + Add employee
-          </Link>
+          <div className="emp-template-actions">
+            {canDownload && (
+              <button
+                type="button"
+                disabled={!templateCompany || download.isPending || companies.isError}
+                aria-busy={download.isPending}
+                onClick={() => download.mutate(templateCompany)}
+              >
+                {download.isPending ? "Downloading…" : "Download Template"}
+              </button>
+            )}
+            {canDownload && (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                disabled={!companies.data?.length || companies.isError}
+                onClick={() => setImportOpen(true)}
+              >
+                Import Excel
+              </button>
+            )}
+            {canDownload && (
+              <button type="button" aria-haspopup="dialog" onClick={() => setHistoryBatch("")}>
+                Import History
+              </button>
+            )}
+            <Link className="primary" to="new">
+              + Add employee
+            </Link>
+          </div>
         )}
       </header>
+      {canDownload && importOpen && (
+        <EmployeeImport
+          key={importScope}
+          initialCompany={templateCompany}
+          companies={companies.data ?? []}
+          onHistory={(id) => {
+            setImportOpen(false);
+            setHistoryBatch(id);
+          }}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
+      {canDownload && historyBatch !== null && (
+        <EmployeeImportHistory
+          key={importScope}
+          scope={importScope}
+          initialBatch={historyBatch}
+          companies={companies.data ?? []}
+          onClose={() => setHistoryBatch(null)}
+        />
+      )}
+      {canDownload && companies.isError && (
+        <p role="alert">Could not load companies. {errorMessage(companies.error)}</p>
+      )}
+      {canDownload && companies.isSuccess && !companies.data.length && (
+        <small className="emp-template-hint" role="status">
+          No companies are available for template download or import.
+        </small>
+      )}
+      {canDownload && companies.isSuccess && companies.data.length > 1 && !filters.company && (
+        <small className="emp-template-hint">Select a company below to download its Excel template.</small>
+      )}
+      {canDownload && download.isError && (
+        <p role="alert">Template download failed. {errorMessage(download.error)}</p>
+      )}
       <div className="emp-filters">
         <input
           type="search"
@@ -74,13 +156,13 @@ export function EmployeeDirectory() {
           value={filters.q}
           onChange={(e) => change("q", e.target.value)}
         />
+        {(isHr || canDownload) && select(
+          "company",
+          "companies",
+          (companies.data ?? []).map((x) => [x.id, x.name]),
+        )}
         {isHr && (
           <>
-            {select(
-              "company",
-              "companies",
-              (companies.data ?? []).map((x) => [x.id, x.name]),
-            )}
             {select(
               "branch",
               "branches",

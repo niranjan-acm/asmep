@@ -20,6 +20,194 @@
 .emp-work header {
     justify-content: space-between;
 }
+.emp-work .emp-template-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+.emp-work .emp-template-hint {
+    margin: 0 16px 10px;
+}
+.emp-work .emp-import {
+    box-sizing: border-box;
+    width: min(760px, 96vw);
+    max-height: 90dvh;
+    overscroll-behavior: contain;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #33338F;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #383838;
+    overflow: auto;
+}
+.emp-import::backdrop {
+    background: #010073;
+    opacity: 0.35;
+}
+.emp-import header,
+.emp-import th {
+    background: #F5F6F8;
+    color: #010073;
+}
+.emp-import header h2 {
+    margin: 0;
+}
+.emp-import .emp-import-fields,
+.emp-import dl {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px;
+    margin: 0;
+    border: 0;
+    min-width: 0;
+}
+.emp-import-fields label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    color: #010073;
+}
+.emp-import-fields label:last-child {
+    grid-column: 1 / -1;
+}
+.emp-import-fields :is(input, select) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+.emp-work .emp-import p {
+    margin: 0;
+    padding: 6px 16px;
+}
+.emp-import dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.emp-import dl > div {
+    padding: 10px;
+    border-radius: 6px;
+    background: #F5F6F8;
+}
+.emp-work .emp-import dd {
+    font: bold 20px Arial, sans-serif;
+    color: #010073;
+    margin: 4px 0 0;
+}
+.emp-import-report {
+    margin: 12px 16px;
+    max-height: clamp(10rem, 32dvh, 24rem);
+    isolation: isolate;
+    scroll-padding-top: 3rem;
+    overflow: auto;
+}
+.emp-work .emp-import-report table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.emp-work .emp-import-report th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #F5F6F8;
+    border-bottom-color: #33338F;
+}
+.emp-import-report td:last-child {
+    white-space: normal;
+    min-width: 180px;
+}
+.emp-work .emp-import form[hidden] {
+    display: none;
+}
+.emp-import progress {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 12px 16px;
+    accent-color: #010073;
+}
+.emp-work .emp-import p {
+    overflow-wrap: anywhere;
+}
+.emp-work .emp-import.emp-history {
+    width: min(1150px, 96vw);
+}
+.emp-history .emp-import-fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+}
+.emp-history .emp-import-fields label:last-child {
+    grid-column: auto;
+}
+.emp-history .emp-import-report td:last-child {
+    min-width: 0;
+}
+.emp-history .emp-import-report {
+    max-height: max(10rem, 48dvh);
+}
+.emp-work .emp-history .emp-batch-link {
+    white-space: nowrap;
+    min-height: 28px;
+    padding: 4px;
+    border: 0;
+    font: 13px Arial, sans-serif;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.emp-history .emp-batch-link:focus-visible {
+    outline: 2px solid #33338F;
+    outline-offset: 2px;
+}
+.emp-history .emp-import-status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    color: #010073;
+    background: #F5F6F8;
+    white-space: nowrap;
+}
+.emp-import dl > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.emp-import .emp-import-download {
+    margin-right: auto;
+}
+@media (max-width: 560px) {
+    .emp-work .emp-import :is(header, footer) {
+        padding: 10px;
+        gap: 6px;
+    }
+    .emp-import .emp-import-report {
+        margin: 10px;
+    }
+    .emp-work .emp-import-report :is(th, td) {
+        padding: 8px;
+    }
+    .emp-import .emp-import-download {
+        flex-basis: 100%;
+        justify-content: center;
+    }
+    .emp-import .emp-import-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .emp-import dl {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.emp-work .emp-template-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+@media (max-width: 480px) {
+    .emp-work .emp-template-actions {
+        width: 100%;
+    }
+    .emp-work .emp-template-actions > * {
+        flex: 1 1 auto;
+        text-align: center;
+    }
+}
 .feature-content .emp-work h1 {
     font:
         bold 23px Arial,

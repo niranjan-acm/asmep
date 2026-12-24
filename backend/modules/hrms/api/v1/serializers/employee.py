@@ -4,6 +4,7 @@ from rest_framework import serializers
 from kernel.rbac.roles import Role
 from modules.hrms.access import is_admin, is_hr
 from modules.hrms.models import BankDetail, Employee, EmployeeDocument
+from modules.hrms.models.employee_import import EmployeeImportBatch, EmployeeImportRow
 
 from .base import RO
 
@@ -15,6 +16,133 @@ PRIVATE_FIELDS = (
     "emergency_contact_name",
     "emergency_contact_phone",
 )
+
+
+class EmployeeImportTemplateQuerySerializer(serializers.Serializer):
+    company_id = serializers.UUIDField()
+
+
+class EmployeeWorkbookSerializer(EmployeeImportTemplateQuerySerializer):
+    file = serializers.FileField()
+    import_mode = serializers.ChoiceField(choices=EmployeeImportBatch.Mode.choices)
+
+
+class EmployeeImportPreviewRequestSerializer(EmployeeWorkbookSerializer):
+    idempotency_key = serializers.UUIDField(required=False)
+
+
+class EmployeeImportConfirmSerializer(EmployeeWorkbookSerializer):
+    batch_id = serializers.UUIDField()
+    confirmed = serializers.BooleanField()
+
+    def validate_confirmed(self, value: bool) -> bool:
+        if not value:
+            raise serializers.ValidationError("Explicit confirmation is required.")
+        return value
+
+
+class EmployeeImportCancelSerializer(EmployeeImportTemplateQuerySerializer):
+    batch_id = serializers.UUIDField()
+
+
+class EmployeeImportStatusSerializer(serializers.Serializer):
+    batch_id = serializers.UUIDField()
+    status = serializers.CharField()
+
+
+class EmployeeImportExecutionSerializer(EmployeeImportStatusSerializer):
+    total = serializers.IntegerField()
+    created = serializers.IntegerField()
+    updated = serializers.IntegerField()
+    skipped = serializers.IntegerField()
+    failed = serializers.IntegerField()
+    error_code = serializers.CharField(allow_null=True)
+
+
+class EmployeeImportPageSerializer(serializers.Serializer):
+    page = serializers.IntegerField(min_value=1, required=False)
+    page_size = serializers.IntegerField(min_value=1, max_value=100, required=False)
+
+
+class EmployeeImportHistoryQuerySerializer(EmployeeImportPageSerializer):
+    company_id = serializers.UUIDField(required=False)
+    search = serializers.CharField(required=False, allow_blank=True, max_length=40)
+    mode = serializers.ChoiceField(choices=EmployeeImportBatch.Mode.choices, required=False)
+    status = serializers.ChoiceField(choices=EmployeeImportBatch.Status.choices, required=False)
+    date_from = serializers.DateField(required=False)
+    date_to = serializers.DateField(required=False)
+
+
+class EmployeeImportHistoryItemSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    batch_number = serializers.CharField()
+    company_id = serializers.UUIDField()
+    imported_by_id = serializers.UUIDField()
+    mode = serializers.CharField()
+    status = serializers.CharField()
+    created_at = serializers.DateTimeField()
+    confirmed_at = serializers.DateTimeField(allow_null=True)
+    completed_at = serializers.DateTimeField(allow_null=True)
+    total = serializers.IntegerField()
+    valid = serializers.IntegerField()
+    invalid = serializers.IntegerField()
+    warning_rows = serializers.IntegerField()
+    created = serializers.IntegerField()
+    updated = serializers.IntegerField()
+    skipped = serializers.IntegerField()
+    failed = serializers.IntegerField()
+
+
+class EmployeeImportHistorySerializer(EmployeeImportPageSerializer):
+    count = serializers.IntegerField()
+    results = EmployeeImportHistoryItemSerializer(many=True)
+
+
+class EmployeeImportHistoryRowsSerializer(EmployeeImportPageSerializer):
+    count = serializers.IntegerField()
+    results = serializers.ListField(child=serializers.DictField())
+
+
+class EmployeeImportDetailSerializer(serializers.Serializer):
+    batch = EmployeeImportHistoryItemSerializer()
+    failure = serializers.DictField(allow_null=True)
+    rows = EmployeeImportHistoryRowsSerializer()
+
+
+class EmployeeImportSummarySerializer(serializers.Serializer):
+    total_rows = serializers.IntegerField()
+    valid_rows = serializers.IntegerField()
+    invalid_rows = serializers.IntegerField()
+    proposed_creates = serializers.IntegerField()
+    proposed_updates = serializers.IntegerField()
+    skipped_rows = serializers.IntegerField()
+    total_errors = serializers.IntegerField()
+    total_warnings = serializers.IntegerField()
+
+
+class EmployeeImportIssueSerializer(serializers.Serializer):
+    row_number = serializers.IntegerField()
+    field = serializers.CharField()
+    code = serializers.CharField()
+    message = serializers.CharField()
+
+
+class EmployeeImportPreviewRowSerializer(serializers.Serializer):
+    row_number = serializers.IntegerField()
+    status = serializers.CharField()
+    action = serializers.ChoiceField(choices=EmployeeImportRow.Action.choices, allow_null=True)
+
+
+class EmployeeImportPreviewSerializer(serializers.Serializer):
+    batch_id = serializers.UUIDField(required=False)
+    batch_number = serializers.CharField(required=False)
+    batch_status = serializers.CharField(required=False)
+    mode = serializers.ChoiceField(choices=EmployeeImportBatch.Mode.choices)
+    can_confirm = serializers.BooleanField()
+    summary = EmployeeImportSummarySerializer()
+    rows = EmployeeImportPreviewRowSerializer(many=True)
+    errors = EmployeeImportIssueSerializer(many=True)
+    warnings = EmployeeImportIssueSerializer(many=True)
 
 
 class EmployeeSerializer(serializers.ModelSerializer):

@@ -1,3 +1,70 @@
+export type EmployeeImportMode = "create" | "update" | "upsert" | "validate";
+
+export interface EmployeeImportIssue {
+  row_number: number;
+  field: string;
+  code: string;
+  message: string;
+}
+
+export interface EmployeeImportPreview {
+  batch_id: string;
+  batch_number: string;
+  batch_status: string;
+  mode: EmployeeImportMode;
+  can_confirm: boolean;
+  summary: {
+    total_rows: number;
+    valid_rows: number;
+    invalid_rows: number;
+    proposed_creates: number;
+    proposed_updates: number;
+    skipped_rows: number;
+    total_errors: number;
+    total_warnings: number;
+  };
+  rows: {
+    row_number: number;
+    status: "valid" | "invalid";
+    action: "create" | "update" | "skip" | null;
+  }[];
+  errors: EmployeeImportIssue[];
+  warnings: EmployeeImportIssue[];
+}
+
+export interface ImportCounts {
+  total: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  failed: number;
+}
+
+export interface ImportOutcome extends ImportCounts {
+  batch_id: string;
+  status: "completed" | "failed";
+  error_code: string | null;
+}
+
+export interface ImportBatch extends ImportCounts {
+  id: string;
+  batch_number: string;
+  company_id: string;
+  mode: EmployeeImportMode;
+  status: string;
+  created_at: string;
+  completed_at: string | null;
+  valid: number;
+  invalid: number;
+  warning_rows: number;
+}
+
+export interface ImportDetail {
+  batch: ImportBatch;
+  failure: { code: string; message: string } | null;
+  rows: Page<{ row_number: number; action: string | null; status: string }>;
+}
+
 export interface Page<T> {
   count: number;
   results: T[];

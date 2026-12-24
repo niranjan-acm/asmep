@@ -1,15 +1,23 @@
-from drf_spectacular.utils import extend_schema
+from uuid import UUID
+
+from django.http import HttpResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from kernel.audit.services import record_audit
 from kernel.common.api import TenantScopedMixin
+from kernel.common.exceptions import DomainError
 from kernel.rbac.permissions import IsHROrAdmin
-from kernel.rbac.policy import current_role
-from modules.hrms.access import get_employee, profile_permissions
+from kernel.rbac.policy import Policy, current_role
+from modules.hrms.access import get_employee, is_hr, profile_permissions
 from modules.hrms.api.v1 import access_docs
+from modules.hrms.api.v1.serializers import employee as imports
 from modules.hrms.api.v1.serializers.access import (
     GrantSerializer,
     ResetCodeSerializer,
@@ -20,6 +28,9 @@ from modules.hrms.api.v1.serializers.employee import (
     BankDetailSerializer,
     CreateLoginSerializer,
     EmployeeDocumentSerializer,
+    EmployeeImportPreviewRequestSerializer,
+    EmployeeImportPreviewSerializer,
+    EmployeeImportTemplateQuerySerializer,
     EmployeeSerializer,
     OffboardSerializer,
     ProfilePhotoSerializer,
@@ -29,11 +40,14 @@ from modules.hrms.api.v1.serializers.employee import (
 from modules.hrms.models import BankDetail, Employee, EmployeeDocument
 from modules.hrms.selectors import employee_selectors as sel
 from modules.hrms.selectors.access_selectors import assignment, scoped_roles
+from modules.hrms.selectors.employee_import_selectors import _authorized_company
 from modules.hrms.services import employee_service as svc
 from modules.hrms.services.access_service import assign_scope, issue_reset, revoke_scope, set_access
 
 from .base import AdminOnly, HRActionsMixin, SensitiveReadMixin, own_employee
 from .private_files import private_file
+
+XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
@@ -42,8 +56,219 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Employee.objects.none()
     serializer_class = EmployeeSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
-    action_rights = {"create": "employee.create"}
-    hr_actions = ("create", "partial_update", "offboard", "create_login", "set_role")
+    action_rights = {
+        "create": "employee.create",
+        "import_template": "employee.create",
+        "import_preview": "employee.create",
+        "import_confirm": "employee.create",
+        "import_cancel": "employee.create",
+        "import_history": "employee.create",
+        "import_history_detail": "employee.create",
+    }
+    hr_actions = (
+        "create",
+        "partial_update",
+        "offboard",
+        "create_login",
+        "set_role",
+        "import_template",
+        "import_preview",
+        "import_confirm",
+        "import_cancel",
+        "import_history",
+        "import_history_detail",
+    )
+
+    @extend_schema(
+        description="Validate one XLSX up to 5 MiB. Supply idempotency_key to register a batch.",
+        request={"multipart/form-data": EmployeeImportPreviewRequestSerializer},
+        responses={
+            200: EmployeeImportPreviewSerializer,
+            400: OpenApiResponse(description="Invalid request, workbook or template."),
+            401: OpenApiResponse(description="Authentication required."),
+            403: OpenApiResponse(description="Company or import mode access denied."),
+            409: OpenApiResponse(description="Batch changed. Repeat validation."),
+            413: OpenApiResponse(description="Workbook exceeds 5 MiB."),
+            415: OpenApiResponse(description="Use multipart/form-data."),
+        },
+    )
+    @action(detail=False, methods=["post"], url_path="import-preview", parser_classes=[MultiPartParser])
+    def import_preview(self, request) -> Response:
+        from modules.hrms.services.employee_import_batch import register_import_preview
+        from modules.hrms.services.employee_import_parser import MAX_UPLOAD, ImportFileError
+        from modules.hrms.services.employee_import_preview import preview_employee_import
+
+        query = EmployeeImportPreviewRequestSerializer(data=request.data)
+        query.is_valid(raise_exception=True)
+        data = query.validated_data
+        mode = data["import_mode"]
+        actor = request.user
+        if mode in ("update", "upsert"):
+            grant = getattr(actor, "active_assignment", None)
+            if grant is None:
+                if not is_hr(actor):
+                    raise PermissionDenied
+            elif not Policy(grant).permits("HRMS", "employee-master", "edit"):
+                raise PermissionDenied
+        _authorized_company(actor, data["company_id"])
+        if len(request.FILES.getlist("file")) != 1 or len(request.FILES) != 1:
+            return Response({"file": ["Upload exactly one workbook."]}, status=400)
+        upload = data["file"]
+        if upload.size > MAX_UPLOAD:
+            return Response(
+                {"code": "FILE_002", "detail": "The workbook exceeds the 5 MiB upload limit."},
+                status=413,
+            )
+        try:
+            key = data.get("idempotency_key")
+            preview = register_import_preview if key else preview_employee_import
+            result = preview(
+                actor=actor,
+                company_id=data["company_id"],
+                mode=mode,
+                filename=upload.name,
+                content=upload.read(MAX_UPLOAD + 1),
+                **({"idempotency_key": key} if key else {}),
+            )
+        except ImportFileError as exc:
+            return Response(
+                {"code": exc.code, "detail": str(exc)},
+                status=413 if exc.code == "FILE_002" else 400,
+            )
+        except (ValueError, DomainError):
+            return Response({"detail": "Preview unavailable. Repeat validation."}, status=409)
+        response = Response(EmployeeImportPreviewSerializer(result).data)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+    @extend_schema(
+        request={"multipart/form-data": imports.EmployeeImportConfirmSerializer},
+        description="Execute a ready batch once. Check status for completed or failed outcomes.",
+        responses={
+            200: imports.EmployeeImportExecutionSerializer,
+            400: OpenApiResponse(description="Invalid confirmation."),
+            403: OpenApiResponse(description="Import access denied."),
+            409: OpenApiResponse(description="Batch unavailable or changed."),
+            413: OpenApiResponse(description="Workbook exceeds 5 MiB."),
+        },
+    )
+    @action(detail=False, methods=["post"], url_path="import-confirm", parser_classes=[MultiPartParser])
+    def import_confirm(self, request) -> Response:
+        from modules.hrms.services.employee_import_execution import execute_employee_import
+        from modules.hrms.services.employee_import_parser import MAX_UPLOAD
+
+        query = imports.EmployeeImportConfirmSerializer(data=request.data)
+        query.is_valid(raise_exception=True)
+        data = query.validated_data
+        if len(request.FILES) != 1 or any(len(request.data.getlist(key)) != 1 for key in query.fields):
+            return Response({"detail": "Submit each field and workbook once."}, status=400)
+        upload = data["file"]
+        if upload.size > MAX_UPLOAD:
+            return Response({"detail": "Workbook exceeds 5 MiB."}, status=413)
+        try:
+            result = execute_employee_import(
+                actor=request.user,
+                company_id=data["company_id"],
+                batch_id=data["batch_id"],
+                mode=data["import_mode"],
+                confirmed=data["confirmed"],
+                filename=upload.name,
+                content=upload.read(MAX_UPLOAD + 1),
+            )
+        except DomainError:
+            return Response({"detail": "Check batch history or repeat validation."}, status=409)
+        return Response(
+            imports.EmployeeImportExecutionSerializer(result).data,
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+    @extend_schema(
+        request=imports.EmployeeImportCancelSerializer,
+        responses={200: imports.EmployeeImportStatusSerializer, 409: OpenApiTypes.OBJECT},
+    )
+    @action(detail=False, methods=["post"], url_path="import-cancel", parser_classes=[JSONParser])
+    def import_cancel(self, request) -> Response:
+        from modules.hrms.services.employee_import_batch import cancel_import_batch
+
+        query = imports.EmployeeImportCancelSerializer(data=request.data)
+        query.is_valid(raise_exception=True)
+        try:
+            batch = cancel_import_batch(actor=request.user, **query.validated_data)
+        except DomainError:
+            return Response({"detail": "Batch cannot be cancelled."}, status=409)
+        return Response({"batch_id": str(batch.pk), "status": batch.status})
+
+    @extend_schema(
+        parameters=[imports.EmployeeImportHistoryQuerySerializer],
+        responses=imports.EmployeeImportHistorySerializer,
+    )
+    @action(detail=False, methods=["get"], url_path="import-history")
+    def import_history(self, request) -> Response:
+        from modules.hrms.services.employee_import_history import list_import_history
+
+        query = imports.EmployeeImportHistoryQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        try:
+            result = list_import_history(actor=request.user, **query.validated_data)
+        except DomainError:
+            return Response({"detail": "Check history filters."}, status=400)
+        return Response(
+            imports.EmployeeImportHistorySerializer(result).data,
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+    @extend_schema(
+        parameters=[imports.EmployeeImportPageSerializer],
+        responses=imports.EmployeeImportDetailSerializer,
+    )
+    @action(detail=False, methods=["get"], url_path=r"import-history/(?P<batch_id>[^/.]+)")
+    def import_history_detail(self, request, batch_id: str) -> Response:
+        from modules.hrms.services.employee_import_history import get_import_history
+
+        query = imports.EmployeeImportPageSerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        try:
+            identifier = UUID(batch_id)
+        except ValueError:
+            return Response({"detail": "Invalid batch ID."}, status=400)
+        result = get_import_history(actor=request.user, batch_id=identifier, **query.validated_data)
+        return Response(
+            imports.EmployeeImportDetailSerializer(result).data,
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+    @extend_schema(
+        description="Download a blank employee workbook with active company reference lists.",
+        parameters=[EmployeeImportTemplateQuerySerializer],
+        responses={
+            (200, XLSX_TYPE): OpenApiTypes.BINARY,
+            400: OpenApiResponse(description="Missing or invalid company UUID."),
+            401: OpenApiResponse(description="Authentication required."),
+            403: OpenApiResponse(description="Company or template access denied."),
+        },
+    )
+    @action(detail=False, methods=["get"], url_path="import-template")
+    def import_template(self, request) -> HttpResponse:
+        from modules.hrms.services.employee_import_template import (
+            TEMPLATE_VERSION,
+            build_company_employee_import_template,
+        )
+
+        query = EmployeeImportTemplateQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        company_id = query.validated_data["company_id"]
+        content = build_company_employee_import_template(actor=request.user, company_id=company_id)
+        response = HttpResponse(content, content_type=XLSX_TYPE)
+        response["Content-Disposition"] = f'attachment; filename="ASMEP_Employee_Import_v{TEMPLATE_VERSION}.xlsx"'
+        response["Cache-Control"] = "private, no-store"
+        record_audit(
+            actor=request.user,
+            action="download_import_template",
+            entity_type="hrms.Company",
+            entity_id=company_id,
+            changes={"template_version": TEMPLATE_VERSION},
+        )
+        return response
 
     @extend_schema(
         methods=["GET"],

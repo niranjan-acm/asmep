@@ -23,7 +23,7 @@ repos:
     hooks:
       - id: module-boundaries
         name: architecture boundaries (import-linter)
-        entry: python3 scripts/agent_hook.py boundaries
+        entry: sh -c 'cd backend && PATH=".venv/bin:$PATH" lint-imports'
         language: system
         pass_filenames: false
         files: ^backend/

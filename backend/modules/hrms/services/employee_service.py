@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -101,7 +103,7 @@ def _check_manager(employee: Employee | None, reports_to: Employee | None) -> No
 
 
 @transaction.atomic
-def create_employee(*, actor, **data) -> Employee:
+def create_employee(*, actor, import_batch_id: UUID | None = None, **data) -> Employee:
     _check_profile_links(actor, data)
     _check_organization(data)
     _check_manager(None, data.get("reports_to"))
@@ -109,6 +111,8 @@ def create_employee(*, actor, **data) -> Employee:
     if leaving and leaving < joining:
         raise DomainError("date_of_leaving cannot be before date_of_joining.")
     if Employee.objects.filter(employee_code=data["employee_code"], is_deleted=False).exists():
+        if import_batch_id is not None:
+            raise DomainError("Employee code already exists. Repeat import validation.")
         raise DomainError(f"Employee code '{data['employee_code']}' already exists.")
 
     employee = Employee.objects.create(**data)
@@ -120,7 +124,11 @@ def create_employee(*, actor, **data) -> Employee:
         entity_type="hrms.Employee",
         entity_id=employee.id,
         actor=actor,
-        changes={"employee_code": employee.employee_code, "name": employee.full_name},
+        changes=(
+            {"import_batch_id": str(import_batch_id)}
+            if import_batch_id is not None
+            else {"employee_code": employee.employee_code, "name": employee.full_name}
+        ),
     )
     publish(
         "hrms.employee.created.v1",
@@ -130,7 +138,7 @@ def create_employee(*, actor, **data) -> Employee:
 
 
 @transaction.atomic
-def update_employee(*, actor, employee: Employee, **data) -> Employee:
+def update_employee(*, actor, employee: Employee, import_batch_id: UUID | None = None, **data) -> Employee:
     employee = Employee.objects.select_for_update().get(pk=employee.pk, is_deleted=False)
     previous = records.snapshot(employee)
     if employee.profile_status in ("submitted", "approved"):
@@ -158,7 +166,11 @@ def update_employee(*, actor, employee: Employee, **data) -> Employee:
             entity_type="hrms.Employee",
             entity_id=employee.id,
             actor=actor,
-            changes=changes,
+            changes=(
+                {"import_batch_id": str(import_batch_id), "fields": sorted(changes)}
+                if import_batch_id is not None
+                else changes
+            ),
         )
     return employee
 
