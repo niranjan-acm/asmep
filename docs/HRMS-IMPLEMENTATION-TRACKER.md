@@ -1,5 +1,14 @@
 # HRMS implementation tracker
 
+## Current handoff, 26 December 2026
+
+Phase 2 masters and Phase 3 employee workflows including Excel import are implemented
+locally. Phase 4 includes recruitment through offer verification. Continue with
+[REC-007A-2](DEVELOPMENT-RESUME.md). See the [recruitment tracker](HRMS-RECRUITMENT-TRACKER.md)
+for verification limits and the revised onboarding plan.
+
+## Historical Phase 2 checkpoint
+
 19 December 2026 · Phase 2 · ASMEP-ORG-021
 
 [Implementation plan](HRMS-IMPLEMENTATION-PLAN.md) · [Rollout and verification](HRMS-PHASE-2-MASTERS.md) · [Phase 0 inventory](HRMS-DATABASE-GAP-ANALYSIS.md)
@@ -65,3 +74,6 @@ are pending. See [Group 3 rollout and access](HRMS-PHASE-3-EMPLOYEE.md). Next is
 
 - [x] REC-004A-J implemented candidate entry, local resume suggestions, review and private versions.
 - [ ] Run [REC-004 owner verification](HRMS-PHASE-4-RECRUITMENT.md#rec-004-owner-verification) before rollout.
+
+- [x] REC-005A-K added job application stages, scheduling, individual feedback and invitation history.
+- [ ] Complete [REC-005 owner checks](HRMS-PHASE-4-RECRUITMENT.md#rec-005-owner-verification).

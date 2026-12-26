@@ -76,6 +76,10 @@ class Applicant(TenantOwnedModel):
     class Status(models.TextChoices):
         APPLIED = "applied", "Applied"
         SCREENING = "screening", "Screening"
+        SHORTLISTED = "shortlisted", "Shortlisted"
+        HOLD = "hold", "On hold"
+        SELECTED = "selected", "Selected"
+        WITHDRAWN = "withdrawn", "Withdrawn"
         INTERVIEW = "interview", "Interview"
         OFFERED = "offered", "Offered"
         HIRED = "hired", "Hired"
@@ -91,6 +95,7 @@ class Applicant(TenantOwnedModel):
     source = models.CharField(max_length=60, blank=True)
     expected_salary = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.APPLIED)
+    held_from = models.CharField(max_length=12, blank=True)
     notes = models.TextField(blank=True)
     employee = models.OneToOneField("hrms.Employee", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 

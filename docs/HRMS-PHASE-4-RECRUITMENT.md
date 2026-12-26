@@ -1,5 +1,70 @@
 # Phase 4 | Recruitment and onboarding
 
+## REC-007A-1 handoff, 26 December 2026
+
+The current offer gate below still applies in code. The owner approved a future change
+to collect documents before final verification. Plan restricted draft onboarding after
+signed acceptance. Review the differences in REC-007A-2 before editing hire logic.
+
+The joining checklist covers age and address evidence, Aadhaar details for PF, PAN copy,
+bank evidence, academic certificates and marksheets, latest salary slips or certificate,
+prior relieving evidence where applicable, four passport photos and an updated resume.
+Track originals for starred salary and employment evidence plus employee and verifier
+signatures and dates. No fixed three-month salary slip rule was identified.
+
+ESI Form 1 includes insured person, employer, previous employment, nominee, family and
+temporary identity sections. EPF Form 2 includes PF nominees, shares, minor guardians,
+EPS family, declarations and employer certification. The source PDFs have no interactive
+fields. ESI was reviewed visually without OCR. Review Form 11 separately before designing
+the workflow. Verify applicable forms and employer responsibilities before rollout.
+Keep private document storage migration separate from onboarding implementation.
+
+
+## ASMEP-REC-006C | Offer letters
+
+Open Selected Candidates after finalizing a CTC. Generate Offer Letter opens the Offers route.
+The first draft requires a user with tenant-wide CTC calculation access and Offers view, add
+and approve. Edit allows signed acceptance, manual expiry, decline and optional email.
+Approve authorizes direct issue, verification and withdrawal. Revisions also need add.
+Salary renegotiation additionally requires CTC save and finalize rights.
+
+Confirm the company, prefix, letterhead text, signatory, address, reporting line, role,
+office and dates. Set the company defaults on first use. Validity defaults to seven days.
+A nonzero monthly bonus is carved out of flexi. Review this assumption with HR before use.
+Review both pages and the employer identity before issue. The adapted template uses text
+branding and a typed signatory. It omits the sample signature, logo, footer identifiers
+and fixed company introduction. Supply the approved introduction in the form.
+The original business document remains separate.
+
+Draft creation reserves a company and April financial year number. PDF conversion runs
+synchronously using a separate LibreOffice profile. Generated files and signed evidence
+are stored as tenant-owned binary records. Plan database capacity and restricted backups.
+Issue uses the stored document. Acceptance requires an HR-reviewed PDF of at most 5 MiB.
+File checks only inspect the extension, size and PDF markers. HR verifies the signature.
+After the deadline, acceptance is blocked. Use Mark expired to record the state.
+Only an accepted offer with both checks and a joining date within the agreed limit allows
+conversion to a draft employee. Review existing Offered applications before rollout.
+They will be blocked until reconciled with an accepted and verified offer.
+
+Revision immediately supersedes the old offer and returns the application to Selected.
+The prior files remain available. For a salary revision, calculate and finalize the replacement
+before preparing another letter. A revised letter requires fresh acceptance and checks.
+
+### Owner verification for REC-006C
+
+- Provision python-docx, docxtpl and LibreOffice Writer in each runtime. Include the DOCX
+  template in the deployment package. Check the PDF output with the deployed fonts.
+- Run Django checks, compare model state and review migration 0021 before applying it.
+  Test offer services, document handling, API, permissions, vacancy, hiring, CTC and roles.
+- Verify the existing Offers grants. Regenerate the OpenAPI schema and API client with
+  the project workflow. Check the multipart decision and binary download endpoints.
+- Exercise draft, PDF preview, issue, signed acceptance, revision, decline and verification
+  with synthetic data. Check concurrent issue and hire requests on PostgreSQL.
+- Email is off by default. Configure Django mail and sender before explicitly setting
+  HRMS_OFFER_EMAIL_ENABLED=1. Verify with a test mailbox before rollout. Delivery is
+  synchronous and a transport timeout can leave delivery uncertain. Check before resending.
+
+
 ASMEP-REC-001D · 24 December 2026 · Planning baseline
 
 Use the [delivery tracker](HRMS-RECRUITMENT-TRACKER.md) for implementation status.
@@ -71,7 +136,7 @@ to list and detail queries, including direct ID requests.
 Keep internal job responses free of confidential compensation and applicant fields.
 The existing recruitment.manage permission covers hiring. Check role scope before each operation.
 
-The current service accepts forward jumps, including applied to offered, and closes a vacancy after
+REC-005 requires selection before an offer. The hiring service closes a vacancy after
 the hire count reaches capacity. It creates an employee using the applicant email as work email.
 REC-003 explicitly creates draft profiles. Verify that leave is allocated only through activation.
 Existing behavior and test definitions are evidence of the baseline, not Phase 4 acceptance results.
@@ -136,7 +201,7 @@ user's authorized Django API access and require explicit confirmation for writes
 
 Schedule one or more interview rounds. Personalize the invitation with the candidate and position.
 Track pending interviews, selection, rejection and hold for another round. Retry delivery without
-duplicate invitations. Limit interviewers to assigned feedback. Decide whether rounds may be skipped.
+duplicate invitations. Limit interviewers to assigned feedback. An interview waiver requires an HR reason.
 
 Record the agreed CTC version and generate a preview using the original letter layout, header,
 footer, signatory and compensation annexure. Replace all sample values. Bind a released offer to
@@ -327,3 +392,83 @@ pnpm --filter @platform/web typecheck
 Verify manual and assisted entry, HR corrections during a second upload, duplicate review,
 stale saves, two vacancies on one profile, repeat rejection, old version downloads, revoked
 access and existing applicant visibility. Use synthetic resumes for acceptance testing.
+
+## REC-005 application tracking and interviews
+
+### HR workflow
+
+1. Open Recruitment & Onboarding > Job Applications. Search candidate names, job titles
+   or vacancy codes and filter by stage. Candidates > Track applications filters by vacancy.
+2. Move an application from applied to screening to shortlisted. Select Schedule round,
+   choose an active interview type, a coordinator and one or more distinct panel members.
+   Choose employees with active logins in the vacancy company. Enter local date and time,
+   duration (10 to 480 minutes) and an HTTPS meeting link, location or phone instructions.
+3. Interview Schedule shows the round, revision, panel feedback and invitation attempts.
+   The scheduling form converts the browser time to an absolute instant. The backend rejects
+   overlapping panel appointments and overlapping bookings for a linked candidate.
+   A second round requires completion or cancellation of the previous one.
+4. Deliver the personalized invitation manually. Mark sent or failed and prepare a retry
+   after a failure. Attempts are numbered per revision. A repeated or stale retry is rejected.
+   No email provider, automatic sending, reminders or cancellation notices are enabled.
+   HR must communicate changes and cancellations. Rescheduling requires a reason and no
+   submitted feedback. It preserves the old schedule and voids pending invitations.
+5. My Interviews shows assigned slots. After the start time each panel member submits
+   five ratings from 1 to 5, remarks and a recommendation. Feedback is final and independent.
+   All panel submissions complete the round. Recommendations do not change the HR decision.
+6. HR may schedule another round or move to selected. Without a completed interview, selection
+   requires a reason. This includes direct selection from applied or screening. The older
+   applicants move endpoint enforces the same transitions. Direct applied to offered is blocked.
+7. HR can hold, reject or withdraw with a reason. Finish or cancel pending interviews first.
+   Resume a held application at its prior stage. Hired, rejected and withdrawn are terminal.
+   Selected Candidates lists currently selected applications. Only selected may progress to
+   offered. Hire through the existing vacancy flow. Selection alone creates no employee.
+
+The application timeline records new activity from deployment onward. Existing application
+IDs and stages remain unchanged. Historical events before migration 0018 are not reconstructed.
+Legacy applicants without a candidate link cannot be checked for cross-vacancy time conflicts
+by candidate identity.
+
+### Permissions and API
+
+All endpoints below are relative to /api/v1/hrms/. The existing recruitment.manage right
+and tenant-scoped menu permissions apply to HR. Review each grant after seeding navigation.
+Use a self or tenant assignment with My Interviews View and Edit for panel members.
+Panel assignment alone does not grant menu access. Never grant Candidates Edit solely to
+collect feedback. The panel response excludes other feedback, contact email, pay and resumes.
+
+| Menu | Endpoint | Operations |
+| --- | --- | --- |
+| Job Applications | job-applications/ | View list and detail timeline, Edit move |
+| Interview Schedule | interviews/ | View list and choices, Add schedule, Edit reschedule, cancellation and delivery |
+| My Interviews | my-interviews/ | View assigned slots, Edit own feedback |
+| Selected Candidates | selected-candidates/ | View selected list. Decisions and timeline use Job Applications permissions. |
+
+### REC-005 owner verification
+
+Use an isolated test database. Run the two concurrent booking and hiring checks on PostgreSQL.
+Review the plan and dry run before applying migration 0018 and the navigation seed.
+Replace TENANT_UUID with the intended tenant. Existing role grants need separate review.
+
+```bash
+python manage.py check
+python manage.py makemigrations hrms --check --dry-run
+python manage.py migrate hrms --plan
+python -m pytest modules/hrms/tests/test_interview_management.py modules/hrms/tests/test_interview_api.py modules/hrms/tests/test_interview_permissions.py modules/hrms/tests/test_payroll_recruitment.py modules/hrms/tests/test_candidate_management.py modules/hrms/tests/test_candidate_api.py modules/hrms/tests/test_vacancy_management.py modules/hrms/tests/test_vacancy_api.py modules/hrms/tests/test_role_sessions.py -q
+python manage.py spectacular --validate
+python manage.py migrate hrms 0018
+python manage.py seed_navigation --tenant TENANT_UUID --dry-run
+python manage.py seed_navigation --tenant TENANT_UUID
+```
+
+Refresh the OpenAPI contract through the project workflow. From frontend run:
+
+```bash
+pnpm gen:api
+pnpm --filter @platform/feature-hrms typecheck
+pnpm --filter @platform/web typecheck
+```
+
+Sign in as HR and two different panel members. Verify role changes and tenant isolation,
+overlap checks, rescheduling history, invitation retries, independent feedback, another round,
+hold and resume, a reasoned waiver, selection, offer and hiring. Verify the leave Applications
+menu still goes to leave management.

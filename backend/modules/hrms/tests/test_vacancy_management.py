@@ -10,6 +10,7 @@ from kernel.common.exceptions import DomainError
 from kernel.tenancy.context import tenant_context
 from modules.hrms.models import Applicant, Company, Department, Employee, Skill
 from modules.hrms.services import recruitment_service as service
+from modules.hrms.tests.test_offer_management import accepted_fixture
 
 pytestmark = pytest.mark.django_db
 
@@ -20,8 +21,11 @@ def draft(world, **changes):
 
 
 def offered(world, job, code):
-    return Applicant.objects.create(
-        job=job, full_name="Test Candidate", email=f"{code}@example.org", status=Applicant.Status.OFFERED
+    return accepted_fixture(
+        world,
+        Applicant.objects.create(
+            job=job, full_name="Test Candidate", email=f"{code}@example.org", status=Applicant.Status.OFFERED
+        ),
     )
 
 

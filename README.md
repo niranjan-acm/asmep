@@ -1,5 +1,37 @@
 # ASMEP Company Platform
 
+## One-command backup for the current SQLite installation
+
+Pause all writers and edits, then run `make backup` from the root as the application owner.
+It prompts for confirmation and a new backup passphrase. Preserve the passphrase separately.
+Copy the verified encrypted archive and checksum from `~/ASMEP-BACKUPS/` off the machine.
+See [full backup and recovery](docs/BACKUP-RESTORE.md#one-command-sqlite-backup).
+The scoped backup includes backend/db.sqlite3, local backend/media, project .env files,
+business documents and development memory. Remote stores and external keys require separate handling.
+
+## Moving to another Linux machine
+
+| Goal | Start here |
+| --- | --- |
+| Preserve source, uploads, data and keys | [Backup and restore](docs/BACKUP-RESTORE.md) |
+| Resume the current HRMS work | [Development handoff](docs/DEVELOPMENT-RESUME.md) and [memory](docs/memory/README.md) |
+| Set up native development | [Linux installation](docs/INSTALLATION.md) |
+| Build and start the isolated deployment stack | [Deployment and owner checks](docs/DEPLOYMENT.md) |
+
+Run `bash scripts/setup-linux.sh --packages` to show Ubuntu prerequisites. Native setup
+uses separate backend and AI virtual environments and the frontend lockfile.
+The backend needs Poppler for resumes and LibreOffice Writer with fonts for offer PDFs.
+After provisioning, run `bash scripts/setup-linux.sh` as the developer.
+
+For a separate **source-only** package, use `bash scripts/backup-source.sh --list` to review paths.
+The source archive excludes application data, business documents and environment files.
+Keep these separately before moving machines. Never bootstrap demo data on a restore.
+
+For a configured deployment with an initialized or restored PostgreSQL database, run
+`ASMEP_ENV_FILE=/secure/asmep/deploy.env bash scripts/deploy.sh` behind a TLS proxy.
+The development Compose stack below automatically runs migrations. Use the standalone
+deployment file for a controlled restore.
+
 ASMEP is a multi-tenant engineering company platform built as a Django modular monolith, with a React and TypeScript frontend and a separate FastAPI service for AI features.
 The platform brings
     - HRMS,
@@ -116,7 +148,8 @@ The Compose stack provides PostgreSQL 16 with pgvector, Redis 7, MinIO, the Djan
 
 For backend development directly on your machine instead of in Docker, install:
 
-- Python 3.12 and `pip`
+- Python 3.12 and `pip` for parity with the image. The audited Linux host used Python 3.14.4.
+- `poppler-utils`, `libreoffice-writer`, `fontconfig` and `fonts-liberation`
 - PostgreSQL 16 with the `vector` extension available (the Compose database image includes pgvector)
 - Redis 7, used by Celery
 - The development requirements from `backend/requirements/dev.txt`
@@ -141,7 +174,7 @@ Log in: POST /api/v1/auth/token/ with a username and password returns a JWT. Sen
 
 ### Frontend
 
-- Node.js compatible with the project toolchain (Node.js 20 LTS is recommended)
+- Node.js 22 for parity with the frontend image. The audited host used Node.js 26.14.0.
 - pnpm 9.12.0, as declared by `frontend/package.json` (`corepack enable` can enable the package manager shim)
 - Network access to install workspace packages on the first `pnpm install`
 - A running backend API at `http://localhost:8000` when using API-backed functionality
@@ -153,6 +186,9 @@ The frontend is a Vite development app and does not need a separate web server f
 An AI provider API key is only needed for provider-backed AI features. Set `AI_LLM_API_KEY` in `.env`; the example config selects the Anthropic provider. Keep `.env` private and out of version control.
 
 ## Start the development stack
+
+Use only on an isolated development machine. Review the environment file before starting.
+When restoring from the source archive, recreate the environment using the installation guide.
 
 From the repository root:
 
@@ -194,7 +230,7 @@ Run these from the repository root unless noted:
 | `make module name=<name>` | Scaffold a backend module |
 | `cd frontend && pnpm typecheck` | Type-check frontend workspaces |
 
-For setup details and build guidance, see [`docs/getting-started.md`](docs/getting-started.md).
+For setup and build guidance, see [Linux installation](docs/INSTALLATION.md).
 
 ## Architecture and contribution notes
 

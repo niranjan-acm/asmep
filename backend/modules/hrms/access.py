@@ -3,7 +3,7 @@
 from django.db.models import F, Q
 from django.utils import timezone
 
-from kernel.rbac.policy import administrator, current_role, hr_rights
+from kernel.rbac.policy import Policy, administrator, current_role, hr_rights
 from kernel.rbac.roles import HR_ROLES, Role
 from kernel.tenancy.context import get_current_tenant_id, tenant_context
 from modules.hrms.models import Department, Employee, EmployeeAccess, ScopedRole
@@ -123,8 +123,55 @@ def allowed(user, right: str) -> bool:
     return right in effective_rights(user)
 
 
+def ctc_rights(user) -> set[str]:
+    if not user.is_active or not user.tenant_id or user.tenant_id != get_current_tenant_id():
+        return set()
+    grant = getattr(user, "active_assignment", None)
+    if grant and (grant.scope_type != "tenant" or grant.user_id != user.pk or grant.role.tenant_id != user.tenant_id):
+        return set()
+    if not grant and not is_hr(user):
+        return set()
+    policy = Policy(grant) if grant else None
+
+    def permits(menu, verb):
+        return policy is None or policy.permits("HRMS", menu, verb)
+
+    rights = set()
+    if permits("ctc-configuration", "view"):
+        rights.add("ctc.view")
+        if permits("ctc-configuration", "add"):
+            rights.add("ctc.create")
+        if permits("ctc-configuration", "approve"):
+            rights.add("ctc.activate")
+    if permits("ctc-calculation", "view") and permits("selected-candidates", "view") and permits("candidates", "edit"):
+        rights.add("ctc.calculate")
+        if permits("ctc-calculation", "add"):
+            rights.add("ctc.save")
+        if permits("ctc-calculation", "approve"):
+            rights.add("ctc.finalize")
+    return rights
+
+
+def offer_rights(user) -> set[str]:
+    if "ctc.calculate" not in ctc_rights(user):
+        return set()
+    grant = getattr(user, "active_assignment", None)
+    policy = Policy(grant) if grant else None
+    if policy and not policy.permits("HRMS", "offers", "view"):
+        return set()
+    return {
+        "offer." + action
+        for action in ("view", "add", "edit", "approve")
+        if not policy or policy.permits("HRMS", "offers", action)
+    }
+
+
 def profile_permissions(user) -> dict:
     rights = effective_rights(user)
+    if user.tenant_id:
+        with tenant_context(user.tenant_id):
+            rights.update(ctc_rights(user))
+            rights.update(offer_rights(user))
     selected = getattr(user, "active_assignment", None)
     if selected and selected.scope_type in ("team", "company", "department", "branch"):
         rights.update(SCOPED_RIGHTS.intersection(hr_rights(selected)))
@@ -231,3 +278,12 @@ def can_act_for(user, target: Employee) -> bool:
         and target.tenant_id == user.tenant_id == get_current_tenant_id()
         and (is_hr(user) or target.user_id == user.id)
     )
+
+
+def interview_employee(user):
+    if not user.is_active or user.tenant_id != get_current_tenant_id():
+        return None
+    employee = get_employee(user)
+    if not employee or employee.status in (Employee.Status.RESIGNED, Employee.Status.TERMINATED):
+        return None
+    return employee

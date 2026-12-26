@@ -1,10 +1,13 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from .views import access, attendance, candidate, core, employee, leave, payroll, recruitment
+from .views import access, attendance, candidate, core, ctc, employee, interview, leave, offer, payroll, recruitment
 from .views.workspace import EmployeeWorkspaceView
 
 router = DefaultRouter()
+router.register("offers", offer.OfferViewSet, "offer")
+router.register("ctc-configurations", ctc.CTCConfigurationViewSet, "ctc-configuration")
+router.register("ctc-proposals", ctc.CTCProposalViewSet, "ctc-proposal")
 # core
 router.register("branches", core.BranchViewSet, "branches")
 router.register("grades", core.GradeViewSet, "grades")
@@ -37,6 +40,10 @@ router.register("holidays", leave.HolidayViewSet, "holiday")
 router.register("salary-structures", payroll.SalaryStructureViewSet, "salary-structure")
 router.register("payslips", payroll.PayslipViewSet, "payslip")
 # recruitment
+router.register("job-applications", interview.JobApplicationViewSet, "job-application")
+router.register("selected-candidates", interview.SelectedCandidateViewSet, "selected-candidate")
+router.register("interviews", interview.InterviewViewSet, "interview")
+router.register("my-interviews", interview.MyInterviewViewSet, "my-interview")
 router.register("jobs", recruitment.JobPostingViewSet, "job")
 router.register("candidates", candidate.CandidateViewSet, "candidate")
 router.register("applicants", recruitment.ApplicantViewSet, "applicant")

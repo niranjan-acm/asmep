@@ -25,9 +25,26 @@ from .core import (
     Shift,
     Skill,
 )
+from .ctc import CTCAllowanceSlab, CTCConfiguration, CTCProfessionalTaxSlab, CTCProposal
 from .employee import BankDetail, Employee, EmployeeDocument
 from .employee_import import EmployeeImportBatch, EmployeeImportRow
+from .interview import (
+    ApplicationHistory,
+    InterviewFeedback,
+    InterviewInvitation,
+    InterviewPanel,
+    InterviewRound,
+    InterviewSchedule,
+)
 from .leave import Holiday, LeaveBalance, LeaveRequest, LeaveType
+from .offer import (
+    OfferLetter,
+    OfferLetterConfiguration,
+    OfferLetterDocument,
+    OfferLetterHistory,
+    OfferLetterSequence,
+    OfferVerification,
+)
 from .payroll import Payslip, SalaryComponent, SalaryStructure
 from .profile import (
     EmployeeAddress,
@@ -54,12 +71,28 @@ from .records import (
 from .recruitment import Applicant, JobPosting, VacancySkill
 
 __all__ = [
+    "OfferLetter",
+    "OfferLetterConfiguration",
+    "OfferLetterDocument",
+    "OfferLetterHistory",
+    "OfferLetterSequence",
+    "OfferVerification",
+    "ApplicationHistory",
+    "InterviewFeedback",
+    "InterviewInvitation",
+    "InterviewPanel",
+    "InterviewRound",
+    "InterviewSchedule",
     "Candidate",
     "CandidateExperience",
     "CandidateLanguage",
     "CandidateQualification",
     "CandidateResume",
     "CandidateSkill",
+    "CTCAllowanceSlab",
+    "CTCConfiguration",
+    "CTCProfessionalTaxSlab",
+    "CTCProposal",
     "EmployeeImportBatch",
     "EmployeeImportRow",
     "EmployeeStatutoryDetails",

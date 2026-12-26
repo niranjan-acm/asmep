@@ -1,6 +1,21 @@
 export PATH := $(CURDIR)/backend/.venv/bin:$(PATH)
+.DEFAULT_GOAL := up
 
-.PHONY: agent-check demo up down migrate test check schema module hooks
+.PHONY: backup verify-backup
+backup:
+	bash scripts/backup-full.sh
+verify-backup:
+	bash scripts/verify-backup.sh "$(ARCHIVE)"
+
+.PHONY: agent-check demo up down migrate test check schema module hooks setup-linux verify-linux deploy backup-source
+setup-linux:
+	bash scripts/setup-linux.sh
+verify-linux:
+	bash scripts/verify-environment.sh
+deploy:
+	bash scripts/deploy.sh
+backup-source:
+	bash scripts/backup-source.sh "$(BACKUP_DIR)"
 up:
 	docker compose up -d --build
 down:
@@ -9,7 +24,7 @@ migrate:
 	docker compose exec backend python manage.py migrate
 test:
 	cd backend && pytest -q
-	cd ai-service && pytest -q
+	cd ai-service && .venv/bin/python -m pytest -q
 check:
 	bash scripts/check.sh
 schema:

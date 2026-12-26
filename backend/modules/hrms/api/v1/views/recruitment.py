@@ -110,7 +110,7 @@ class ApplicantViewSet(
     def move(self, request, pk=None):
         s = self.get_serializer(data=request.data)
         s.is_valid(raise_exception=True)
-        a = svc.move_applicant(actor=request.user, applicant=self.get_object(), status=s.validated_data["status"])
+        a = svc.move_applicant(actor=request.user, applicant=self.get_object(), **s.validated_data)
         return Response(ApplicantSerializer(a).data)
 
     @action(detail=True, methods=["post"], serializer_class=HireSerializer)

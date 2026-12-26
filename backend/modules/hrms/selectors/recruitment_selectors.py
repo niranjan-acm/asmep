@@ -82,7 +82,15 @@ def vacancy_choices():
 
 def applicants(params):
     qs = Applicant.objects.select_related("job")
-    for field in ("job", "status"):
-        if params.get(field):
-            qs = qs.filter(**{f"{field}_id" if field == "job" else field: params[field]})
-    return qs
+    if params.get("job"):
+        try:
+            qs = qs.filter(job_id=UUID(params["job"]))
+        except ValueError as exc:
+            raise DomainError("Invalid vacancy.") from exc
+    if params.get("status"):
+        qs = qs.filter(status=params["status"])
+    if term := params.get("search", "").strip():
+        qs = qs.filter(
+            Q(full_name__icontains=term) | Q(job__title__icontains=term) | Q(job__vacancy_code__icontains=term)
+        )
+    return qs.order_by("-created_at", "-pk")

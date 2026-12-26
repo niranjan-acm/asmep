@@ -6,11 +6,25 @@ from kernel.audit.services import record_audit
 from kernel.common.exceptions import DomainError
 from kernel.tenancy.context import get_current_tenant_id
 from modules.hrms.access import allowed
-from modules.hrms.models import Applicant, Company, Employee, JobPosting, Skill, VacancySkill
+from modules.hrms.models import Applicant, ApplicationHistory, Company, Employee, JobPosting, Skill, VacancySkill
 from modules.hrms.services import employee_service, resume_parser
 
 A = Applicant.Status
-PIPELINE = [A.APPLIED, A.SCREENING, A.INTERVIEW, A.OFFERED]
+NEXT = {
+    A.APPLIED: {A.SCREENING, A.SELECTED},
+    A.SCREENING: {A.SHORTLISTED, A.SELECTED},
+    A.SHORTLISTED: {A.SELECTED},
+    A.INTERVIEW: {A.SELECTED},
+    A.SELECTED: set(),
+    A.OFFERED: set(),
+}
+
+
+def history(actor, applicant, event, reason=""):
+    item = ApplicationHistory.objects.create(
+        application=applicant, actor_id=actor.pk, event=event, reason=reason, stage=applicant.status
+    )
+    record_audit(action="create", entity_type="hrms.ApplicationHistory", entity_id=item.pk, actor=actor)
 
 
 def _authorize(actor):
@@ -198,23 +212,39 @@ def add_applicant(*, actor, job: JobPosting, **data) -> Applicant:
     except IntegrityError as exc:
         raise DomainError("This email has already applied to this job.") from exc
     record_audit(action="create", entity_type="hrms.Applicant", entity_id=applicant.id, actor=actor)
+    history(actor, applicant, "applied")
     return applicant
 
 
 @transaction.atomic
-def move_applicant(*, actor, applicant: Applicant, status: str) -> Applicant:
+def move_applicant(*, actor, applicant: Applicant, status: str, reason: str = "") -> Applicant:
     _authorize(actor)
-    applicant = Applicant.objects.select_for_update().get(pk=applicant.pk)
-    if applicant.status in (A.HIRED, A.REJECTED):
-        raise DomainError(f"A {applicant.status} applicant cannot be moved.")
-    if status == A.HIRED:
-        raise DomainError("Use the hire action to hire an applicant.")
-    if status == A.REJECTED:
-        pass
-    elif status not in PIPELINE or PIPELINE.index(status) <= PIPELINE.index(applicant.status):
-        raise DomainError("Applicants can only move forward in the pipeline (or be rejected).")
-    old, applicant.status = applicant.status, status
-    applicant.save(update_fields=["status", "updated_at"])
+    job = JobPosting.objects.select_for_update().get(pk=applicant.job_id)
+    applicant = Applicant.objects.select_for_update().get(pk=applicant.pk, job=job)
+    old = applicant.status
+    if old == A.OFFERED or status == A.OFFERED:
+        raise DomainError("Use Offers to issue, decline or withdraw an offer.")
+    reason = reason.strip()
+    if old in (A.HIRED, A.REJECTED, A.WITHDRAWN) or old == status:
+        raise DomainError("Application cannot move from this stage.")
+    if applicant.rounds.filter(schedules__status="scheduled").exists():
+        raise DomainError("Complete or cancel the pending interview first.")
+    if status in (A.HOLD, A.REJECTED, A.WITHDRAWN):
+        if not reason:
+            raise DomainError("Enter a decision reason.")
+        applicant.held_from = old if status == A.HOLD else ""
+    else:
+        _require_opening(job)
+        if old == A.HOLD and status == applicant.held_from and status in NEXT:
+            applicant.held_from = ""
+        elif status not in NEXT.get(old, set()):
+            raise DomainError("Invalid stage transition.")
+        elif status == A.SELECTED and not applicant.rounds.filter(schedules__status="completed").exists():
+            if not reason:
+                raise DomainError("Enter a reason for skipping the interview.")
+    applicant.status = status
+    applicant.save(update_fields=["status", "held_from", "updated_at"])
+    history(actor, applicant, "move", reason)
     record_audit(
         action="move",
         entity_type="hrms.Applicant",
@@ -243,6 +273,9 @@ def hire_applicant(*, actor, applicant: Applicant, **employee_data) -> Employee:
     employee_data["profile_status"] = Employee.ProfileState.DRAFT
     if applicant.status != A.OFFERED:
         raise DomainError("Only applicants in the 'offered' stage can be hired.")
+    from modules.hrms.selectors.offer import require_verified
+
+    require_verified(applicant, employee_data.get("date_of_joining"))
     name = applicant.full_name.split(" ", 1)
     employee = employee_service.create_employee(
         actor=actor,
@@ -254,6 +287,7 @@ def hire_applicant(*, actor, applicant: Applicant, **employee_data) -> Employee:
     )
     applicant.status, applicant.employee = A.HIRED, employee
     applicant.save(update_fields=["status", "employee", "updated_at"])
+    history(actor, applicant, "hired")
     if _filled(job) >= job.openings:
         close_job(actor=actor, job=job)
     record_audit(

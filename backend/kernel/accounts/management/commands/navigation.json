@@ -21,7 +21,8 @@
           "Qualifications",
           "Skills",
           "Recruitment Sources",
-          "Interview Types"
+          "Interview Types",
+          "CTC Configuration"
         ]
       ],
       [
@@ -40,7 +41,11 @@
           "Offers",
           "Joining Forms",
           "Document Verification",
-          "Vacancy Management"
+          "Vacancy Management",
+          "Job Applications",
+          "Interview Schedule",
+          "My Interviews",
+          "Selected Candidates"
         ]
       ],
       [

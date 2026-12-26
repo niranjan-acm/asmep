@@ -1,5 +1,21 @@
 # Recruitment and onboarding delivery tracker
 
+## Current scope, 26 December 2026
+
+Offers are REC-006C. Earlier REC-007 references to offers are historical.
+REC-007 now covers candidate conversion and pre-onboarding. REC-007A-1 reviewed the
+checklist, ESI Form 1 and EPF Form 2. Next is [REC-007A-2](DEVELOPMENT-RESUME.md).
+The owner confirmed CTC finalization and demonstrated revised offer acceptance and
+checks. Preserve signed documents. Verify production readiness separately.
+
+
+## ASMEP-REC-006C | Offer letters
+
+Local implementation includes migration 0021, draft and issue, Word and PDF output, revision
+history, signed acceptance, verification gates and the Offers route. Rollout is pending.
+See [owner verification](HRMS-PHASE-4-RECRUITMENT.md#owner-verification-for-rec-006c).
+
+
 24 December 2026 | [Phase 4 design and decisions](HRMS-PHASE-4-RECRUITMENT.md)
 
 REC-001 through REC-001D cover source inspection, workflows, document review, field mapping,
@@ -21,12 +37,16 @@ implementation and test coverage awaiting [owner verification](HRMS-PHASE-4-RECR
 | REC-004H | Duplicate review | Detect likely matches without auto-merging. Reject a repeat application to the same vacancy. |
 | REC-004I | Draft and submit | Parsing creates no candidate. HR reviews before save or submit. |
 | REC-004J | Resume preview and versions | Retain the version used for each application and protect file access. |
-| REC-005 | Applications and interviews | Track decisions, assigned panels and additional rounds. Verify invite retries and feedback access. |
-| REC-006 | Selection and CTC | Reconcile both workbook options with Finance before enabling calculations. |
-| REC-007 | Offers and checks | Verify original format, versioning, acceptance, withdrawal and required checks. |
-| REC-008 | Employee conversion | Enforce capacity under concurrency, prevent repeat hires, preserve internal identity and create new profiles as drafts. |
-| REC-009 | Joining and employee forms | Protect files and preserve submitted forms. Test pending reminders and required evidence. |
-| REC-010 | Appointment and completion | Verify approved terms, sign-off and completion gates. |
+| REC-005 | Applications and interviews | Local implementation added. Verify roles, panel isolation, retries and schedule conflicts using [owner checks](HRMS-PHASE-4-RECRUITMENT.md#rec-005-owner-verification). |
+| REC-006 | Selection, CTC and offers | Review all three calculation modes, signed documents, revisions and protected access. |
+| REC-007 | Conversion and pre-onboarding | Plan restricted draft access after signed acceptance, deduplication and vacancy capacity. |
+| REC-008 | Invitation | Restrict access to the employee's own onboarding. |
+| REC-009 | Employee information | Reuse existing records and support review. |
+| REC-010 | Joining documents | Track conditional evidence, originals and reminders. |
+| REC-011 | EPF and ESI | Review Form 11, Form 2 and ESI Form 1. |
+| REC-012 | Verification | Review evidence, request corrections and complete final checks after submission. |
+| REC-013 | Joining and appointment | Confirm joining and issue the approved appointment document. |
+| REC-014 | Activation | Reuse employee approval and activation rules. |
 | REC-011 | Reports and release checks | Reconcile legacy records, verify role boundaries, regression, API schema and staging acceptance. |
 
 ## Handoff
@@ -35,8 +55,11 @@ implementation and test coverage awaiting [owner verification](HRMS-PHASE-4-RECR
 - REC-003 owner reported 40 passing tests, a skipped PostgreSQL concurrency test, both
   typechecks, navigation dry-run and UI review. Confirm deployment and schema separately.
 - REC-004 added profile revisions, manual entry, local extraction, review, master matching,
-  duplicate checks, submission and private resume versions. Ruff checks passed. Owner migration,
-  runtime tests, OpenAPI, client generation, typechecks and browser checks remain pending.
+  duplicate checks, submission and private resume versions. Owner reported 54 tests passed,
+  one PostgreSQL skip, no pending HRMS migrations and both typechecks passed. Confirm UI and contract.
+- REC-005A-K includes stage tracking, panel scheduling, feedback, HR decisions and invitation
+  history. Delivery is manual. Runtime, migration 0018, navigation, role checks, OpenAPI,
+  generated client, typechecks and browser verification remain with the owner.
 - Before enabling expanded hiring, verify closed and full vacancy rejection, draft-only conversion,
   tenant isolation and no premature leave allocation on the existing hire route.
 - For each implementation batch record service and API tests, owner-run database checks, UI evidence

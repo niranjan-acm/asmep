@@ -265,3 +265,123 @@ export type CandidateDetail = CandidateSummary & {
 export type ResumePreview = {
   fields: Record<string, string | string[]>; preview: string; warnings: string[]; missing: string[];
 };
+
+export interface JobApplication {
+  id: string;
+  full_name: string;
+  email: string;
+  job: string;
+  title: string;
+  company: string | null;
+  status: string;
+  held_from: string;
+  created_at: string;
+  source: string;
+}
+
+export interface InterviewOptions {
+  types: Named[];
+  people: (Named & { company: string })[];
+}
+
+export interface PanelFeedback {
+  technical: number;
+  communication: number;
+  experience: number;
+  problem_solving: number;
+  overall: number;
+  recommendation: string;
+  remarks: string;
+}
+
+export interface PanelSlot {
+  id: string;
+  candidate: string;
+  title: string;
+  type_name: string;
+  number: number;
+  revision: number;
+  starts_at: string;
+  ends_at: string;
+  mode: string;
+  venue: string;
+  instructions: string;
+  contact: string;
+  status: string;
+  panel: (Named & { feedback: PanelFeedback | null })[];
+}
+
+export interface InterviewSlot extends PanelSlot {
+  application: string;
+  company: string;
+  coordinator: string;
+  kind: string;
+  invitations: { attempt: number; status: string; message: string }[];
+}
+
+export interface ApplicationEvent {
+  id: string;
+  stage: string;
+  event: string;
+  actor_id: string;
+  created_at: string;
+  reason: string;
+}
+
+export type CTCVersion = import("./schemas/ctc").CTCForm & {
+  id: string;
+  version: number;
+  status: "draft" | "active" | "inactive";
+};
+
+export interface CTCSetup {
+  companies: Named[];
+  locations: (Named & { company: string })[];
+  versions: CTCVersion[];
+}
+
+export interface CTCBaseline {
+  current: string | null;
+  expected: string | null;
+}
+
+export interface CTCSnapshot extends CTCBaseline {
+  application: string;
+  configuration: string;
+  version: number;
+  inputs: import("./schemas/ctc").CTCInputs;
+  monthly: Record<string, string>;
+  annual: Record<string, string>;
+  hike_percent: string | null;
+  tax_source: "manual" | "location";
+}
+
+export interface OfferLetter {
+  id: string;
+  application: string;
+  version: number;
+  revision: number;
+  reference: string;
+  status: string;
+  snapshot: { candidate: string; company: string; designation: string; email: string; annual: string;
+    ctc_revision: number; manager: string; address: string; location: string; department: string; introduction: string };
+  offer_date: string;
+  deadline: string;
+  joining: string;
+  verified: boolean;
+  events: { event: string; reason: string; at: string }[];
+}
+
+export interface CTCProposal {
+  id: string;
+  revision: number;
+  created_at: string;
+  finalized_at: string | null;
+  snapshot: CTCSnapshot;
+}
+
+export interface CTCWorkspace extends CTCBaseline {
+  version: number | null;
+  automatic_pt: boolean;
+  history: CTCProposal[];
+}

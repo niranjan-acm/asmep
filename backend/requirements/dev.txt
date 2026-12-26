@@ -1,3 +1,4 @@
+# Includes the runtime packages. current-linux.txt is a separate host inventory.
 -r base.txt
 pytest>=8.0
 pytest-django>=4.8

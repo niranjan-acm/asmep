@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useVacancyHistory, useVacancyList, useVacancyOptions, useVacancyWrite } from "../api";
 import { ErrorNote, useAccess } from "../components/common";
@@ -57,7 +57,7 @@ function Workspace({ scope, manage, candidates }: Props & { scope: string; manag
   }
 
   function actions(row: Job) {
-    return <div className="vac-actions">
+    const controls = <>
       {!selected && <button onClick={() => setParams({ job: row.id })}>
         {candidates ? "View applicants" : "Details"}
       </button>}
@@ -66,7 +66,9 @@ function Workspace({ scope, manage, candidates }: Props & { scope: string; manag
         {lifecycle(row)}
         <Link to={"/hrms/recruitment?job=" + row.id}>{row.status === "open" ? "View / add applicants" : "View applicants"}</Link>
       </>}
-    </div>;
+    </>;
+    if (selected || !manage || candidates) return <div className="vac-actions">{controls}</div>;
+    return <VacancyActions name={row.vacancy_code ?? row.title}>{controls}</VacancyActions>;
   }
 
   if (editing !== undefined && options.data && !options.error && !jobs.error && manage) {
@@ -148,15 +150,18 @@ function Workspace({ scope, manage, candidates }: Props & { scope: string; manag
         <table>
           <thead><tr>
             <th>Vacancy ID</th><th>Position</th><th>Status</th><th>Openings</th>
-            {manage && <><th>Filled</th><th>Remaining</th></>}<th>Closing date</th><th>Actions</th>
+            {manage && <><th>Filled</th><th>Remaining</th></>}
+            <th style={{ whiteSpace: "nowrap" }}>Closing Date</th>
+            <th style={{ width: "1%", textAlign: "center" }}>Actions</th>
           </tr></thead>
           <tbody>{filtered.slice(current * 15, current * 15 + 15).map((row) => <tr key={row.id}>
-            <td>{row.vacancy_code ?? "Legacy"}</td>
-            <td><strong>{row.title}</strong>{manage && <small>{label("department", row.department)}</small>}</td>
+            <td style={{ whiteSpace: "nowrap" }}>{row.vacancy_code ?? "Legacy"}</td>
+            <td><strong>{row.title}</strong>{manage && row.department && <small>{label("department", row.department)}</small>}</td>
             <td><span className="vac-state">{row.status}</span></td>
             <td>{row.openings}</td>
             {manage && <><td>{row.filled}</td><td>{row.remaining}</td></>}
-            <td>{row.closes_on ?? "—"}</td><td>{actions(row)}</td>
+            <td style={{ whiteSpace: "nowrap" }}>{row.closes_on ?? "—"}</td>
+            <td style={{ textAlign: "center", whiteSpace: "nowrap" }}>{actions(row)}</td>
           </tr>)}</tbody>
         </table>
       </div>
@@ -171,6 +176,91 @@ function Workspace({ scope, manage, candidates }: Props & { scope: string; manag
       </footer>
     </>}
   </section>;
+}
+
+function VacancyActions({ name, children }: { name: string; children: ReactNode }) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const items = "button:enabled, a[href]";
+
+  useEffect(() => {
+    const box = panel.current!;
+    const button = trigger.current!;
+    function position() {
+      const rect = button.getBoundingClientRect();
+      const below = window.innerHeight - rect.bottom - 12;
+      const above = rect.top - 12;
+      const up = below < box.scrollHeight + 2 && above > below;
+      box.style.maxHeight = Math.max(0, up ? above : below) + "px";
+      box.style.top = (up ? rect.top - box.offsetHeight - 4 : rect.bottom + 4) + "px";
+      box.style.left = Math.max(8, Math.min(rect.right, window.innerWidth - 8) - box.offsetWidth) + "px";
+    }
+    function closeOnScroll(event: Event) {
+      if (!box.contains(event.target as Node)) box.hidePopover();
+    }
+    function detach() {
+      window.removeEventListener("resize", position);
+      document.removeEventListener("scroll", closeOnScroll, true);
+    }
+    function toggle() {
+      if (!box.matches(":popover-open")) return detach();
+      position();
+      box.querySelector<HTMLElement>(items)?.focus({ preventScroll: true });
+      window.addEventListener("resize", position);
+      document.addEventListener("scroll", closeOnScroll, true);
+    }
+    box.addEventListener("toggle", toggle);
+    return () => {
+      detach();
+      box.removeEventListener("toggle", toggle);
+    };
+  }, []);
+
+  return <>
+    <button
+      type="button"
+      ref={trigger}
+      aria-label={"Actions for " + name}
+      aria-controls={id}
+      {...{ popovertarget: id }}
+      style={{ padding: "0.25rem 0.75rem", fontSize: "1.25rem" }}
+    >
+      ⋮
+    </button>
+    <div
+      id={id}
+      ref={panel}
+      {...{ popover: "auto" }}
+      style={{
+        position: "fixed", inset: "auto", margin: 0, padding: "0.5rem",
+        maxWidth: "calc(100vw - 16px)", boxSizing: "border-box", overflow: "auto",
+        background: "#FFFFFF", border: "1px solid #33338F", borderRadius: "0.5rem",
+        whiteSpace: "normal", textAlign: "left",
+      }}
+      onClickCapture={(event) => {
+        if ((event.target as Element).closest(items)) event.currentTarget.hidePopover();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.currentTarget.hidePopover();
+          trigger.current?.focus();
+        }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          const options = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(items));
+          const index = options.indexOf(event.target as HTMLElement);
+          const delta = event.key === "ArrowDown" ? 1 : -1;
+          options[(index + delta + options.length) % options.length]?.focus();
+        }
+      }}
+    >
+      <div className="vac-actions" style={{ display: "grid", gap: "0.375rem", alignItems: "stretch" }}>
+        {children}
+      </div>
+    </div>
+  </>;
 }
 
 function Details({ job, choices }: { job: Job; choices: VacancyOptions }) {

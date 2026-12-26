@@ -211,6 +211,12 @@ RESOURCES = {
     "PayslipViewSet": "payslips",
     "JobPostingViewSet": "vacancy-management",
     "CandidateViewSet": "candidates",
+    "JobApplicationViewSet": "job-applications",
+    "SelectedCandidateViewSet": "selected-candidates",
+    "CTCConfigurationViewSet": "ctc-configuration",
+    "CTCProposalViewSet": "ctc-calculation",
+    "OfferViewSet": "offers",
+    "InterviewViewSet": "interview-schedule",
     "ApplicantViewSet": "candidates",
 }
 METHODS = {
@@ -223,6 +229,9 @@ METHODS = {
     "DELETE": "delete",
 }
 CUSTOM = {
+    "reschedule": "edit",
+    "delivery": "edit",
+    "feedback": "edit",
     "parse_resume": "view",
     "duplicates": "view",
     "approve": "approve",
@@ -271,6 +280,29 @@ class HasRolePermission(BasePermission):
             if verb != "view":
                 verb = CUSTOM.get(action, verb)
             policy = Policy(grant)
+            if name == "OfferViewSet":
+                return grant.scope_type == "tenant" and policy.permits("HRMS", "offers", "view")
+            if name in ("CTCConfigurationViewSet", "CTCProposalViewSet"):
+                key = RESOURCES[name]
+                if grant.scope_type != "tenant" or not policy.permits("HRMS", key, "view"):
+                    return False
+                if name == "CTCProposalViewSet" and not policy.permits("HRMS", "selected-candidates", "view"):
+                    return False
+                required = {
+                    "activate": "approve",
+                    "deactivate": "approve",
+                    "finalize": "approve",
+                    "preview": "view",
+                }
+                return policy.permits("HRMS", key, required.get(action, verb))
+            if name == "ApplicantViewSet" and action == "move":
+                return grant.scope_type == "tenant" and policy.permits("HRMS", "job-applications", "edit")
+            if name == "MyInterviewViewSet":
+                return (
+                    grant.scope_type in ("self", "tenant")
+                    and action in ("list", "feedback")
+                    and policy.permits("HRMS", "my-interviews", verb)
+                )
             if name == "JobPostingViewSet" and grant.scope_type == "self":
                 return (
                     action in ("list", "retrieve")

@@ -5,7 +5,8 @@ import pytest
 from django.utils import timezone
 
 from kernel.tenancy.context import tenant_context
-from modules.hrms.models import Attendance, Payslip
+from modules.hrms.models import Applicant, Attendance, Payslip
+from modules.hrms.tests.test_offer_management import accepted_fixture
 
 pytestmark = pytest.mark.django_db
 B = "/api/v1/hrms"
@@ -139,7 +140,14 @@ def test_recruitment_pipeline_to_hire(world, client_for):
         "company": str(world.company.id),
     }
     assert hr.post(f"{B}/applicants/{aid}/hire/", hire, format="json").status_code == 400  # not offered yet
-    assert hr.post(f"{B}/applicants/{aid}/move/", {"status": "offered"}, format="json").status_code == 200
+    move = f"{B}/applicants/{aid}/move/"
+    assert hr.post(move, {"status": "offered"}, format="json").status_code == 400
+    assert hr.post(move, {"status": "selected"}, format="json").status_code == 400
+    assert hr.post(move, {"status": "selected", "reason": "Approved waiver"}, format="json").status_code == 200
+    assert hr.post(move, {"status": "offered"}, format="json").status_code == 400
+    with tenant_context(world.tenant.pk):
+        accepted_fixture(world, Applicant.objects.get(pk=aid))
+    hire["date_of_joining"] = timezone.localdate().isoformat()
     assert (
         hr.post(f"{B}/applicants/{aid}/move/", {"status": "screening"}, format="json").status_code == 400
     )  # backwards

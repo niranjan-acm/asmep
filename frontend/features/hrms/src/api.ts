@@ -2,6 +2,7 @@ import { apiFetch } from "@platform/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
+  ApplicationEvent, InterviewOptions, CTCSetup, CTCWorkspace, CTCSnapshot,
   CandidateDetail, CandidateSummary, ResumePreview,
   Job, VacancyEvent, VacancyOptions,
   EmployeeImportMode, EmployeeImportPreview, ImportBatch, ImportDetail, ImportOutcome, Page,
@@ -261,5 +262,75 @@ export function useResumeFile() {
     mutationFn: ({ id, version }: { id: string; version: number }) =>
       apiFetch<Blob>(candidatesUrl + id + "/resumes/" + version + "/", { binary: true }),
     gcTime: 0, retry: false,
+  });
+}
+
+export function useRecruitmentPage<T>(scope: string, resource: string, params: Params) {
+  return useQuery({
+    queryKey: ["hrms", resource, scope, params],
+    queryFn: ({ signal }) => apiFetch<Page<T>>(HR + "/" + resource + "/" + qs({ ...params, page_size: 15 }), { signal }),
+    retry: false, gcTime: 0,
+  });
+}
+
+export function useInterviewOptions(scope: string) {
+  return useQuery({
+    queryKey: ["hrms", "interview-options", scope],
+    queryFn: ({ signal }) => apiFetch<InterviewOptions>(HR + "/interviews/choices/", { signal }),
+    retry: false, gcTime: 0,
+  });
+}
+
+export function useApplicationHistory(scope: string, id: string) {
+  return useQuery({
+    queryKey: ["hrms", "job-applications", scope, id, "timeline"],
+    queryFn: ({ signal }) => apiFetch<ApplicationEvent[]>(HR + "/job-applications/" + id + "/timeline/", { signal }),
+    gcTime: 0, retry: false,
+  });
+}
+
+export function useInterviewAction() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ path, json }: { path: string; json: object }) =>
+      apiFetch<unknown>(HR + "/" + path, { method: "POST", json }),
+    retry: false, gcTime: 0,
+    onSuccess: async () => {
+      await Promise.all(["interviews", "my-interviews", "job-applications", "selected-candidates", "applicants", "candidates"]
+        .map((name) => client.invalidateQueries({ queryKey: ["hrms", name] })));
+    },
+  });
+}
+
+export function useCTCSetup(scope: string) {
+  return useQuery({
+    queryKey: ["hrms", "ctc", scope, "configurations"],
+    queryFn: ({ signal }) => apiFetch<CTCSetup>(HR + "/ctc-configurations/", { signal }),
+    retry: false, gcTime: 0,
+  });
+}
+
+export function useCTCWorkspace(scope: string, application: string) {
+  return useQuery({
+    queryKey: ["hrms", "ctc", scope, application],
+    queryFn: ({ signal }) => apiFetch<CTCWorkspace>(HR + "/ctc-proposals/" + qs({ application }), { signal }),
+    retry: false, gcTime: 0,
+  });
+}
+
+export function useCTCPreview() {
+  return useMutation({
+    mutationFn: (json: object) => apiFetch<CTCSnapshot>(HR + "/ctc-proposals/preview/", { method: "POST", json }),
+    gcTime: 0, retry: false,
+  });
+}
+
+export function useCTCWrite() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ path, json }: { path: string; json: object }) =>
+      apiFetch<unknown>(HR + "/" + path, { method: "POST", json }),
+    gcTime: 0, retry: false,
+    onSuccess: () => client.invalidateQueries({ queryKey: ["hrms", "ctc"] }),
   });
 }

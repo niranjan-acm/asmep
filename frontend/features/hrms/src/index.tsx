@@ -2,6 +2,7 @@ import { SuperAdmin } from "./pages/SuperAdmin";
 import { Route, Routes } from "react-router-dom";
 
 import { useAccess } from "./components/common";
+import { OfferManagement } from "./components/OfferManagement";
 import { Roles, Password } from "./pages/Access";
 import { Approvals } from "./pages/Approvals";
 import { EmployeeDirectory } from "./pages/EmployeeDirectory";
@@ -14,6 +15,11 @@ import { MyProfile } from "./pages/MyProfile";
 import { Overview } from "./pages/Overview";
 import { Payroll } from "./pages/Payroll";
 import { VacancyManagement } from "./pages/VacancyManagement";
+import { JobApplications } from "./pages/JobApplications";
+import { CTCConfiguration } from "./pages/CTCConfiguration";
+import { InterviewSchedule } from "./pages/InterviewSchedule";
+import { MyInterviews } from "./pages/MyInterviews";
+import { SelectedCandidates } from "./pages/SelectedCandidates";
 import { Recruitment } from "./pages/Recruitment";
 import { Settings } from "./pages/Settings";
 import { TeamAttendance } from "./pages/TeamAttendance";
@@ -51,6 +57,20 @@ export default function HrmsApp() {
         <Route path="employees/:id" element={isHr ? <EmployeeWorkspace /> : <EmployeeDetail />} />
       )}
       {payroll && <Route path="payroll" element={<Payroll />} />}
+      <Route path="my-interviews" element={<MyInterviews />} />
+      {can("offer.view") && <Route path="offers" element={
+        <OfferManagement key={[me?.user.id, me?.active_assignment_id].join("/")} />
+      } />}
+      {can("ctc.view") && <Route path="ctc-configuration" element={
+        <CTCConfiguration key={[me?.user.id, me?.active_assignment_id].join("/")} />
+      } />}
+      {can("ctc.calculate") && can("recruitment.manage") &&
+        <Route path="ctc-calculation" element={<JobApplications selected calculation />} />}
+      {can("recruitment.manage") && <>
+        <Route path="job-applications" element={<JobApplications />} />
+        <Route path="interviews" element={<InterviewSchedule />} />
+        <Route path="selected-candidates" element={<SelectedCandidates />} />
+      </>}
       <Route path="vacancies" element={<VacancyManagement />} />
       {can("recruitment.manage") && <Route path="recruitment" element={<Recruitment />} />}
       {isHr && <Route path="settings" element={<Settings />} />}

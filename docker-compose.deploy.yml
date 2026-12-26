@@ -1,0 +1,106 @@
+# Standalone deployment stack. Never merge with the development compose file.
+name: asmep-deploy
+
+x-runtime: &runtime
+  build:
+    context: ./backend
+    args:
+      REQUIREMENTS: base.txt
+  user: "10001:10001"
+  restart: unless-stopped
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.production
+    DEBUG: "false"
+    SECRET_KEY: ${SECRET_KEY:?Supply the Django key}
+    ALLOWED_HOSTS: ${ASMEP_HOST:?Supply the public DNS name},backend
+    CORS_ALLOWED_ORIGINS: https://${ASMEP_HOST}
+    DATABASE_URL: postgresql://asmep:${POSTGRES_PASSWORD:?Supply a URL-safe database password}@db:5432/asmep
+    REDIS_URL: redis://redis:6379/0
+    HRMS_OFFER_EMAIL_ENABLED: "0"
+  volumes:
+    - media:/app/media
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: asmep
+      POSTGRES_DB: asmep
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Supply a URL-safe database password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "asmep", "-d", "asmep"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - broker:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    <<: *runtime
+    command: ["gunicorn", "config.wsgi:application", "-b", "0.0.0.0:8000", "-w", "3", "--timeout", "90"]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import Request,urlopen; urlopen(Request('http://backend:8000/health/', headers={'X-Forwarded-Proto':'https'}), timeout=4)"
+      interval: 10s
+      timeout: 6s
+      retries: 12
+
+  worker:
+    <<: *runtime
+    command: ["celery", "-A", "config", "worker", "-l", "info"]
+
+  beat:
+    <<: *runtime
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule=/tmp/celerybeat-schedule"]
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ASMEP_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+
+  ai-service:
+    build: ./ai-service
+    profiles: [ai]
+    restart: unless-stopped
+    environment:
+      AI_DJANGO_BASE_URL: https://${ASMEP_HOST}
+      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-anthropic}
+      AI_LLM_API_KEY: ${AI_LLM_API_KEY:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","python","-c","from urllib.request import urlopen; urlopen('http://127.0.0.1:8100/health',timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

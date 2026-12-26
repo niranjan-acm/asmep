@@ -91,10 +91,11 @@ class ApplicantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Applicant
         exclude = ("tenant",)
-        read_only_fields = (*RO, "status", "employee", "candidate", "resume_version")
+        read_only_fields = (*RO, "status", "held_from", "employee", "candidate", "resume_version")
 
 
 class MoveSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=1000, required=False, allow_blank=True)
     status = serializers.ChoiceField(choices=Applicant.Status.choices)
 
 

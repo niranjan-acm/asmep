@@ -25,13 +25,15 @@ export const MODULES = [
           "Grades",
           "Branches",
           "Project Sites",
+          "CTC Configuration",
         ],
       ],
       ["Employee Management", "user", ["Employee Master"]],
       [
         "Recruitment & Onboarding",
         "useradd",
-        ["Candidates", "CTC Calculation", "Offers", "Joining Forms", "Document Verification", "Vacancy Management"],
+        ["Candidates", "CTC Calculation", "Offers", "Joining Forms", "Document Verification", "Vacancy Management",
+          "Job Applications", "Interview Schedule", "My Interviews", "Selected Candidates"],
       ],
       ["Attendance & Shift Management", "clock", ["Mobile Punch", "Late Coming", "Regularization", "Shifts", "Geo-fencing"]],
       [

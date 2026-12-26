@@ -1,0 +1,42 @@
+.ctc {
+  font-family: Arial, sans-serif;
+  color: #383838;
+  background: #FFFFFF;
+  padding: 1rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.ctc :is(h1, h2, h3, legend, summary, label, dt, caption) { color: #010073; }
+.ctc .ctc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .8rem;
+  align-items: end;
+  margin: .8rem 0;
+}
+.ctc .ctc-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin: .75rem 0; }
+.ctc .ctc-bar :is(h1, h2, h3) { margin: 0 auto 0 0; }
+.ctc :is(fieldset, details) { min-width: 0; margin: 1rem 0; border: 1px solid #33338F; padding: 1rem; border-radius: .5rem; }
+.ctc label { display: grid; gap: .35rem; min-width: 0; }
+.ctc :is(input, select, button) {
+  font: inherit;
+  color: #010073;
+  background: #FFFFFF;
+  border: 1px solid #33338F;
+  padding: .65rem;
+  border-radius: .4rem;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ctc :is(input, select) { width: 100%; }
+.ctc button, .ctc summary { cursor: pointer; }
+.ctc button:disabled { opacity: .6; cursor: default; }
+.ctc button.ctc-primary, .ctc button:enabled:hover { background: #010073; color: #FFFFFF; }
+.ctc dd { margin: .25rem 0; }
+.ctc .ctc-scroll { overflow: auto; margin: 1rem 0; }
+.ctc .ctc-scroll table { width: 100%; border-collapse: collapse; }
+.ctc .ctc-scroll :is(th, td) { padding: .55rem; text-align: right; white-space: nowrap; }
+.ctc .ctc-scroll th:first-child, .ctc caption { text-align: left; }
+.ctc .ctc-scroll :is(thead, .ctc-total) { color: #010073; background: #F5F6F8; }
+.ctc :is(input, select, button, summary):focus-visible { outline: 2px solid #33338F; outline-offset: 2px; }

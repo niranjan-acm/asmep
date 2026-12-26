@@ -1,8 +1,50 @@
 # ASMEP project memory
 
-Last updated 2026-12-24 · G1–G8 repository controls implemented · Phase 2 locally implemented and tested, owner rollout pending
+Last updated 2026-12-26 · OPS-001 handoff · HRMS Phase 4 · Next ASMEP-REC-007A-2
 
 After owner approval, read the authorized handoff entries. Never inspect Git or run a command to resume automatically.
+
+## Current handoff
+
+OPS-002 adds an owner-run [full SQLite backup](../BACKUP-RESTORE.md#one-command-sqlite-backup)
+via `make backup`. The owner confirmed backend/db.sqlite3. Preserve the private archive,
+checksum and separate passphrase. Verify a real backup and a clean restore before moving.
+The next HRMS task remains REC-007A-2.
+
+Read [development resume](../DEVELOPMENT-RESUME.md) for the cross-machine checkpoint.
+OPS-001C through K added installation, source packaging and deployment tooling. Owner
+backup, restore drill, image builds and live verification remain pending.
+
+Next is ASMEP-REC-007A-2, an employee model, document storage and onboarding gap review.
+The owner wants final background and reference checks after employee document submission.
+Current hiring still requires checks before conversion. Do not treat the proposed change
+as implemented. Review EPF Form 11 alongside Form 2. Keep private storage migration deferred.
+
+### Verification updates for the historical entries below
+
+The owner confirmed the manual vacancy UI, candidate parser checks, interviews and
+all three CTC methods including finalization. CTC migrations 0019 and 0020 were applied
+on the source machine. The revised offer reached Accepted with signed evidence and both
+checks in the owner UI. See the worklog for run counts and unverified scenarios.
+
+## ASMEP-REC-006C | Offer letters
+
+Local changes cover offer management through REC-006C-11. See the Phase 4 owner verification
+section before rollout. Review migration 0021, legacy Offered applications, template branding,
+salary allocation, runtime dependencies and grants. Mail stays disabled by default.
+
+## ASMEP-REC-006B | CTC configuration and proposals
+
+B6 through B10 implemented locally. CTC Configuration uses company versions and location tax
+bands. CTC Calculation and Selected Candidates share the proposal workflow. Review migrations
+0019 and 0020, menu grants, schema, runtime tests and browser behavior before rollout.
+TDS is an estimate entered by HR. Confirm rates before use. Offer release and payroll remain separate.
+
+## ASMEP-REC-005 | Application tracking and interviews
+
+REC-005A-K implemented locally. See [owner verification](../HRMS-PHASE-4-RECRUITMENT.md#rec-005-owner-verification).
+HR selection precedes offered. Interview waivers require a reason. Invitation tracking is manual.
+Review migration 0018, menu grants, assigned feedback and PostgreSQL concurrency before rollout.
 
 ## ASMEP-REC-004 | Candidate management and resume review
 
@@ -113,6 +155,12 @@ The four submenu moves are implemented in source. Preview the tenant navigation 
 
 ## Resume here
 
+- [ ] ASMEP-REC-007A-2. Review the current handoff and obtain scope approval.
+- [ ] Verify offer migrations, tests and PDF layout on the target machine.
+- [ ] Review deployment and backup instructions before transferring live data.
+
+### Earlier checkpoints
+
 - [x] ASMEP-PROFILE-008. My Profile uses one panel, a compact photo strip and side-by-side details on desktop. Save Changes stays inside the contact form.
 
 - [x] ASMEP-COMPACT-007. Compact density applies to My Profile only. Other screens retain their current spacing pending owner review.
@@ -146,9 +194,9 @@ The tracker measures work against [the v1.4 implementation plan](../HRMS-IMPLEME
 |---|---|---|
 | 0 | Analysis complete | Field mapping, workflow acceptance, migration and rollback plan |
 | 1 | Implemented locally | Super Admin and scoped access |
-| 2 | Next | Company, branch and HR masters, PMG integration |
-| 3 | Pending | Employee profiles, history, documents and protected identifiers |
-| 4 | Recruitment masters in progress | [Recruitment, offers and onboarding](../HRMS-RECRUITMENT-TRACKER.md) |
+| 2 | Implemented locally | Company, branch and HR masters, PMG integration |
+| 3 | Implemented locally | Employee profiles, history, documents, protected identifiers and Excel import |
+| 4 | Offers implemented locally, pre-onboarding review next | [Recruitment, offers and onboarding](../HRMS-RECRUITMENT-TRACKER.md) |
 | 5 | Pending | Shifts, attendance and corrections |
 | 6 | Pending | Leave policies, ledger and attendance reconciliation |
 | 7 | Pending | Compensation, payroll and payment reconciliation |

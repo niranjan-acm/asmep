@@ -347,3 +347,79 @@ installs or full make check. Staging sign-off, 0013 and Group 4 remain pending.
   dependency installation or runtime tests by the agent. Owner verification includes Poppler,
   schema and client generation, migration, tests, typechecks and browser checks. Review storage,
   retention and legacy reconciliation before rollout.
+
+## 2026-12-26 | ASMEP-REC-005A-K | Application tracking and interviews
+
+- Owner reported REC-004 checks, 54 passing tests, one PostgreSQL skip and both typechecks.
+- Added application history, stages, interview scheduling, panel membership, feedback, manual
+  invitation tracking, migration 0018, API endpoints, role mapping and four navigation entries.
+  Updated the legacy offer transition regression test with explicit owner approval.
+- Added HR and panel screens, API hooks, validation and tests. Updated Phase 4 and trackers.
+- Ruff lint and format checks passed. Owner verification pending for runtime, migration,
+  navigation, permissions, PostgreSQL conflicts, OpenAPI, client, typechecks and browser.
+  No email sending, database or source control operations by the agent.
+
+## 2026-12-26 | ASMEP-REC-006B-6 to 006B-10 | CTC configuration and proposals
+
+- Added HRMS proposal model and migration 0020, configuration services and selectors, allowance
+  and professional tax band support, REST endpoints, HRMS access checks and service/API tests.
+- Registered CTC Configuration in kernel navigation and mapped configuration and calculation
+  actions in kernel RBAC. Existing CTC Calculation uses selected applications.
+- Added HRMS forms, Zod schemas, queries, proposal history and finalization, web routes and
+  static menu entry. Configuration changes require new versions. Only tenant-wide authorized
+  assignments can access the new workflows. Location-based PT requires configured bands.
+- HRMS Ruff check and format check passed. No migrations, database operations, runtime tests,
+  typechecks, browser checks, schema generation, client generation or Git actions by the agent.
+- Owner checks include migrations 0019 and 0020, navigation seed and grants, proposal and role
+  regressions, API schema, client generation and UI verification. Review policy rates and manual
+  TDS before use. Finalization does not change application stage, issue an offer or run payroll.
+
+## 2026-12-26 | ASMEP-REC-006C-4 to 006C-11 | Offer management
+
+- Added tenant offer records, migration 0021, controlled salary revision, issue and verified
+  hiring gates, authenticated downloads, optional email, UI, tests and handoff notes.
+- Reused the Offers menu. Adapted a separate text-branded template without the source
+  signature or legal footer. The original remains unchanged.
+- Ruff checks and both frontend typechecks passed. SQL-blocked Django import and in-memory
+  DOCX sample checks passed. No database, Git or mail actions performed.
+- Owner verification remains for migrations, pytest, grants, schema and client generation,
+  browser workflow, PDF layout, storage readiness and legacy application reconciliation.
+
+## 2026-12-26 | Cross-machine progress reconciliation
+
+- Owner reported employee import tests with 257 passes and exercised validation, create,
+  update, upsert, invalid and cancelled batches. Recruitment masters had 26 passes and
+  migration 0015. Vacancy tests had 40 passes, candidate tests 54 and interview tests 57.
+  These are overlapping runs. PostgreSQL lock cases were skipped where unavailable.
+- The CTC run had 73 passes and one skip. Owner applied 0019 and 0020, seeded navigation,
+  exercised all three modes and confirmed finalization. Prior test output included JWT
+  key length warnings. Review deployment secrets without recording them in memory.
+- Owner screenshots show a draft, superseded revision, accepted revised offer, uploaded
+  signed PDF and completed verification. Full offer suite and PDF rendering review remain open.
+- REC-007A-1 reviewed joining checklist, ESI Form 1 and EPF Form 2. Owner confirmed
+  final checks after document submission. Next REC-007A-2 includes Form 11 review.
+  Defer private offer storage migration and preserve existing signed records.
+
+## 2026-12-26 | ASMEP-OPS-001C through K
+
+- Updated README.md, docs/memory, HRMS trackers, Phase 4 guidance, Linux installation,
+  deployment, backup/restore and development handoff documentation.
+- Updated backend requirements, recorded the observed Linux environment separately,
+  documented the AI manifest and added image prerequisites, Docker exclusions, standalone
+  deployment, frontend Nginx, Make targets and scripts for native setup and source packaging.
+- Seven Bash syntax checks, both YAML parses and backend pip check passed. In-memory
+  synthetic tar test retained six expected paths and excluded thirteen private or generated
+  examples. These checks do not validate a real archive, Compose runtime or restore.
+- No database operation, package installation, actual backup, deployment, source control
+  operation or live secret inspection. Owner must validate target versions and recovery.
+
+## OPS-002 | Native SQLite backup handoff
+
+- Owner confirmed backend/db.sqlite3. Added make backup, make verify-backup, scripts/backup-full.py,
+  backup-full.sh, verify-backup.sh and setup checks. Updated README, recovery instructions,
+  source exclusions and cross-machine handoff.
+- Includes a SQLite snapshot, local media, private documents and project .env files in
+  one encrypted archive. External keys and object storage remain separate.
+- Bash syntax checks for the two new wrappers and synthetic in-memory tar checks passed.
+  No live database, environment secrets, archive creation, GPG round trip, Git action
+  or restore was performed by the agent. Owner backup and restore drill pending.

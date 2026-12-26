@@ -1,6 +1,8 @@
+# Separate AI environment. The image and scripts/setup-ai-service.sh use this file.
 fastapi>=0.115
 uvicorn[standard]>=0.30
 httpx>=0.27
 pydantic-settings>=2.4
+# Local verification tools
 pytest>=8.0
 ruff>=0.6
