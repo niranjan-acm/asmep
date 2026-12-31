@@ -216,6 +216,7 @@ RESOURCES = {
     "CTCConfigurationViewSet": "ctc-configuration",
     "CTCProposalViewSet": "ctc-calculation",
     "OfferViewSet": "offers",
+    "PreOnboardingViewSet": "pre-onboarding",
     "InterviewViewSet": "interview-schedule",
     "ApplicantViewSet": "candidates",
 }
@@ -280,6 +281,14 @@ class HasRolePermission(BasePermission):
             if verb != "view":
                 verb = CUSTOM.get(action, verb)
             policy = Policy(grant)
+            if name == "PreOnboardingViewSet":
+                operation = {
+                    "start": "add",
+                    "cancel": "approve",
+                    "no_show": "approve",
+                    "manage_invitation": "approve",
+                }.get(action, verb)
+                return grant.scope_type == "tenant" and policy.permits("HRMS", "pre-onboarding", operation)
             if name == "OfferViewSet":
                 return grant.scope_type == "tenant" and policy.permits("HRMS", "offers", "view")
             if name in ("CTCConfigurationViewSet", "CTCProposalViewSet"):

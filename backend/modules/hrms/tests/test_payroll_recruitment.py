@@ -153,7 +153,10 @@ def test_recruitment_pipeline_to_hire(world, client_for):
     )  # backwards
     res = hr.post(f"{B}/applicants/{aid}/hire/", hire, format="json")
     assert res.status_code == 201 and res.json()["employee_code"] == "E9" and res.json()["first_name"] == "Neha"
-    assert hr.get(f"{B}/jobs/{job['id']}/").json()["status"] == "closed"  # all openings filled
+    vacancy = hr.get(f"{B}/jobs/{job['id']}/").json()
+    assert vacancy["status"] == "open"
+    assert (vacancy["reserved"], vacancy["filled"], vacancy["remaining"]) == (1, 0, 0)
+    assert res.json()["status"] == "pre_onboarding"
 
 
 def test_candidates_are_confidential_but_jobs_visible(world, client_for):

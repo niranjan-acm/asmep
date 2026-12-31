@@ -17,6 +17,7 @@ const destinations: Record<string, Record<string, string>> = {
     "My Interviews": "/hrms/my-interviews",
     "Selected Candidates": "/hrms/selected-candidates",
     "Offers": "/hrms/offers",
+    "Pre-Onboarding": "/hrms/pre-onboarding",
     "CTC Calculation": "/hrms/ctc-calculation",
     "CTC Configuration": "/hrms/ctc-configuration",
     Candidates: "/hrms/recruitment",

@@ -45,7 +45,9 @@ from .offer import (
     OfferLetterSequence,
     OfferVerification,
 )
+from .onboarding_invitation import OnboardingCredential, OnboardingInvitation, OnboardingSession
 from .payroll import Payslip, SalaryComponent, SalaryStructure
+from .pre_onboarding import EmployeeCodeReservation, EmployeeCodeSequence, OnboardingCase, OnboardingHistory
 from .profile import (
     EmployeeAddress,
     EmployeeEmergencyContact,
@@ -71,6 +73,13 @@ from .records import (
 from .recruitment import Applicant, JobPosting, VacancySkill
 
 __all__ = [
+    "OnboardingCredential",
+    "OnboardingInvitation",
+    "OnboardingSession",
+    "EmployeeCodeReservation",
+    "EmployeeCodeSequence",
+    "OnboardingCase",
+    "OnboardingHistory",
     "OfferLetter",
     "OfferLetterConfiguration",
     "OfferLetterDocument",

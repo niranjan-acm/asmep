@@ -95,7 +95,9 @@ def test_hiring_and_reopening(world):
         employee = hire(world, one, "VT01")
         assert employee.profile_status == Employee.ProfileState.DRAFT
         job.refresh_from_db()
-        assert job.status == "closed" and job.closed_at
+        assert job.status == "open" and not job.closed_at
+        assert service._reserved(job) == 1 and service._filled(job) == 0
+        service.close_job(actor=world.admin, job=job)
         with pytest.raises(DomainError):
             service.open_job(actor=world.admin, job=job)
         service.save_job(actor=world.admin, job=job, data={"openings": 2})
@@ -131,7 +133,7 @@ def test_concurrent_last_opening(world):
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert sorted(pool.map(attempt, (0, 1))) == [False, True]
     with tenant_context(world.tenant.pk):
-        assert Applicant.objects.filter(job=job, status="hired").count() == 1
+        assert Applicant.objects.filter(job=job, status="onboarding").count() == 1
         assert Employee.objects.filter(employee_code__in=["VT00", "VT01"]).count() == 1
 
 

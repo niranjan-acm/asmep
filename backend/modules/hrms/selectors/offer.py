@@ -59,6 +59,27 @@ def latest(app):
     return OfferLetter.objects.filter(application=app, is_deleted=False).order_by("-revision").first()
 
 
+def signed_offer(app, offer_id=None):
+    offer = latest(app)
+    if (
+        not offer
+        or offer.status != "accepted"
+        or (offer_id and offer.pk != offer_id)
+        or app.status != "offered"
+        or app.employee_id
+        or offer.company_id != app.job.company_id
+        or not OfferLetterDocument.objects.filter(offer=offer, kind="signed", is_deleted=False).exists()
+    ):
+        raise DomainError("Select the latest signed and accepted offer.")
+    salary = proposal(app)
+    if salary.pk != offer.proposal_id or salary.configuration.tenant_id != app.tenant_id:
+        raise DomainError("The finalized salary changed. Review the offer.")
+    for key, value in (("email", app.email), ("candidate", app.full_name), ("company", app.job.company.name)):
+        if offer.snapshot.get(key, value) != value:
+            raise DomainError("The accepted details changed. Review the offer.")
+    return offer
+
+
 def require_verified(app, joining):
     offer = latest(app)
     if (

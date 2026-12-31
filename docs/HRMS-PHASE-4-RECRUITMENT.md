@@ -1,8 +1,123 @@
 # Phase 4 | Recruitment and onboarding
 
+## REC-008 | Employee invitation and restricted login
+
+The case stays initiated while invitation status tracks access separately. HR needs
+pre-onboarding view and approve rights plus the existing offer access. Open a case,
+choose View invitation, then Send invitation. Resending invalidates the older link,
+credentials and sessions before attempting delivery. A failed resend requires a new
+invitation. Revoking access preserves the vacancy reservation. Cancellation and no show
+release the opening and revoke portal access in the same transaction.
+
+The portal uses `/onboarding`. Configure the web host to serve the SPA on that path.
+The employee opens the seven-day single-use link, sets a password and receives a
+30-minute session held in memory. Reloading requires sign-in with the login ID from
+the email or dashboard (tenant slug, dot, employee code). Password changes invalidate
+all sessions. The app checks session validity on requests and refreshes the dashboard
+every 30 seconds while visible. Regular employee activation stays separate.
+
+My Onboarding is the parent menu. Form entries are disabled until REC-009 through
+REC-011. My Documents provides the current case's own offer PDF. Appointment letters
+remain pending. The employee cannot use this session as a workforce login.
+
+### Local invitation preview
+
+Use a local development settings profile and synthetic data. Set these environment
+variables before restarting the backend. Use the actual trusted frontend origin.
+
+```dotenv
+ONBOARDING_ORIGIN=http://localhost:5173
+ONBOARDING_PREVIEW=true
+ONBOARDING_EMAIL_ENABLED=false
+```
+
+Preview requires DEBUG and explicit opt-in. Send invitation produces an Open local
+invitation preview link in the HR screen. It sends no email. The link is only shown
+in the creation response. Treat it as a credential. Resend to replace a lost link.
+Disabling preview blocks test credentials and sessions. Do not use preview for real hires.
+
+### Email delivery
+
+In a deployed environment set ONBOARDING_ORIGIN to the trusted HTTPS web origin,
+ONBOARDING_PREVIEW=false and ONBOARDING_EMAIL_ENABLED=true. Configure
+ONBOARDING_SMTP_HOST, ONBOARDING_SMTP_PORT (default 587), ONBOARDING_SMTP_USER,
+ONBOARDING_SMTP_PASSWORD and ONBOARDING_FROM_EMAIL via the environment.
+The dedicated SMTP connection uses STARTTLS. Sent means SMTP accepted the message.
+Do not log request bodies, authorization headers, invitation links or preview responses.
+Configure shared rate limiting at the gateway for multi-worker deployments.
+
+### Owner checks for REC-008
+
+Back up before applying migrations. Run tests on an isolated test database from backend.
+
+```bash
+python manage.py check
+python manage.py makemigrations hrms --check --dry-run
+python manage.py migrate hrms --plan
+pytest modules/hrms/tests/test_onboarding_invitation.py modules/hrms/tests/test_onboarding_auth.py modules/hrms/tests/test_onboarding_portal.py modules/hrms/tests/test_pre_onboarding*.py modules/hrms/tests/test_role_sessions.py -q -rs
+```
+
+Review the plan for 0023_onboarding_invitation and apply with
+`python manage.py migrate hrms` after passing checks. Regenerate OpenAPI and the
+TypeScript client through the repository workflow. Verify the HR case invitation and
+manage-invitation routes, and the six routes under `/api/v1/hrms/onboarding-portal/`.
+Protected requests use the Onboarding authorization scheme. Keep the client skipAuth
+option limited to this isolated flow.
+
+Check send, preview, password setup, duplicate use, login, offer download and logout
+in a separate browser session. Verify denied regular APIs and cross-tenant access.
+Check revocation, resend, cancellation and no show with disposable cases. Check actual
+mail delivery separately with an authorized staging mailbox. No real invitations were
+sent during development.
+
+
+## REC-007C-K | Draft conversion and vacancy reservations
+
+This section supersedes earlier direct hire and offer verification instructions.
+From Offers, open the latest accepted offer and choose Start pre-onboarding. Check the
+signed evidence, finalized CTC, vacancy company and expected date. Leave the employee
+code blank for the next tenant number. The default sequence uses AS and at least four
+digits. Verify the prefix before rollout. Existing and historical employee codes are
+claimed by migration 0022. Manual overrides and releases require approval rights.
+
+Starting a case reserves an opening and creates a draft employee without a regular
+login, leave allocation or normal employee creation event. The compatibility hire
+endpoint also starts a case. Available capacity equals openings minus hires and
+reservations. A reserved vacancy can still have open status at zero availability.
+Review the case history for incomplete candidate sections. The original application
+retains the resume link. Signed offer and salary remain linked to their revisions.
+
+Cancel and No show require reasons. No show is available from the expected joining day.
+Both preserve the employee code, case, offer evidence and history, mark the application
+withdrawn and release capacity. The same application cannot be restarted.
+Invitation is a separate HR action. Keep legacy verification evidence. New final checks await
+document submission in REC-012. Confirm joining and convert reserved to hired in REC-013.
+Review the deferred employee event and regular access before activation in REC-014.
+
+### Owner checks for REC-007
+
+Use a backed-up environment and an isolated test database. Run from backend.
+
+```bash
+python manage.py check
+python manage.py makemigrations hrms --check --dry-run
+python manage.py migrate hrms --plan
+pytest modules/hrms/tests/test_pre_onboarding*.py modules/hrms/tests/test_employee_code.py modules/hrms/tests/test_offer*.py modules/hrms/tests/test_vacancy*.py modules/hrms/tests/test_payroll_recruitment.py modules/hrms/tests/test_interview*.py modules/hrms/tests/test_role_sessions.py modules/hrms/tests/test_employee_import*.py -q -rs
+```
+
+After passing checks, apply the HRMS migration and seed navigation for the intended
+tenant. Refresh the session and confirm menu grants, including employee creation,
+offer access and pre-onboarding view, add and approve. Regenerate OpenAPI and the
+TypeScript client through the repository workflow. Verify the new endpoints under
+`/api/v1/hrms/onboarding-cases/` and the changed hire response semantics.
+Exercise the last opening from two sessions. Confirm only one draft exists, no
+regular login is available and cancelling releases exactly one opening. Check
+cross-tenant access, missing evidence, prior verification, date limits and code reuse.
+
+
 ## REC-007A-1 handoff, 26 December 2026
 
-The current offer gate below still applies in code. The owner approved a future change
+At this checkpoint the offer gate applied before conversion. The owner approved a change
 to collect documents before final verification. Plan restricted draft onboarding after
 signed acceptance. Review the differences in REC-007A-2 before editing hire logic.
 

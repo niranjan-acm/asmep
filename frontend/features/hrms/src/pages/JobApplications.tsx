@@ -103,7 +103,8 @@ function Application({ row }: { row: JobApplication }) {
     </div>
     {view === "saved" && <p role="status">Interview scheduled. <Link to="/hrms/interviews">Review invitation</Link></p>}
     <p>{row.title} · {row.email} · {new Date(row.created_at).toLocaleDateString()}</p>
-    {row.status === "offered" && <Link to={"/hrms/recruitment?job=" + row.job}>Open vacancy to hire</Link>}
+    {row.status === "onboarding" && can("onboarding.view") &&
+      <Link to={"/hrms/pre-onboarding?application=" + row.id}>View onboarding</Link>}
     {view === "ctc" && row.status === "selected" && can("ctc.calculate") &&
       <CTCCalculator key={scope + row.id} scope={scope} application={row.id} />}
     {view === "timeline" && <ApplicationTimeline scope={scope} id={row.id} />}
@@ -131,6 +132,6 @@ export function JobApplications({ selected = false, calculation = false }: { sel
   return <RecruitmentList<JobApplication> key={[scope, job, selected].join("/")}
     resource={selected ? "selected-candidates" : "job-applications"} job={job}
     title={calculation ? "CTC Calculation" : selected ? "Selected Candidates" : "Job Applications"}
-    statuses={selected ? [] : [...Object.keys(next), "hold", "withdrawn", "rejected", "hired"]}
+    statuses={selected ? [] : [...Object.keys(next), "hold", "withdrawn", "rejected", "onboarding", "hired"]}
     render={(row) => <Application row={row} />} />;
 }

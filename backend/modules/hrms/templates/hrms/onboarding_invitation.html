@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><body style="font-family:Arial,sans-serif;color:#383838">
+<h1 style="color:#010073">Welcome to {{ company }}</h1>
+<p>Hello {{ name }},</p>
+<p>Set a password to open your private onboarding dashboard.</p>
+<p><a href="{{ link }}" style="color:#010073">Set my password</a></p>
+<p>This link works once and expires on {{ expires|date:"d M Y H:i T" }}.</p>
+<p>Keep your login ID for your next visit. <strong>{{ login }}</strong></p>
+<p><a href="{{ portal }}">Return to My Onboarding</a></p>
+<p>If you did not expect this invitation, contact HR. Please keep this email private.</p>
+</body></html>

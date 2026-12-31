@@ -2,9 +2,13 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .views import access, attendance, candidate, core, ctc, employee, interview, leave, offer, payroll, recruitment
+from .views.onboarding_portal import PortalViewSet
+from .views.pre_onboarding import PreOnboardingViewSet
 from .views.workspace import EmployeeWorkspaceView
 
 router = DefaultRouter()
+router.register("onboarding-portal", PortalViewSet, "onboarding-portal")
+router.register("onboarding-cases", PreOnboardingViewSet, "onboarding-case")
 router.register("offers", offer.OfferViewSet, "offer")
 router.register("ctc-configurations", ctc.CTCConfigurationViewSet, "ctc-configuration")
 router.register("ctc-proposals", ctc.CTCProposalViewSet, "ctc-proposal")

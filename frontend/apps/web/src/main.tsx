@@ -29,14 +29,21 @@ const loadProfile = async () => {
   return profile;
 };
 
+const portal = /^\/onboarding\/?$/.test(window.location.pathname);
+const invitation = portal ? new URLSearchParams(location.hash.slice(1)).get("invite") : null;
+if (portal && location.hash) history.replaceState(null, "", location.pathname);
+const Portal = React.lazy(async () => ({ default: (await import("@platform/feature-hrms")).OnboardingPortal }));
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider loadProfile={loadProfile}>
+      {portal ? <React.Suspense fallback={<p>Loading My Onboarding…</p>}>
+        <Portal invitation={invitation} />
+      </React.Suspense> : <AuthProvider loadProfile={loadProfile}>
         <BrowserRouter>
           <App />
         </BrowserRouter>
-      </AuthProvider>
+      </AuthProvider>}
     </QueryClientProvider>
   </React.StrictMode>,
 );

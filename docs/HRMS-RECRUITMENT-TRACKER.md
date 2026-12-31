@@ -1,10 +1,16 @@
 # Recruitment and onboarding delivery tracker
 
-## Current scope, 26 December 2026
+## Current scope, 31 December 2026
 
 Offers are REC-006C. Earlier REC-007 references to offers are historical.
 REC-007 now covers candidate conversion and pre-onboarding. REC-007A-1 reviewed the
-checklist, ESI Form 1 and EPF Form 2. Next is [REC-007A-2](DEVELOPMENT-RESUME.md).
+checklist, ESI Form 1 and EPF Form 2. REC-007A-2 reviewed Form 11. REC-007C-K is
+implemented locally. The owner demonstrated a draft case and a reserved opening.
+REC-008 adds restricted login, local invitation preview, SMTP delivery, session
+revocation and the My Onboarding parent menu. The owner showed the restricted dashboard.
+Migration status, tests, schema and remaining access checks still need confirmation.
+REC-009A mapped the four-page information form and updated the 16 disabled sidebar
+entries. Next is REC-009B, employee information business rules and technical design.
 The owner confirmed CTC finalization and demonstrated revised offer acceptance and
 checks. Preserve signed documents. Verify production readiness separately.
 
@@ -39,15 +45,15 @@ implementation and test coverage awaiting [owner verification](HRMS-PHASE-4-RECR
 | REC-004J | Resume preview and versions | Retain the version used for each application and protect file access. |
 | REC-005 | Applications and interviews | Local implementation added. Verify roles, panel isolation, retries and schedule conflicts using [owner checks](HRMS-PHASE-4-RECRUITMENT.md#rec-005-owner-verification). |
 | REC-006 | Selection, CTC and offers | Review all three calculation modes, signed documents, revisions and protected access. |
-| REC-007 | Conversion and pre-onboarding | Plan restricted draft access after signed acceptance, deduplication and vacancy capacity. |
-| REC-008 | Invitation | Restrict access to the employee's own onboarding. |
-| REC-009 | Employee information | Reuse existing records and support review. |
+| REC-007 | Conversion and pre-onboarding | Owner demonstrated draft conversion and reservation. Confirm migration, schema, tests and release behavior. |
+| REC-008 | Invitation | Local implementation. Verify expiry, resend, access boundaries and revocation with the [owner checks](HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-008). |
+| REC-009 | Employee information | Gap analysis complete. Design employee review, restricted draft saves and progress in REC-009B. Include training, additional information and professional references. |
 | REC-010 | Joining documents | Track conditional evidence, originals and reminders. |
-| REC-011 | EPF and ESI | Review Form 11, Form 2 and ESI Form 1. |
+| REC-011 | EPF Form and ESIC Form | Collect shared Form 11 and Form 2 fields once in one EPF Form. Use ESIC Form for ESI Form 1. |
 | REC-012 | Verification | Review evidence, request corrections and complete final checks after submission. |
 | REC-013 | Joining and appointment | Confirm joining and issue the approved appointment document. |
 | REC-014 | Activation | Reuse employee approval and activation rules. |
-| REC-011 | Reports and release checks | Reconcile legacy records, verify role boundaries, regression, API schema and staging acceptance. |
+| Legacy REC-011 | Reports and release checks | Reconcile legacy records, verify role boundaries, regression, API schema and staging acceptance. |
 
 ## Handoff
 

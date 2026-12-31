@@ -1,5 +1,11 @@
 # ASMEP Company Platform
 
+## Restricted onboarding
+
+Use [REC-008 setup and verification](docs/HRMS-PHASE-4-RECRUITMENT.md#local-invitation-preview)
+for invitation delivery and the standalone `/onboarding` portal. Email and local
+preview are off by default. Migration 0023 is required. No new packages are needed.
+
 ## One-command backup for the current SQLite installation
 
 Pause all writers and edits, then run `make backup` from the root as the application owner.
@@ -8,6 +14,15 @@ Copy the verified encrypted archive and checksum from `~/ASMEP-BACKUPS/` off the
 See [full backup and recovery](docs/BACKUP-RESTORE.md#one-command-sqlite-backup).
 The scoped backup includes backend/db.sqlite3, local backend/media, project .env files,
 business documents and development memory. Remote stores and external keys require separate handling.
+
+## Standalone SQLite restore
+
+Copy a trusted `scripts/restore-full.sh` beside the encrypted archive and matching
+`.sha256` file. This also works with OPS-002 format 1 backups made before this script
+existed. From that directory run `bash restore-full.sh NAME.tar.gz.gpg` as a normal user.
+Choose a new directory. Setup runs code from the archive and needs network access.
+See [restore and resume](docs/BACKUP-RESTORE.md#standalone-restore) for prerequisites,
+verification and recovery after interrupted setup.
 
 ## Moving to another Linux machine
 

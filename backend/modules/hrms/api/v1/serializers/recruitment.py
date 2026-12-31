@@ -70,8 +70,15 @@ class JobPostingSerializer(serializers.ModelSerializer):
             obj.hired_count = obj.applicants.filter(status=Applicant.Status.HIRED).count()
         return obj.hired_count
 
+    reserved = serializers.SerializerMethodField()
+
+    def get_reserved(self, obj) -> int:
+        if not hasattr(obj, "reserved_count"):
+            obj.reserved_count = obj.applicants.filter(status=Applicant.Status.ONBOARDING).count()
+        return obj.reserved_count
+
     def get_remaining(self, obj) -> int:
-        return max(0, obj.openings - self.get_filled(obj))
+        return max(0, obj.openings - self.get_filled(obj) - self.get_reserved(obj))
 
     class Meta:
         model = JobPosting
@@ -100,7 +107,7 @@ class MoveSerializer(serializers.Serializer):
 
 
 class HireSerializer(serializers.Serializer):
-    employee_code = serializers.CharField(max_length=32)
+    employee_code = serializers.CharField(max_length=32, required=False, allow_blank=True)
     date_of_joining = serializers.DateField()
     company = serializers.PrimaryKeyRelatedField(queryset=Company.objects)
     department = serializers.PrimaryKeyRelatedField(queryset=Department.objects, required=False)

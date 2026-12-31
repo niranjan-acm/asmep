@@ -22,10 +22,12 @@ from modules.hrms.models import (
 
 def jobs(params, *, manage=False):
     qs = JobPosting.objects.all()
+    qs = qs.annotate(
+        hired_count=Count("applicants", filter=Q(applicants__status=Applicant.Status.HIRED)),
+        reserved_count=Count("applicants", filter=Q(applicants__status=Applicant.Status.ONBOARDING)),
+    )
     if manage:
-        qs = qs.prefetch_related("skill_links").annotate(
-            hired_count=Count("applicants", filter=Q(applicants__status=Applicant.Status.HIRED))
-        )
+        qs = qs.prefetch_related("skill_links")
     else:
         qs = qs.filter(
             Q(closes_on__isnull=True) | Q(closes_on__gte=timezone.localdate()),
@@ -33,6 +35,7 @@ def jobs(params, *, manage=False):
             visibility__in=(JobPosting.Visibility.INTERNAL, JobPosting.Visibility.BOTH),
             company__is_active=True,
             company__tenant_id=F("tenant_id"),
+            openings__gt=F("hired_count") + F("reserved_count"),
         )
     if params.get("status"):
         qs = qs.filter(status=params["status"])
@@ -72,7 +75,9 @@ def vacancy_choices():
             }
             for row in model.objects.filter(is_active=True).order_by(label, "pk")
         ]
-    managers = Employee.objects.filter(is_deleted=False).exclude(status__in=("resigned", "terminated"))
+    managers = Employee.objects.filter(is_deleted=False, profile_status="active").exclude(
+        status__in=("resigned", "terminated")
+    )
     result["hiring_manager"] = [
         {"id": row.pk, "name": f"{row.employee_code} · {row.full_name}", "company": row.company_id}
         for row in managers.order_by("employee_code")

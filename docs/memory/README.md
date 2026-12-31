@@ -1,10 +1,33 @@
 # ASMEP project memory
 
-Last updated 2026-12-26 · OPS-001 handoff · HRMS Phase 4 · Next ASMEP-REC-007A-2
+Last updated 2026-12-31 · REC-009A-2 · HRMS Phase 4 · Next ASMEP-REC-009B
 
 After owner approval, read the authorized handoff entries. Never inspect Git or run a command to resume automatically.
 
 ## Current handoff
+
+Resume at **ASMEP-REC-009B**, employee information business rules and technical design.
+The owner demonstrated REC-007 draft conversion with a reserved opening and the REC-008
+restricted dashboard. Other [owner checks](../DEVELOPMENT-RESUME.md#verification-state)
+remain open. Pending employees have no regular workforce login.
+
+REC-009A reviewed all four pages of the Employee Information Form. Reuse the draft
+employee records and let employees review transferred data. Plan restricted saves,
+conditional fields, progress, address confirmation and protected KYC handling.
+The 16 My Onboarding entries are disabled placeholders. REC-011 will collect shared
+Form 11 and Form 2 data once in **EPF Form**, with **ESIC Form** as a separate entry.
+Final background and reference checks follow document submission in REC-012.
+Private storage migration remains deferred.
+
+### Earlier operations handoffs
+
+The HRMS next steps below are historical. Use the current handoff above.
+
+OPS-003 adds a [standalone SQLite restore](../BACKUP-RESTORE.md#standalone-restore).
+The owner reported successful OPS-002 backup verification for 582 files including
+2 media files. This supersedes the earlier pending backup note. A real restore drill
+remains open. Transfer scripts/restore-full.sh separately with that archive and sidecar.
+Continue HRMS at ASMEP-REC-007A-2.
 
 OPS-002 adds an owner-run [full SQLite backup](../BACKUP-RESTORE.md#one-command-sqlite-backup)
 via `make backup`. The owner confirmed backend/db.sqlite3. Preserve the private archive,
@@ -155,7 +178,8 @@ The four submenu moves are implemented in source. Preview the tenant navigation 
 
 ## Resume here
 
-- [ ] ASMEP-REC-007A-2. Review the current handoff and obtain scope approval.
+- [x] ASMEP-REC-007A-2 through REC-009A-2. See the [work log](WORKLOG.md) for verification limits.
+- [ ] ASMEP-REC-009B. Review the current handoff and obtain scope approval.
 - [ ] Verify offer migrations, tests and PDF layout on the target machine.
 - [ ] Review deployment and backup instructions before transferring live data.
 
@@ -196,7 +220,7 @@ The tracker measures work against [the v1.4 implementation plan](../HRMS-IMPLEME
 | 1 | Implemented locally | Super Admin and scoped access |
 | 2 | Implemented locally | Company, branch and HR masters, PMG integration |
 | 3 | Implemented locally | Employee profiles, history, documents, protected identifiers and Excel import |
-| 4 | Offers implemented locally, pre-onboarding review next | [Recruitment, offers and onboarding](../HRMS-RECRUITMENT-TRACKER.md) |
+| 4 | Restricted dashboard demonstrated, REC-009B form design next | [Recruitment, offers and onboarding](../HRMS-RECRUITMENT-TRACKER.md) |
 | 5 | Pending | Shifts, attendance and corrections |
 | 6 | Pending | Leave policies, ledger and attendance reconciliation |
 | 7 | Pending | Compensation, payroll and payment reconciliation |

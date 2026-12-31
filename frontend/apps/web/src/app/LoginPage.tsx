@@ -84,6 +84,7 @@ export function LoginPage() {
             </div>
 
             <Button variant="primary" type="submit" disabled={busy}>{busy ? "Please wait…" : forgotOpen ? "Reset and sign in" : "Sign in"}</Button>
+            <a href="/onboarding">Sign in to My Onboarding</a>
             {import.meta.env.DEV && <p className="login-demo-note">Demo: hr1, manager1 or emp1 · Password: Demo@12345</p>}
           </form>
         </div>

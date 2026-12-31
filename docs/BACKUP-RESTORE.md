@@ -52,6 +52,68 @@ the selected paths, system configuration and secrets held outside project enviro
 Preserve any required certificates, private keys, server settings and repository history
 separately. Treat every archive as confidential.
 
+### Standalone restore
+
+For the native SQLite format 1 backup, take these three files to a private local folder
+on the destination Linux machine. Preserve their original names.
+
+- A trusted copy of `scripts/restore-full.sh` from the source machine.
+- The complete `ASMEP-FULL-*.tar.gz.gpg` archive.
+- The matching `.tar.gz.gpg.sha256` sidecar from the verified backup run.
+
+The archive may predate this script. There is no need to repackage it. Use backups from
+a trusted source only. A checksum beside a file cannot prove who supplied both files.
+Use a non-root account, a terminal, Bash, GnuPG 2.2+ and Python 3.10+ including sqlite3.
+Use a private Linux filesystem with adequate free space for the files and dependency
+downloads. On WSL prefer the Linux home directory over a Windows-mounted path.
+For a full setup provision the [native toolchain](INSTALLATION.md) including Python
+3.12+ with venv, Node 22, pnpm 9.12.0, Poppler, Writer and fonts first. On a fresh
+account with a missing GnuPG keyring, initialize it with `gpg --list-keys >/dev/null`.
+
+```bash
+cd ~/Downloads
+archive=ASMEP-FULL-20261226-132730-140539Z.tar.gz.gpg
+bash restore-full.sh "$archive"
+```
+
+The example matches the owner-reported 582 files including 2 media files.
+Replace the name for other backups. Enter the original passphrase at the hidden prompt.
+The default destination is `~/asmep`. Supply `--target /var/www/html/asmep` to choose a
+different new directory under an existing writable parent. An existing directory is
+refused even when empty. The optional `make restore ARCHIVE=/absolute/path/to/file.tar.gz.gpg`
+shortcut requires a checkout containing the new Makefile.
+
+The script checks the sidecar, decrypts to a verification stream, checks the file list,
+internal hashes, manifest and archive paths, then decrypts again to extract into the new
+private directory. It omits the three backup-only metadata files. It checks the SQLite
+snapshot in read-only mode. It runs the restored setup scripts, including both virtual
+environments and frontend typechecks, followed by Django checks and a read-only migration
+plan against the restored local database. Pending migrations require owner review.
+No database migration, bootstrap, server startup or privileged installation is performed.
+
+For a data-only restore or to inspect trusted files before installing packages, use
+the first command below. Use the second command to finish setup, including after a
+dependency failure. Keep the archive and sidecar available.
+
+```bash
+bash restore-full.sh "$archive" --target "$HOME/asmep-new" --extract-only
+bash restore-full.sh "$archive" --target "$HOME/asmep-new" --resume
+```
+
+Resume rechecks the original files against the encrypted archive before rerunning
+setup. Use only your private unmodified restore directory. Additional files such as
+venvs are reused. After a partial extraction, checksum failure or database change,
+choose a new destination and start again. The script leaves failed directories intact.
+If setup stops, provision missing packages and check the network, then resume.
+Setup may download Python and Node packages and execute their installation scripts.
+
+Review restored environment files, external keys, host paths, local URLs and sender settings
+privately before starting services. Django checks use a temporary process-level SQLite URL
+and local settings. Verify the real startup environment separately. Confirm tenants, logins,
+counts, uploads and signed offers against the original installation. Preserve the old
+machine until the owner has completed these checks. An older archive contains its original
+project memory and scripts. Keep this standalone script with the recovery set.
+
 ### Verify and restore a full archive
 
 Keep the archive and sidecar together under their original names. Use a trusted copy of

@@ -123,3 +123,13 @@ ACCOUNT_EMPLOYEE_OPTIONS = "config.role_scopes.account_employees"
 
 EMPLOYEE_PROJECT_OPTIONS = "modules.pmg.interfaces.employee_project_options"
 HRMS_ENCRYPT_SENSITIVE_DATA = True
+
+# Invitation links must use a configured public origin, never the request Host.
+ONBOARDING_ORIGIN = env("ONBOARDING_ORIGIN", default="")
+ONBOARDING_PREVIEW = False
+ONBOARDING_EMAIL_ENABLED = env.bool("ONBOARDING_EMAIL_ENABLED", default=False)
+ONBOARDING_SMTP_HOST = env("ONBOARDING_SMTP_HOST", default="")
+ONBOARDING_SMTP_PORT = env.int("ONBOARDING_SMTP_PORT", default=587)
+ONBOARDING_SMTP_USER = env("ONBOARDING_SMTP_USER", default="")
+ONBOARDING_SMTP_PASSWORD = env("ONBOARDING_SMTP_PASSWORD", default="")
+ONBOARDING_FROM_EMAIL = env("ONBOARDING_FROM_EMAIL", default="")

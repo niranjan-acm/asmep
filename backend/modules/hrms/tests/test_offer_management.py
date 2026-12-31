@@ -121,9 +121,10 @@ def test_offer_lifecycle(world, monkeypatch):
         accepted = decide("accept", 2, signed=SimpleUploadedFile("signed.pdf", b"%PDF-1.4\n%%EOF"))
         with pytest.raises(DomainError):
             require_verified(accepted.application, accepted.joining)
-        decide("verify", 3, background=True, references=True)
-        require_verified(accepted.application, accepted.joining)
-        decide("salary", 4, reason="New terms")
+        with pytest.raises(DomainError):
+            decide("verify", 3, background=True, references=True)
+        assert not OfferVerification.objects.filter(offer=accepted).exists()
+        decide("salary", 3, reason="New terms")
         item.proposal.refresh_from_db()
         assert item.proposal.superseded_at and item.proposal.finalized_at
         assert CTCProposal.objects.filter(application=item.application, revision=2, finalized_at=None).exists()

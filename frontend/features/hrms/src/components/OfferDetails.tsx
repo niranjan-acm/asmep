@@ -11,14 +11,13 @@ export function OfferDetails({ row, email }: { row: OfferLetter; email: boolean 
   const [preview, setPreview] = useState("");
   const [reason, setReason] = useState("");
   const [signed, setSigned] = useState<File>();
-  const [background, setBackground] = useState(false);
-  const [references, setReferences] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   const data = row.snapshot;
   const approve = can("offer.approve");
   const edit = can("offer.edit");
   const history = "/hrms/offers?application=" + row.application;
+  const converted = row.events.some(event => event.event === "onboarding_initiated");
   function download(kind: string, show = false) {
     file.mutate(kind, { onSuccess: blob => {
       const url = URL.createObjectURL(blob);
@@ -45,9 +44,6 @@ export function OfferDetails({ row, email }: { row: OfferLetter; email: boolean 
     payload.append("operation", operation);
     payload.append("reason", reason);
     if (operation === "accept" && signed) payload.append("signed", signed);
-    if (operation === "verify") {
-      payload.append("references", String(references)); payload.append("background", String(background));
-    }
     write.mutate({ id: row.id, data: payload, redirect: operation === "salary" ? "/hrms/ctc-calculation"
       : operation === "revise" ? history : undefined });
   }
@@ -66,7 +62,11 @@ export function OfferDetails({ row, email }: { row: OfferLetter; email: boolean 
     </div>
     {preview && <iframe src={preview} title="Offer PDF" width="100%" height="560" />}
     <ErrorNote error={file.error} />
-    {row.status !== "superseded" && <fieldset disabled={write.isPending}>
+    {row.status === "accepted" && can("onboarding.view") &&
+      <Link to={"/hrms/pre-onboarding?application=" + row.application + "&offer=" + row.id}>
+        {can("onboarding.start") && !converted ? "Start pre-onboarding" : "View pre-onboarding"}
+      </Link>}
+    {!converted && row.status !== "superseded" && <fieldset disabled={write.isPending}>
       <legend>Actions</legend>
       <label>Decision reason<textarea maxLength={600} value={reason} onChange={e => setReason(e.target.value)} /></label>
       {row.status === "issued" && edit && <div className="iv-bar">
@@ -76,11 +76,8 @@ export function OfferDetails({ row, email }: { row: OfferLetter; email: boolean 
         <button onClick={() => decide("decline")}>Decline</button>
         <button onClick={() => decide("expire")}>Mark expired</button>
       </div>}
-      {row.status === "accepted" && !row.verified && approve && <div className="iv-bar">
-        <label><input type="checkbox" checked={background} onChange={e => setBackground(e.target.checked)} /> Background cleared</label>
-        <label><input type="checkbox" checked={references} onChange={e => setReferences(e.target.checked)} /> References cleared</label>
-        <button disabled={!references || !background} onClick={() => decide("verify")}>Confirm checks</button>
-      </div>}
+      {row.status === "accepted" && !row.verified &&
+        <p>Final checks follow document submission in Pre-Onboarding.</p>}
       {row.verified && <p>Signed acceptance and verification complete.</p>}
       <div className="iv-bar">
         {row.status === "draft" && approve &&

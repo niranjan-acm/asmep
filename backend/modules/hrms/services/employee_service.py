@@ -93,7 +93,7 @@ def _check_organization(data, employee=None):
 def _check_manager(employee: Employee | None, reports_to: Employee | None) -> None:
     if reports_to is None:
         return
-    if reports_to.is_deleted or reports_to.status in ("resigned", "terminated"):
+    if reports_to.is_deleted or reports_to.status in ("resigned", "terminated", "pre_onboarding", "not_joined"):
         raise DomainError("The selected manager is not an active employee.")
     if employee is not None:
         if reports_to.id == employee.id:
@@ -103,7 +103,7 @@ def _check_manager(employee: Employee | None, reports_to: Employee | None) -> No
 
 
 @transaction.atomic
-def create_employee(*, actor, import_batch_id: UUID | None = None, **data) -> Employee:
+def create_employee(*, actor, import_batch_id: UUID | None = None, onboarding_reservation=None, **data) -> Employee:
     _check_profile_links(actor, data)
     _check_organization(data)
     _check_manager(None, data.get("reports_to"))
@@ -115,6 +115,19 @@ def create_employee(*, actor, import_batch_id: UUID | None = None, **data) -> Em
             raise DomainError("Employee code already exists. Repeat import validation.")
         raise DomainError(f"Employee code '{data['employee_code']}' already exists.")
 
+    from modules.hrms.services.employee_code import reserve
+
+    if onboarding_reservation is None:
+        if data.get("status") in ("pre_onboarding", "not_joined"):
+            raise DomainError("Start pre-onboarding from a signed offer.")
+        reserve(actor=actor, code=data["employee_code"])
+    elif (
+        onboarding_reservation.tenant_id != actor.tenant_id
+        or onboarding_reservation.code != data["employee_code"]
+        or data["profile_status"] != "draft"
+        or data["status"] != "pre_onboarding"
+    ):
+        raise DomainError("Invalid onboarding reservation.")
     employee = Employee.objects.create(**data)
     records.log_changes(employee=employee, actor=actor, previous={}, effective_date=joining)
     if employee.profile_status == "active":
@@ -130,6 +143,8 @@ def create_employee(*, actor, import_batch_id: UUID | None = None, **data) -> Em
             else {"employee_code": employee.employee_code, "name": employee.full_name}
         ),
     )
+    if onboarding_reservation is not None:
+        return employee
     publish(
         "hrms.employee.created.v1",
         {"employee_id": str(employee.id), "employee_code": employee.employee_code},
@@ -141,6 +156,12 @@ def create_employee(*, actor, import_batch_id: UUID | None = None, **data) -> Em
 def update_employee(*, actor, employee: Employee, import_batch_id: UUID | None = None, **data) -> Employee:
     employee = Employee.objects.select_for_update().get(pk=employee.pk, is_deleted=False)
     previous = records.snapshot(employee)
+    if employee.status in ("not_joined", "pre_onboarding") or data.get("status") in ("not_joined", "pre_onboarding"):
+        raise DomainError("Manage pending employees through Pre-Onboarding.")
+    if "employee_code" in data and data["employee_code"] != employee.employee_code:
+        from modules.hrms.services.employee_code import reserve
+
+        reserve(actor=actor, code=data["employee_code"])
     if employee.profile_status in ("submitted", "approved"):
         raise DomainError("Return the profile for correction before editing.")
     _check_profile_links(actor, data, employee)

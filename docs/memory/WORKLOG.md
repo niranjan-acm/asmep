@@ -423,3 +423,62 @@ installs or full make check. Staging sign-off, 0013 and Group 4 remain pending.
 - Bash syntax checks for the two new wrappers and synthetic in-memory tar checks passed.
   No live database, environment secrets, archive creation, GPG round trip, Git action
   or restore was performed by the agent. Owner backup and restore drill pending.
+
+## 2026-12-26 | ASMEP-OPS-003 | Standalone SQLite restore
+
+- Owner reported a verified encrypted backup with 582 files including 2 media files.
+  No passphrase, secrets or employee data recorded.
+- Added scripts/restore-full.sh, Makefile restore target, README and Linux setup,
+  recovery and development handoff instructions. Supports format 1, new directories,
+  extract-only and retrying setup with verified original files.
+- Bash syntax and both embedded Python syntax checks passed. An in-memory format 1
+  archive passed validation. Eleven synthetic rejection cases passed.
+- No actual encrypted archive or database access, package installation, live restore,
+  deletion or source control operation by the agent. GnuPG, SQLite, dependency setup
+  and Django runtime checks remain for the owner on a fresh target.
+- The next HRMS task remains ASMEP-REC-007A-2.
+
+## 2026-12-31 | ASMEP-REC-007A-2 through 007C-K | Pre-onboarding
+
+- Reviewed Form 11 and the existing conversion and profile gates. Owner approved
+  draft conversion after signed acceptance and final checks after document submission.
+- Added migration 0022, tenant code allocation, candidate section transfer, offer and
+  CTC links, reservations, release history, scoped APIs, navigation and dashboard.
+  The compatibility hire route now creates a draft reservation. Code claims survive
+  release. Existing signed documents and verification history are retained.
+- Added service, API, permission and code tests. Updated direct hire and offer tests.
+  Ruff and format checks passed on 27 Python files. HRMS and web typechecks passed.
+  SQL-blocked Django import verified routes and migration import only.
+- No database operations, test suite, Git, schema regeneration, invitation or deployment
+  by the agent. Owner checks in the phase guide remain pending. Verify SQLite contention,
+  code sequence, permissions, payroll exclusions and UI before rollout.
+- Next is REC-008 restricted invitations. Preserve the future private storage task.
+  REC-011 includes Form 11, EPF Form 2 and ESI Form 1. REC-012 owns final verification.
+
+## 2026-12-31 | ASMEP-REC-008 | Restricted onboarding portal
+
+- Owner showed the REC-007 draft and vacancy reservation. Added migration 0023,
+  separate portal credentials, invitation history and temporary sessions. No regular
+  employee user or role is provisioned. Revocation and release invalidate access.
+- Added seven-day links, password setup and change, 30-minute sessions, scoped PDF
+  download, local preview, optional SMTP and a separate web entry at /onboarding.
+  Shared apiFetch skips workforce authentication only when requested by the portal.
+- Ruff and formatting passed for 19 Python files. Both frontend typechecks passed.
+  With SQL blocked, Django imported the migration, registered eight routes and
+  rendered a synthetic invitation. No database tests, migration execution, schema
+  generation, browser checks, external delivery or source control operation by agent.
+- Owner checks in the phase guide remain pending. Next is REC-009 under My Onboarding.
+  The forms and appointment letter remain disabled pending their respective tasks.
+
+## 2026-12-31 | ASMEP-REC-009A-1 and REC-009A-2 | Employee information review
+
+- Owner screenshot shows the REC-008 restricted dashboard. Other portal checks remain open.
+- Compared all four PDF pages with existing employee records. Conversion transfers
+  partial data. Confirm structured addresses and language abilities. Resolve Aadhaar
+  storage and special training mapping before implementation. Keep login email protected.
+- Updated the 16 disabled My Onboarding entries, including Professional Training,
+  Additional Information and Professional References. The owner requested one EPF Form
+  for Form 11 and Form 2 and a separate ESIC Form. Form entry remains pending.
+- Next is REC-009B for business rules and technical design. REC-010 covers documents,
+  REC-011 statutory forms and REC-012 final verification after document submission.
+  No database or backend changes in this review.

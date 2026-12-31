@@ -356,6 +356,29 @@ export interface CTCSnapshot extends CTCBaseline {
   tax_source: "manual" | "location";
 }
 
+export interface InvitationInfo {
+  status: string; email: string; expires_at: string | null; accepted_at: string | null;
+  enabled: boolean; preview: boolean; history: { event: string; created_at: string }[];
+}
+
+export interface PortalProfile {
+  name: string; code: string; company: string; position: string; joining: string;
+  login: string; expires_at: string;
+}
+
+export interface OnboardingRow {
+  id: string; application: string; employee: string; name: string; code: string;
+  company: string; position: string; expected_joining: string; status: string;
+  offer: string; annual: string | null; revision: number;
+}
+
+export interface OnboardingPreview {
+  application: string; offer: string; name: string; email: string; code: string;
+  company: string; branch: string; department: string; designation: string; grade: string;
+  employment: string; annual: string | null; joining: string;
+  managers: { id: string; name: string }[];
+}
+
 export interface OfferLetter {
   id: string;
   application: string;

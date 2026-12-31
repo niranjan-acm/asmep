@@ -1,5 +1,10 @@
 # ASMEP Linux setup
 
+**Moving an existing SQLite installation?** Follow the [standalone restore guide](BACKUP-RESTORE.md#standalone-restore).
+Install GnuPG and the native prerequisites below first. The restore wrapper runs
+`scripts/setup-linux.sh` from the recovered project. Skip fresh database initialization
+and demo seeding. Use `--resume` with the archive and the same target after a setup failure.
+
 Choose native development below or the [standalone deployment](DEPLOYMENT.md).
 Review [backup and restore](BACKUP-RESTORE.md) before starting on existing data.
 Run commands from the project root. The owner provisions services and operates databases.

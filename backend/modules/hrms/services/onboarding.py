@@ -67,6 +67,8 @@ def allowed(actor, employee, section, verb):
 
 
 def transitions(actor, employee):
+    if employee.status in ("pre_onboarding", "not_joined"):
+        return []
     return [
         action
         for action, (states, _, verb) in FLOW.items()
@@ -84,6 +86,8 @@ def locked(actor, employee_id):
 @transaction.atomic
 def transition(*, actor, employee_id, command, note=""):
     employee = locked(actor, employee_id)
+    if employee.status in ("pre_onboarding", "not_joined"):
+        raise DomainError("Complete joining through Pre-Onboarding first.")
     if command not in FLOW:
         raise ValidationError("Unknown workflow action.")
     states, target, verb = FLOW[command]
@@ -123,6 +127,8 @@ def transition(*, actor, employee_id, command, note=""):
 
 
 def available(actor, employee, section):
+    if employee.status in ("pre_onboarding", "not_joined"):
+        return []
     if section in READONLY:
         return []
     can_write = employee.profile_status in ("draft", "returned", "active") and employee.status not in (

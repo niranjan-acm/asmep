@@ -20,10 +20,10 @@ function messageFrom(body: unknown, status: number): string {
 
 export const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : "Something went wrong.");
 
-type Init = Omit<RequestInit, "body"> & { binary?: boolean; json?: unknown; body?: BodyInit | null };
+type Init = Omit<RequestInit, "body"> & { skipAuth?: boolean; binary?: boolean; json?: unknown; body?: BodyInit | null };
 
 export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
-  const { binary, json, body, ...rest } = init;
+  const { skipAuth, binary, json, body, ...rest } = init;
   const send = (token: string | null) => {
     const headers = new Headers(rest.headers);
     if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -31,11 +31,11 @@ export async function apiFetch<T>(path: string, init: Init = {}): Promise<T> {
     return fetch(`${API_BASE}${path}`, { ...rest, headers, body: json !== undefined ? JSON.stringify(json) : body });
   };
 
-  const original = getAccessToken();
+  const original = skipAuth ? null : getAccessToken();
   const assignment = getRoleSession();
   let res = await send(original);
   if (assignment !== getRoleSession()) throw new Error("Role changed.");
-  if (res.status === 401 && !path.includes("/auth/")) {
+  if (!skipAuth && res.status === 401 && !path.includes("/auth/")) {
     const fresh = await refreshAccessToken();
     if (assignment !== getRoleSession()) throw new Error("Role changed.");
     if (fresh) res = await send(fresh);

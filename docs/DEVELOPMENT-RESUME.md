@@ -1,5 +1,11 @@
 # Resume ASMEP on another machine
 
+OPS-003 provides [standalone recovery](BACKUP-RESTORE.md#standalone-restore).
+Carry the new restore script separately for older archives. The owner reported a verified
+OPS-002 archive containing 582 files including 2 local media files. Confirm the restored
+environment, migrations and protected records before resuming normal use.
+The HRMS checkpoint is REC-009A-2. Resume at ASMEP-REC-009B.
+
 OPS-002 targets the native SQLite installation. Before transfer use `make backup` and
 follow [the full backup procedure](BACKUP-RESTORE.md#one-command-sqlite-backup).
 Verify and restore into an empty project, including the private docs, database, local
@@ -13,20 +19,25 @@ No previous approval carries over to a new task. The owner handles source contro
 
 ## Next development task
 
-**ASMEP-REC-007A-2** covers employee models, document storage and onboarding gap analysis.
-Begin with a read-only plan. Map Candidate, Applicant, offer documents, employee profile,
-family, dependants, KYC, bank, experience and existing approval models. Check restricted
-access and current hire preconditions before changing code. Review the private source
-`docs/sources/business-documents/main_form-11-declaration-form-india.pdf` alongside
-Form 2. Check the applicable official forms before implementing statutory workflows.
-
-The current service requires signed acceptance and completed checks before hire.
-The owner approved moving final verification after document submission. This change
-remains pending. Design restricted pre-onboarding after signed acceptance. Preserve
-identity, vacancy capacity, tenant isolation, audit, draft status and existing activation gates.
-Avoid payroll, attendance and normal employee access until activation.
+Design employee information rules for the restricted portal in REC-009B. Review
+candidate data reuse, required and conditional fields, draft saves, progress and
+field permissions. The 16 My Onboarding entries remain disabled. Plan one EPF Form
+covering Form 11 and Form 2, and a separate ESIC Form in REC-011.
 
 ## Verification state
+
+The owner showed a reserved draft case and the restricted dashboard.
+
+Follow the [REC-008 owner checks](HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-008).
+Verify migration 0023, local preview, restricted login, portal isolation, schema and
+revocation on the target machine. Keep the earlier REC-007 regression checks.
+Migration 0022 claims prior employee codes. Confirm the AS prefix and next number before
+starting a real case. Confirm role grants, UI and API schema after rollout. No regular
+employee login is available for pending cases. REC-008 adds a restricted invitation
+with seven-day expiry, resend and revocation on release. Keep final verification after
+evidence submission. Review the applicable form versions before REC-011.
+
+### Earlier verification
 
 - Employee import was exercised in create, update, upsert, invalid and cancellation flows.
 - Recruitment masters, vacancies, manual candidate entry, resume suggestions without OCR,
@@ -42,6 +53,6 @@ Avoid payroll, attendance and normal employee access until activation.
 Suggested next conversation message:
 
 ```text
-Resume ASMEP-REC-007A-2. Propose a read-only review of the handoff, project memory,
-employee models, document storage, Form 11 and pre-onboarding gaps. Wait for my GO.
+Resume ASMEP-REC-009B employee information business rules and technical design.
+Propose the next scope and wait for my GO.
 ```

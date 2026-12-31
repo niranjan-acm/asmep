@@ -7,7 +7,7 @@ from kernel.common.exceptions import DomainError
 from kernel.tenancy.context import get_current_tenant_id
 from modules.hrms.access import allowed
 from modules.hrms.models import Applicant, ApplicationHistory, Company, Employee, JobPosting, Skill, VacancySkill
-from modules.hrms.services import employee_service, resume_parser
+from modules.hrms.services import resume_parser
 
 A = Applicant.Status
 NEXT = {
@@ -51,6 +51,10 @@ def _filled(job):
     return Applicant.objects.filter(job=job, status=A.HIRED).count()
 
 
+def _reserved(job):
+    return Applicant.objects.filter(job=job, status=A.ONBOARDING).count()
+
+
 def _validate(job):
     if not job.company_id or not job.company.is_active or job.company.tenant_id != job.tenant_id:
         raise DomainError("Select an active company.")
@@ -87,7 +91,7 @@ def _validate(job):
         manager.tenant_id != job.tenant_id
         or manager.company_id != job.company_id
         or manager.is_deleted
-        or manager.status in ("resigned", "terminated")
+        or manager.status in ("resigned", "terminated", "pre_onboarding", "not_joined")
     ):
         raise DomainError("Select an active hiring manager in this company.")
 
@@ -136,8 +140,8 @@ def save_job(*, actor, data, job=None):
             job.company = companies[0]
     _validate(job)
     filled = 0 if creating else _filled(job)
-    if job.openings < filled:
-        raise DomainError("Openings cannot be lower than the number already hired.")
+    if job.openings < filled + (0 if creating else _reserved(job)):
+        raise DomainError("Openings cannot be lower than hires plus reservations.")
     if not job.vacancy_code:
         job.vacancy_code = _number(actor)
     if filled == job.openings and job.status == JobPosting.Status.OPEN:
@@ -161,7 +165,7 @@ def open_job(*, actor, job: JobPosting) -> JobPosting:
     _validate(job)
     if job.skill_links.filter(is_active=True, skill__is_active=False).exists():
         raise DomainError("Review inactive skills before opening.")
-    if _filled(job) >= job.openings:
+    if _filled(job) + _reserved(job) >= job.openings:
         raise DomainError("Increase openings before reopening a filled vacancy.")
     if not job.vacancy_code:
         job.vacancy_code = _number(actor)
@@ -184,7 +188,7 @@ def close_job(*, actor, job: JobPosting) -> JobPosting:
 
 
 def _require_opening(job):
-    if job.status != JobPosting.Status.OPEN or _filled(job) >= job.openings:
+    if job.status != JobPosting.Status.OPEN or _filled(job) + _reserved(job) >= job.openings:
         raise DomainError("This vacancy is closed or filled.")
     _validate(job)
 
@@ -222,6 +226,8 @@ def move_applicant(*, actor, applicant: Applicant, status: str, reason: str = ""
     job = JobPosting.objects.select_for_update().get(pk=applicant.job_id)
     applicant = Applicant.objects.select_for_update().get(pk=applicant.pk, job=job)
     old = applicant.status
+    if applicant.employee_id or status == A.ONBOARDING:
+        raise DomainError("Use Pre-Onboarding for reserved applications.")
     if old == A.OFFERED or status == A.OFFERED:
         raise DomainError("Use Offers to issue, decline or withdraw an offer.")
     reason = reason.strip()
@@ -257,44 +263,15 @@ def move_applicant(*, actor, applicant: Applicant, status: str, reason: str = ""
 
 @transaction.atomic
 def hire_applicant(*, actor, applicant: Applicant, **employee_data) -> Employee:
-    """Convert an OFFERED applicant into an Employee (onboarding start)."""
-    _authorize(actor)
-    # All hires and capacity changes take the same lock before checking occupancy.
-    job = JobPosting.objects.select_for_update().get(pk=applicant.job_id)
-    applicant = Applicant.objects.select_for_update().get(pk=applicant.pk, job=job)
-    _require_opening(job)
-    if employee_data.get("company") != job.company:
-        raise DomainError("Hire into the vacancy company.")
-    for key in ("branch", "department", "designation", "location", "grade", "employment_type_master"):
-        if getattr(job, key + "_id"):
-            employee_data[key] = getattr(job, key)
-    if job.employment_type in Employee.EmploymentType.values:
-        employee_data.setdefault("employment_type", job.employment_type)
-    employee_data["profile_status"] = Employee.ProfileState.DRAFT
-    if applicant.status != A.OFFERED:
-        raise DomainError("Only applicants in the 'offered' stage can be hired.")
-    from modules.hrms.selectors.offer import require_verified
+    """Compatibility endpoint. Only initiate a draft, never confirm joining."""
+    from modules.hrms.services.pre_onboarding import start
 
-    require_verified(applicant, employee_data.get("date_of_joining"))
-    name = applicant.full_name.split(" ", 1)
-    employee = employee_service.create_employee(
+    if applicant.tenant_id != actor.tenant_id or employee_data.get("company") != applicant.job.company:
+        raise DomainError("Hire into the vacancy company.")
+    return start(
         actor=actor,
-        first_name=name[0],
-        last_name=name[1] if len(name) > 1 else "",
-        work_email=applicant.email,
-        phone=applicant.phone,
-        **employee_data,
-    )
-    applicant.status, applicant.employee = A.HIRED, employee
-    applicant.save(update_fields=["status", "employee", "updated_at"])
-    history(actor, applicant, "hired")
-    if _filled(job) >= job.openings:
-        close_job(actor=actor, job=job)
-    record_audit(
-        action="hire",
-        entity_type="hrms.Applicant",
-        entity_id=applicant.id,
-        actor=actor,
-        changes={"employee": str(employee.id)},
-    )
-    return employee
+        application=applicant.pk,
+        employee_code=employee_data.get("employee_code", ""),
+        joining=employee_data.get("date_of_joining"),
+        manager=getattr(employee_data.get("reports_to"), "pk", None),
+    ).employee

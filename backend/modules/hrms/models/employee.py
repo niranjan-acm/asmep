@@ -12,6 +12,8 @@ def employee_profile_photo_path(instance, filename: str) -> str:
 
 class Employee(TenantOwnedModel, SoftDeleteModel):
     class Status(models.TextChoices):
+        PRE_ONBOARDING = "pre_onboarding", "Pre-Onboarding"
+        NOT_JOINED = "not_joined", "Not joined"
         PROBATION = "probation", "Probation"
         ACTIVE = "active", "Active"
         ON_NOTICE = "on_notice", "On notice"

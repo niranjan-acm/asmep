@@ -82,6 +82,7 @@ class Applicant(TenantOwnedModel):
         WITHDRAWN = "withdrawn", "Withdrawn"
         INTERVIEW = "interview", "Interview"
         OFFERED = "offered", "Offered"
+        ONBOARDING = "onboarding", "Pre-Onboarding"
         HIRED = "hired", "Hired"
         REJECTED = "rejected", "Rejected"
 

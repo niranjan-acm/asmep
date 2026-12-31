@@ -16,7 +16,6 @@ from modules.hrms.models import (
     OfferLetterDocument,
     OfferLetterHistory,
     OfferLetterSequence,
-    OfferVerification,
 )
 from modules.hrms.selectors import offer as selectors
 from modules.hrms.services import ctc_service, offer_document, recruitment_service
@@ -158,7 +157,6 @@ TRANSITIONS = {
     "decline": ({"issued"}, "declined"),
     "expire": ({"issued"}, "expired"),
     "withdraw": ({"draft", "issued", "accepted"}, "withdrawn"),
-    "verify": ({"accepted"}, "accepted"),
     "revise": ({"draft", "issued", "accepted", "expired", "declined", "withdrawn"}, "superseded"),
     "salary": ({"draft", "issued", "accepted", "expired", "declined", "withdrawn"}, "superseded"),
 }
@@ -205,10 +203,6 @@ def decide(*, actor, pk, version, operation, reason="", signed=None, background=
         if not data.startswith(b"%PDF-") or b"%%EOF" not in data[-1024:]:
             raise DomainError("Invalid PDF.")
         create(OfferLetterDocument, actor, offer=item, kind="signed", content=data)
-    elif operation == "verify":
-        if not background or not references or OfferVerification.objects.filter(offer=item).exists():
-            raise DomainError("Confirm both pending checks.")
-        create(OfferVerification, actor, offer=item, background=True, references=True)
     elif operation in ("revise", "salary"):
         selectors.require(actor, "add")
         if operation == "salary":

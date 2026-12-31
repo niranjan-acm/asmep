@@ -166,12 +166,32 @@ def offer_rights(user) -> set[str]:
     }
 
 
+def onboarding_rights(user) -> set[str]:
+    if not is_hr(user) or "offer.view" not in offer_rights(user):
+        return set()
+    grant = getattr(user, "active_assignment", None)
+    policy = Policy(grant) if grant else None
+
+    def permits(menu, action):
+        return not policy or policy.permits("HRMS", menu, action)
+
+    if not permits("pre-onboarding", "view"):
+        return set()
+    rights = {"onboarding.view"}
+    if permits("pre-onboarding", "add") and permits("employee-master", "add"):
+        rights.add("onboarding.start")
+    if permits("pre-onboarding", "approve"):
+        rights.add("onboarding.approve")
+    return rights
+
+
 def profile_permissions(user) -> dict:
     rights = effective_rights(user)
     if user.tenant_id:
         with tenant_context(user.tenant_id):
             rights.update(ctc_rights(user))
             rights.update(offer_rights(user))
+            rights.update(onboarding_rights(user))
     selected = getattr(user, "active_assignment", None)
     if selected and selected.scope_type in ("team", "company", "department", "branch"):
         rights.update(SCOPED_RIGHTS.intersection(hr_rights(selected)))

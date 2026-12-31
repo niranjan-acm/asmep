@@ -1,6 +1,10 @@
 export PATH := $(CURDIR)/backend/.venv/bin:$(PATH)
 .DEFAULT_GOAL := up
 
+.PHONY: restore
+restore:
+	bash scripts/restore-full.sh "$(ARCHIVE)"
+
 .PHONY: backup verify-backup
 backup:
 	bash scripts/backup-full.sh

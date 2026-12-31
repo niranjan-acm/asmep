@@ -20,9 +20,12 @@ import { CTCConfiguration } from "./pages/CTCConfiguration";
 import { InterviewSchedule } from "./pages/InterviewSchedule";
 import { MyInterviews } from "./pages/MyInterviews";
 import { SelectedCandidates } from "./pages/SelectedCandidates";
+import { PreOnboarding } from "./pages/PreOnboarding";
 import { Recruitment } from "./pages/Recruitment";
 import { Settings } from "./pages/Settings";
 import { TeamAttendance } from "./pages/TeamAttendance";
+
+export { OnboardingPortal } from "./pages/OnboardingPortal";
 
 export default function HrmsApp() {
   const { isHr, isApprover, admin, can, payroll, directory, me } = useAccess();
@@ -58,6 +61,9 @@ export default function HrmsApp() {
       )}
       {payroll && <Route path="payroll" element={<Payroll />} />}
       <Route path="my-interviews" element={<MyInterviews />} />
+      {can("onboarding.view") && <Route path="pre-onboarding" element={
+        <PreOnboarding key={[me?.user.id, me?.active_assignment_id].join("/")} />
+      } />}
       {can("offer.view") && <Route path="offers" element={
         <OfferManagement key={[me?.user.id, me?.active_assignment_id].join("/")} />
       } />}
