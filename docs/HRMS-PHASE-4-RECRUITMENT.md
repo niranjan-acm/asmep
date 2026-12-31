@@ -1,5 +1,122 @@
 # Phase 4 | Recruitment and onboarding
 
+## REC-010 through REC-014
+
+Use a synthetic case until HR reviews the generated templates and the owner completes
+the checks below. The employee portal is separate from the regular employee account.
+The five HR screens require tenant scope, pre-onboarding visibility and the corresponding
+menu view right. Grant approval only to the people responsible for the action.
+
+| Step | Screen | Gate |
+| --- | --- | --- |
+| REC-010 | My Onboarding, Documents Upload | Complete the profile first to see education, training and employment requirements. Upload age, address, Aadhaar, PAN, bank, photo, resume and signature evidence. Show originals where requested and bring four photos. |
+| REC-011 | Joining Forms | HR sets EPF and ESIC applicability and employer codes. Employees complete one EPF Form for declaration and nomination, plus ESIC Form when applicable. |
+| REC-012 | Declaration & Submission, Document Verification | The employee confirms the declaration and place. HR checks latest versions, returns corrections with a reason or confirms originals, physical photos, background and references after submission. |
+| REC-013 | Joining Confirmation, Appointment Letters | HR records actual joining and active assignments. Generate and review a draft PDF before issuing. The employee or HR uploads the employee-signed appointment PDF. |
+| REC-014 | Employee Activation | An authorized admin verifies the signed copy and provisions the regular login. Share the one-time setup token privately. Restricted sessions end, the reservation becomes a hire and the existing profile activation allocates leave. |
+
+The dashboard shows outstanding evidence and requested corrections. No reminder
+emails are sent. For experienced hires, use a salary certificate or three distinct
+salary slips, plus relieving letters. Uploads accept PDFs and JPEG/PNG images up
+to 5 MiB. Photos and signatures are images up to 2 MiB. Resumes accept PDF or DOCX.
+Signed appointments require PDF. Active document-type limits may narrow these choices.
+File checks cover size, type and basic structure. They do not scan for malware.
+Store the existing HRMS_PRIVATE_KEY securely with a separate recovery copy.
+Encrypted evidence, statutory forms and appointment files live in the tenant database.
+Downloads and statutory printouts contain private information. Keep them off shared devices.
+
+The generated statutory PDFs are review copies with signature spaces. Check them
+against the original forms before any official use. HR must review company terms,
+signatory, location and the salary annexure in the appointment PDF before issue.
+No signature image from the original template is copied. The uploaded signed PDF
+is reviewed manually. Activation does not create a payroll salary structure.
+
+### Owner checks for REC-010 through REC-014
+
+Back up the target and inspect migrations before applying. Keep the same private key.
+Use an isolated test database. From backend with the virtual environment active run
+
+```bash
+python manage.py check
+python manage.py makemigrations hrms --check --dry-run
+python manage.py migrate hrms --plan
+pytest modules/hrms/tests/test_onboarding*.py modules/hrms/tests/test_pre_onboarding*.py modules/hrms/tests/test_offer*.py modules/hrms/tests/test_employee_profile.py modules/hrms/tests/test_employee_records.py modules/hrms/tests/test_role_sessions.py -q -rs
+python manage.py spectacular --validate > /dev/null
+```
+
+After reviewing the plan and test results, apply the pending migrations through 0028
+and review the navigation dry run. Replace TENANT_UUID with the target tenant identifier.
+
+```bash
+python manage.py migrate hrms
+python manage.py seed_navigation --tenant TENANT_UUID --dry-run
+python manage.py seed_navigation --tenant TENANT_UUID
+```
+
+Run `make schema` at the root, then `pnpm gen:api` and both HRMS and web typechecks
+from frontend. Review role assignments after seeding. Activation requires an active
+system EMPLOYEE role, account creation rights and employee master approval.
+
+Test restricted GET and POST at `/api/v1/hrms/onboarding-portal/joining/`.
+HR uses GET `/api/v1/hrms/joining/{menu}/` and GET or POST on its `{case_id}/` child.
+POST includes the current revision and op. Use multipart for uploads. Validate
+cross-tenant and wrong-role denial, stale tabs, rejected uploads, read-only sections,
+resubmission, no-show before joining and blocked release after joining. Check the
+PDF converters on Linux with LibreOffice and pdftotext. The automated workflow test
+uses mocked converters. Confirm appointment revisions, separate signer and reviewer
+access, one-time password setup, revoked portal sessions, hire counts, leave and
+the deferred employee-created event. Verify rollback and concurrent requests on
+the target database before enabling real employee access.
+
+## REC-009 | Employee information
+
+The restricted portal exposes 12 employee information sections under My Onboarding.
+Progress counts completed applicable sections only. The percentage covers employee
+information only. The last step opens the joining document checklist.
+REC-010 owns evidence uploads. REC-011 owns EPF Form and ESIC Form. REC-012 owns
+declaration, submission, HR corrections and verification. Migration 0024 includes
+submission and correction tables for that later workflow.
+
+### Owner checks for REC-009
+
+Back up before migration. Preserve the existing Fernet key in HRMS_PRIVATE_KEY outside
+the source tree. A valid stable key is required for encrypted drafts and sensitive
+values even when legacy encryption is disabled. Never replace a key used for stored
+records without a migration. Portal reads do not decode legacy plaintext markers.
+Use synthetic records for testing. Confirm collection policy for identity, health
+and conviction data with HR before enabling real use.
+
+From backend with the project environment active, check the plan and use an isolated
+test database for pytest.
+
+```bash
+python manage.py check
+python manage.py makemigrations hrms --check --dry-run
+python manage.py migrate hrms --plan
+pytest modules/hrms/tests/test_onboarding*.py modules/hrms/tests/test_pre_onboarding*.py modules/hrms/tests/test_employee_profile.py modules/hrms/tests/test_employee_records.py -q -rs
+```
+
+After review and passing checks, apply `python manage.py migrate hrms` on the target.
+Validate and regenerate OpenAPI using the project workflow, then run `pnpm gen:api`
+from frontend. Verify GET progress/, GET sections/{section}/ and POST save-section/
+under /api/v1/hrms/onboarding-portal/. Only the restricted session determines the
+employee. Use the returned revision for draft, complete and skip requests.
+
+- Confirm active relationship, qualification, language and skill options in the tenant.
+  For married employees the spouse relationship name must be Spouse, Husband or Wife.
+- Review active mandatory Document Type codes. Recognized codes include PAN, PAN CARD,
+  AADHAAR, AADHAR, their CARD variants, PASSPORT, DL and DRIVING LICENCE or LICENSE.
+  Spaces, underscores, hyphens and case are ignored. Other codes do not require numbers.
+  Document uploads and verification remain separate.
+- Sign in with a draft case. Verify transferred data, read-only login email and role
+  details, copy present address, repeated entries, training and fresher skips, and
+  two references. Check a draft after logout and login. Test stale saves in two tabs.
+- Confirm saved protected numbers and sensitive narratives are omitted on reload.
+  Blank replacements retain saved values. Check tenant separation, invalid row IDs,
+  session revocation, missing key behavior, audit rollback and mobile navigation.
+- Check that changing marital status reopens completed family details. Confirm no
+  workforce access, vacancy changes, final submission or employee activation.
+
 ## REC-008 | Employee invitation and restricted login
 
 The case stays initiated while invitation status tracks access separately. HR needs
@@ -16,8 +133,8 @@ the email or dashboard (tenant slug, dot, employee code). Password changes inval
 all sessions. The app checks session validity on requests and refreshes the dashboard
 every 30 seconds while visible. Regular employee activation stays separate.
 
-My Onboarding is the parent menu. Form entries are disabled until REC-009 through
-REC-011. My Documents provides the current case's own offer PDF. Appointment letters
+My Onboarding is the parent menu. REC-009 enables the employee information sections.
+My Documents provides the current case's own offer PDF. Appointment letters
 remain pending. The employee cannot use this session as a workforce login.
 
 ### Local invitation preview

@@ -13,6 +13,8 @@ class EmployeeStatutoryDetails(MasterRecord):
     pf_member_id_ciphertext = models.TextField(blank=True, editable=False)
     esi_insurance_no_ciphertext = models.TextField(blank=True, editable=False)
     pan_ciphertext = models.TextField(blank=True, editable=False)
+    aadhaar_ciphertext = models.TextField(blank=True, editable=False)
+    identity_documents_ciphertext = models.TextField(blank=True, editable=False)
     pf_applicable = models.BooleanField(null=True, blank=True)
     esi_applicable = models.BooleanField(null=True, blank=True)
     pt_jurisdiction = models.CharField(max_length=100, blank=True)
@@ -42,6 +44,7 @@ class EmployeeReference(EmployeeSection):
 class EmployeeOtherInformation(MasterRecord):
     employee = models.OneToOneField("hrms.Employee", on_delete=models.PROTECT)
     hobbies_interests = models.TextField(blank=True)
+    special_training = models.TextField(blank=True)
     computer_proficiency = models.TextField(blank=True)
     thesis_project = models.TextField(blank=True)
     additional_information = models.TextField(blank=True)

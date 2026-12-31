@@ -241,7 +241,9 @@ def end(*, actor, pk, status, reason):
     if status == "no_show" and timezone.localdate() < case.expected_joining:
         raise DomainError("The expected joining date has not arrived.")
     employee = Employee.objects.select_for_update().get(pk=case.employee_id)
-    if employee.user_id or employee.status != "pre_onboarding" or employee.profile_status != "draft":
+    from modules.hrms.selectors.onboarding_review import state
+
+    if employee.user_id or employee.status != "pre_onboarding" or state(case).joined_on:
         raise DomainError("Review employee access before releasing the reservation.")
     from modules.hrms.services.onboarding_invitation import revoke_current
 

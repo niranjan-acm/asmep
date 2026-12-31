@@ -9,8 +9,10 @@ implemented locally. The owner demonstrated a draft case and a reserved opening.
 REC-008 adds restricted login, local invitation preview, SMTP delivery, session
 revocation and the My Onboarding parent menu. The owner showed the restricted dashboard.
 Migration status, tests, schema and remaining access checks still need confirmation.
-REC-009A mapped the four-page information form and updated the 16 disabled sidebar
-entries. Next is REC-009B, employee information business rules and technical design.
+REC-009A mapped the four-page information form and updated the 16 sidebar entries.
+REC-009B through K adds 12 restricted profile sections, encrypted drafts and progress.
+REC-010 through REC-014 are implemented locally. Run the [owner checks](HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-010-through-rec-014)
+including REC-009 before operational use.
 The owner confirmed CTC finalization and demonstrated revised offer acceptance and
 checks. Preserve signed documents. Verify production readiness separately.
 
@@ -47,12 +49,12 @@ implementation and test coverage awaiting [owner verification](HRMS-PHASE-4-RECR
 | REC-006 | Selection, CTC and offers | Review all three calculation modes, signed documents, revisions and protected access. |
 | REC-007 | Conversion and pre-onboarding | Owner demonstrated draft conversion and reservation. Confirm migration, schema, tests and release behavior. |
 | REC-008 | Invitation | Local implementation. Verify expiry, resend, access boundaries and revocation with the [owner checks](HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-008). |
-| REC-009 | Employee information | Gap analysis complete. Design employee review, restricted draft saves and progress in REC-009B. Include training, additional information and professional references. |
-| REC-010 | Joining documents | Track conditional evidence, originals and reminders. |
-| REC-011 | EPF Form and ESIC Form | Collect shared Form 11 and Form 2 fields once in one EPF Form. Use ESIC Form for ESI Form 1. |
-| REC-012 | Verification | Review evidence, request corrections and complete final checks after submission. |
-| REC-013 | Joining and appointment | Confirm joining and issue the approved appointment document. |
-| REC-014 | Activation | Reuse employee approval and activation rules. |
+| REC-009 | Employee information | Implemented locally. Migration 0024, database tests, API contract and browser checks pending. |
+| REC-010 | Joining documents | Local implementation, owner checks pending. Track conditional evidence, originals and reminders. |
+| REC-011 | EPF Form and ESIC Form | Local implementation, owner checks pending. Collect shared Form 11 and Form 2 fields once in one EPF Form. Use ESIC Form for ESI Form 1. |
+| REC-012 | Verification | Local implementation, owner checks pending. Review evidence, request corrections and complete final checks after submission. |
+| REC-013 | Joining and appointment | Local implementation, owner checks pending. Confirm joining and issue the approved appointment document. |
+| REC-014 | Activation | Local implementation, owner checks pending. Reuse employee approval and activation rules. |
 | Legacy REC-011 | Reports and release checks | Reconcile legacy records, verify role boundaries, regression, API schema and staging acceptance. |
 
 ## Handoff

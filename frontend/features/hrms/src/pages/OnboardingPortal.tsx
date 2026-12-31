@@ -2,7 +2,12 @@ import { ApiError, errorMessage } from "@platform/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { OnboardingSidebar, type Page } from "../components/OnboardingSidebar";
+import { OnboardingDocuments } from "./OnboardingDocuments";
 import { usePortal } from "../hooks/useOnboarding";
+import { useProgress } from "../hooks/useOnboardingProfile";
+import { OnboardingProgress } from "../components/OnboardingProgress";
+import { sections, type Section } from "../schemas/onboardingProfile";
+import { OnboardingProfile } from "./OnboardingProfile";
 import { OnboardingDashboard } from "./OnboardingDashboard";
 import { OnboardingInvitation, PasswordForm } from "./OnboardingInvitation";
 import { OnboardingLogin } from "./OnboardingLogin";
@@ -36,7 +41,18 @@ export function OnboardingPortal({ invitation }: { invitation: string | null }) 
   const [token, setToken] = useState("");
   const [message, setMessage] = useState("");
   const [page, setPage] = useState<Page>("Dashboard");
+  const progress = useProgress(token);
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const current = page in sections ? page as Section : undefined;
+  function navigate(next: Page, saved = false) {
+    if (!saved && (busy || page === next || (dirty && !window.confirm("Discard unsaved changes?")))) return;
+    setDirty(false);
+    setPage(next);
+  }
   const exit = useCallback((note: string) => {
+    setDirty(false);
+    setBusy(false);
     setToken("");
     setPage("Dashboard");
     setMessage(note);
@@ -44,7 +60,7 @@ export function OnboardingPortal({ invitation }: { invitation: string | null }) 
   }, [client]);
   const { profile, offer, change, logout } = usePortal(token, exit);
   const data = profile.data;
-  const fault = profile.error ?? offer.error ?? change.error;
+  const fault = profile.error ?? progress.error ?? offer.error ?? change.error;
   useEffect(() => {
     if (token && fault instanceof ApiError && [401,403].includes(fault.status)) {
       exit("Session expired or access revoked. Sign in again or contact HR.");
@@ -66,12 +82,35 @@ export function OnboardingPortal({ invitation }: { invitation: string | null }) 
       {message && <p role="status">{message}</p>}
       {invite ? <OnboardingInvitation token={invite} enter={enter} /> : <OnboardingLogin enter={enter} />}
     </article></div> : <div className="ob-wrap">
-      <OnboardingSidebar page={page} select={setPage} logout={() => logout.mutate()} busy={logout.isPending} />
+      <OnboardingSidebar page={page} progress={progress.data} select={navigate}
+        logout={() => { if (!dirty || window.confirm("Discard unsaved changes and sign out?")) logout.mutate(); }}
+        busy={busy || logout.isPending} />
       <article>
         {profile.isLoading && <p>Loading profile…</p>}
         {profile.error && <p role="alert">{errorMessage(profile.error)} <button onClick={() => void profile.refetch()}>Retry</button></p>}
         {data && !profile.error && <>
-          {page === "Dashboard" && <OnboardingDashboard profile={data} />}
+          {page === "Dashboard" && <>
+            <OnboardingDashboard profile={data} />
+            {progress.data?.stage && <section>
+              <h2>Joining status · {progress.data.stage}</h2>
+              {Object.entries(progress.data.corrections ?? {}).map(([key,note])=>
+                <p role="alert" key={key}>{key} · {note}</p>)}
+              {["editing","returned"].includes(progress.data.stage) && <>
+                <p>Missing or rejected documents · {progress.data.outstanding}</p>
+                <button onClick={()=>navigate("Documents Upload")}>Review checklist</button>
+                <button onClick={()=>navigate("Declaration & Submission")}>Review submission</button>
+              </>}
+              {progress.data.stage==="issued" && <button onClick={()=>navigate("Appointment letter")}>Sign appointment letter</button>}
+            </section>}
+          </>}
+          {!current && !["Dashboard","Offer letter","Change password"].includes(page) &&
+            <OnboardingDocuments key={page} page={page} token={token} exit={exit} dirty={setDirty} />}
+          {(page === "Dashboard" || current) && progress.error && <p role="alert">{errorMessage(progress.error)}
+            <button onClick={() => void progress.refetch()}>Retry</button></p>}
+          {(page === "Dashboard" || current) && progress.data &&
+            <OnboardingProgress progress={progress.data} current={current} select={navigate} />}
+          {current && <OnboardingProfile key={current} token={token} section={current} navigate={navigate}
+            exit={exit} dirty={setDirty} busy={setBusy} />}
           {page === "Offer letter" && <>
             <h1>Offer letter</h1>
             <p>{data.company} · {data.position}</p>

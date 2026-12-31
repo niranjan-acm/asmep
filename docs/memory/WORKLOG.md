@@ -482,3 +482,30 @@ installs or full make check. Staging sign-off, 0013 and Group 4 remain pending.
 - Next is REC-009B for business rules and technical design. REC-010 covers documents,
   REC-011 statutory forms and REC-012 final verification after document submission.
   No database or backend changes in this review.
+
+## 2026-12-31 | ASMEP-REC-009B through K | Employee information
+
+- Approved defaults and implemented 12 restricted sections using the existing portal
+  session and employee records. Added migration 0024, encrypted partial drafts,
+  section revisions, completion tracking and submission and correction models.
+- Mandatory identity fields follow recognized active mandatory document codes.
+  Confirm local mappings, collection policy and HRMS_PRIVATE_KEY before live use.
+- Ruff format and checks covered 12 Python files. HRMS and web typechecks passed.
+  Added service, API and access tests. No database access, pytest, migrations,
+  contract generation, live browser verification or source control operations by agent.
+- Follow [owner checks](../HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-009).
+  Next is REC-010 documents, REC-011 EPF Form and ESIC Form, then REC-012 submission,
+  correction and HR verification. Private storage migration remains deferred.
+
+## 2026-12-31 | ASMEP-REC-010 through REC-014
+
+- Added restricted joining uploads, encrypted version history, EPF and ESIC data,
+  declaration snapshots, HR corrections, verification and joining confirmation.
+- Added appointment templates, draft PDF review, signed return, regular login setup,
+  vacancy conversion, access revocation and deferred employee creation event.
+- Added migrations 0025 through 0028, menu registration and service/API tests.
+- Ruff, both typechecks and SQL-blocked imports and synthetic Word rendering passed.
+  No database operations, pytest, live PDF conversion, schema generation, browser
+  checks, external delivery or source control operations by agent.
+- Resume with [owner checks](../HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-010-through-rec-014).
+  Validate review templates before official use. Separate private file storage is deferred.

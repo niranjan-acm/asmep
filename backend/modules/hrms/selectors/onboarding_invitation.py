@@ -22,7 +22,7 @@ def eligible():
         offer__application_id=F("application_id"),
         offer__company_id=F("employee__company_id"),
         employee__status="pre_onboarding",
-        employee__profile_status="draft",
+        employee__profile_status__in=["draft", "submitted", "returned", "approved"],
         employee__is_deleted=False,
         employee__company__is_active=True,
         application__status="onboarding",

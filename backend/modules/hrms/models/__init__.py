@@ -1,4 +1,5 @@
 from .access import AccessRole, EmployeeAccess, ScopedRole
+from .appointment import AppointmentLetter
 from .attendance import Attendance, AttendancePunch, AttendanceRegularization, BiometricDevice
 from .candidate import (
     Candidate,
@@ -45,7 +46,11 @@ from .offer import (
     OfferLetterSequence,
     OfferVerification,
 )
+from .onboarding_documents import JoiningEvidence
 from .onboarding_invitation import OnboardingCredential, OnboardingInvitation, OnboardingSession
+from .onboarding_profile import OnboardingCorrection, OnboardingSectionProgress, OnboardingSubmission
+from .onboarding_review import JoiningReview
+from .onboarding_statutory import JoiningForm
 from .payroll import Payslip, SalaryComponent, SalaryStructure
 from .pre_onboarding import EmployeeCodeReservation, EmployeeCodeSequence, OnboardingCase, OnboardingHistory
 from .profile import (
@@ -73,6 +78,13 @@ from .records import (
 from .recruitment import Applicant, JobPosting, VacancySkill
 
 __all__ = [
+    "JoiningForm",
+    "JoiningReview",
+    "AppointmentLetter",
+    "JoiningEvidence",
+    "OnboardingCorrection",
+    "OnboardingSectionProgress",
+    "OnboardingSubmission",
     "OnboardingCredential",
     "OnboardingInvitation",
     "OnboardingSession",

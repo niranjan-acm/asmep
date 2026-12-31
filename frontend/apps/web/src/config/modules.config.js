@@ -32,7 +32,7 @@ export const MODULES = [
       [
         "Recruitment & Onboarding",
         "useradd",
-        ["Candidates", "CTC Calculation", "Offers", "Pre-Onboarding", "Joining Forms", "Document Verification", "Vacancy Management",
+        ["Candidates", "CTC Calculation", "Offers", "Pre-Onboarding", "Joining Forms", "Document Verification", "Joining Confirmation", "Appointment Letters", "Employee Activation", "Vacancy Management",
           "Job Applications", "Interview Schedule", "My Interviews", "Selected Candidates"],
       ],
       ["Attendance & Shift Management", "clock", ["Mobile Punch", "Late Coming", "Regularization", "Shifts", "Geo-fencing"]],

@@ -21,6 +21,7 @@ import { InterviewSchedule } from "./pages/InterviewSchedule";
 import { MyInterviews } from "./pages/MyInterviews";
 import { SelectedCandidates } from "./pages/SelectedCandidates";
 import { PreOnboarding } from "./pages/PreOnboarding";
+import { joiningMenus, OnboardingReview } from "./components/OnboardingReview";
 import { Recruitment } from "./pages/Recruitment";
 import { Settings } from "./pages/Settings";
 import { TeamAttendance } from "./pages/TeamAttendance";
@@ -61,6 +62,9 @@ export default function HrmsApp() {
       )}
       {payroll && <Route path="payroll" element={<Payroll />} />}
       <Route path="my-interviews" element={<MyInterviews />} />
+      {joiningMenus.map(menu=>can(menu+".view") && <Route key={menu} path={menu} element={
+        <OnboardingReview key={[menu,me?.user.id,me?.active_assignment_id].join("/")} menu={menu}/>
+      }/>)}
       {can("onboarding.view") && <Route path="pre-onboarding" element={
         <PreOnboarding key={[me?.user.id, me?.active_assignment_id].join("/")} />
       } />}

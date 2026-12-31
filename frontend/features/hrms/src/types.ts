@@ -408,3 +408,29 @@ export interface CTCWorkspace extends CTCBaseline {
   automatic_pt: boolean;
   history: CTCProposal[];
 }
+
+export type ProfileRows = Record<string, Record<string, string>[]>;
+export interface ProfileForm {
+  data: ProfileRows;
+  revision: number;
+  masked: string[];
+  required_identity: string[];
+  choices: Record<string, [string, string][]>;
+  previous_address: string;
+  locked: boolean;
+  correction: string;
+}
+export interface ProfileProgress {
+  stage?: string;
+  outstanding?: number;
+  corrections?: Record<string,string>;
+  states: Record<string, { status: string; revision: number; saved: string }>;
+  total: number;
+  completed: number;
+  percent: number;
+  code: string;
+  email: string;
+  company: string;
+  joining: string;
+  position: string;
+}

@@ -69,7 +69,7 @@ function Cases({ application, offer }: { application: string; offer: string }) {
     {message && <p role="status">{message}</p>}
     {query.isLoading && <p>Loading cases…</p>}
     {data && !query.error && <>
-      {!application && <p>{data.total} total cases · {data.reserved} reserved openings · {data.total - data.reserved} released</p>}
+      {!application && <p>{data.total} total cases · {data.reserved} reserved openings · {data.total - data.reserved} activated or released</p>}
       {!data.count && (application && offer && can("onboarding.start")
         ? <StartPreOnboarding application={application} offer={offer} scope={scope} busy={write.isPending}
             submit={json => write.mutate({ path: "start", json })} />

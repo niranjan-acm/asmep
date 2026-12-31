@@ -5,7 +5,7 @@ from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import AuthenticationFailed
-from rest_framework.parsers import JSONParser
+from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
@@ -13,7 +13,12 @@ from rest_framework.viewsets import ViewSet
 
 from kernel.common.api import TenantScopedMixin
 from modules.hrms.api.v1.serializers.onboarding_invitation import ChangePassword, Login, Setup
+from modules.hrms.api.v1.serializers.onboarding_profile import SectionCommand
+from modules.hrms.api.v1.views.onboarding_review import JoiningCommand, command
+from modules.hrms.selectors import onboarding_profile as profile_queries
 from modules.hrms.services import onboarding_auth as service
+from modules.hrms.services import onboarding_profile as forms
+from modules.hrms.services.onboarding_review import detail
 
 from .interview import PrivateResponses
 
@@ -106,3 +111,25 @@ class PortalViewSet(TenantScopedMixin, PrivateResponses, ViewSet):
         response = HttpResponse(service.offer_pdf(request.auth), content_type="application/pdf")
         response["Content-Disposition"] = 'attachment; filename="offer.pdf"'
         return response
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @action(detail=False, methods=["get"])
+    def progress(self, request):
+        return Response(profile_queries.read(session=request.auth))
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @action(detail=False, methods=["get"], url_path=r"sections/(?P<section>[a-z]+)")
+    def section(self, request, section=None):
+        return Response(profile_queries.read(session=request.auth, section=section))
+
+    @extend_schema(request=SectionCommand, responses=OpenApiTypes.OBJECT)
+    @action(detail=False, methods=["post"], url_path="save-section")
+    def save_section(self, request):
+        return Response(forms.save(session=request.auth, **fields(SectionCommand, request)))
+
+    @extend_schema(request=JoiningCommand, responses=OpenApiTypes.OBJECT)
+    @action(detail=False, methods=["get", "post"], parser_classes=[JSONParser, MultiPartParser])
+    def joining(self, request):
+        if request.method == "GET":
+            return Response(detail(profile_queries.current_case(request.auth)))
+        return command(request, session=request.auth)

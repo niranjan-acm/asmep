@@ -185,6 +185,35 @@ def onboarding_rights(user) -> set[str]:
     return rights
 
 
+JOINING_MENUS = (
+    "joining-forms",
+    "document-verification",
+    "joining-confirmation",
+    "appointment-letters",
+    "employee-activation",
+)
+
+
+def joining_rights(user) -> set[str]:
+    grant = getattr(user, "active_assignment", None)
+    if "onboarding.view" not in onboarding_rights(user) or (grant and grant.scope_type != "tenant"):
+        return set()
+    policy = Policy(grant) if grant else None
+    rights = set()
+    for menu in JOINING_MENUS:
+        if menu == "employee-activation" and not is_admin(user):
+            continue
+        if policy and not policy.permits("HRMS", menu, "view"):
+            continue
+        rights.add(menu + ".view")
+        if policy and not policy.permits("HRMS", menu, "approve"):
+            continue
+        if menu == "employee-activation" and policy and not policy.permits("GLOBAL", "users", "add"):
+            continue
+        rights.add(menu + ".approve")
+    return rights
+
+
 def profile_permissions(user) -> dict:
     rights = effective_rights(user)
     if user.tenant_id:
@@ -192,6 +221,7 @@ def profile_permissions(user) -> dict:
             rights.update(ctc_rights(user))
             rights.update(offer_rights(user))
             rights.update(onboarding_rights(user))
+            rights.update(joining_rights(user))
     selected = getattr(user, "active_assignment", None)
     if selected and selected.scope_type in ("team", "company", "department", "branch"):
         rights.update(SCOPED_RIGHTS.intersection(hr_rights(selected)))

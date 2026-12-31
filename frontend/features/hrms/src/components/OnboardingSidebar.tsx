@@ -1,14 +1,11 @@
-const sections = [
-  "Personal Information", "Address Details", "Emergency Contacts", "Family Details",
-  "Education", "Professional Training", "Previous Employment", "Skills & Languages",
-  "Bank Details", "KYC Details", "Additional Information", "Professional References",
-  "Documents Upload", "EPF Form", "ESIC Form", "Declaration & Submission",
-];
+import { sections, steps, type Section } from "../schemas/onboardingProfile";
+import type { ProfileProgress } from "../types";
 
-export type Page = "Dashboard" | "Offer letter" | "Change password";
+export type Page = "Dashboard" | "Offer letter" | "Change password" | Section | "Documents Upload" | "EPF Form" | "ESIC Form" | "Declaration & Submission" | "Appointment letter";
 
-export function OnboardingSidebar({ page, select, logout, busy }: {
+export function OnboardingSidebar({ page, select, logout, busy, progress }: {
   page: Page; select: (next: Page) => void; logout: () => void; busy: boolean;
+  progress: ProfileProgress | undefined;
 }) {
   function menu(label: Page) {
     return <button aria-current={page === label ? "page" : undefined} onClick={() => select(label)}>{label}</button>;
@@ -17,13 +14,19 @@ export function OnboardingSidebar({ page, select, logout, busy }: {
     {menu("Dashboard")}
     <details open>
       <summary>My Onboarding</summary>
-      <p>Forms will open in a later stage.</p>
-      {sections.map(label => <button key={label} disabled>{label}</button>)}
+      {steps.map(key => <button key={key} disabled={busy} aria-current={page === key ? "page" : undefined}
+        onClick={() => select(key)}>{sections[key]}<br /><small>
+          {(progress?.states[key]?.status ?? "not_started").replaceAll("_", " ")}
+        </small></button>)}
+      {menu("Documents Upload")}
+      {menu("EPF Form")}
+      {menu("ESIC Form")}
+      {menu("Declaration & Submission")}
     </details>
     <details open>
       <summary>My Documents</summary>
       {menu("Offer letter")}
-      <button disabled>Appointment letter</button>
+      {menu("Appointment letter")}
     </details>
     {menu("Change password")}
     <button onClick={logout} disabled={busy}>Logout</button>

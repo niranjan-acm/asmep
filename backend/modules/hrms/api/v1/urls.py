@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 
 from .views import access, attendance, candidate, core, ctc, employee, interview, leave, offer, payroll, recruitment
 from .views.onboarding_portal import PortalViewSet
+from .views.onboarding_review import JoiningViewSet
 from .views.pre_onboarding import PreOnboardingViewSet
 from .views.workspace import EmployeeWorkspaceView
 
@@ -53,6 +54,8 @@ router.register("candidates", candidate.CandidateViewSet, "candidate")
 router.register("applicants", recruitment.ApplicantViewSet, "applicant")
 
 urlpatterns = [
+    path("joining/<slug:menu>/", JoiningViewSet.as_view({"get": "list"})),
+    path("joining/<slug:menu>/<uuid:pk>/", JoiningViewSet.as_view({"get": "retrieve", "post": "update"})),
     path("employee-profiles/<uuid:pk>/<slug:section>/", EmployeeWorkspaceView.as_view(), name="employee-workspace"),
     path("access-dashboard/", access.DashboardView.as_view()),
     path("reset-password/", access.RedeemView.as_view()),

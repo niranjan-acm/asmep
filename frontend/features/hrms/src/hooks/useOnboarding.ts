@@ -3,10 +3,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { HR } from "../api";
 import type { PortalProfile } from "../types";
 
-const base = HR + "/onboarding-portal/";
+export const base = HR + "/onboarding-portal/";
 const isolated = { skipAuth: true, credentials: "omit", cache: "no-store" } as const;
 
-function access(token: string) {
+export function access(token: string) {
   return { ...isolated, headers: { Authorization: "Onboarding " + token } };
 }
 

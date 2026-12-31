@@ -281,6 +281,20 @@ class HasRolePermission(BasePermission):
             if verb != "view":
                 verb = CUSTOM.get(action, verb)
             policy = Policy(grant)
+            if name == "JoiningViewSet":
+                menu = view.kwargs.get("menu")
+                return (
+                    grant.scope_type == "tenant"
+                    and menu
+                    in {
+                        "joining-forms",
+                        "document-verification",
+                        "joining-confirmation",
+                        "appointment-letters",
+                        "employee-activation",
+                    }
+                    and policy.permits("HRMS", menu, "view")
+                )
             if name == "PreOnboardingViewSet":
                 operation = {
                     "start": "add",

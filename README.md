@@ -4,7 +4,12 @@
 
 Use [REC-008 setup and verification](docs/HRMS-PHASE-4-RECRUITMENT.md#local-invitation-preview)
 for invitation delivery and the standalone `/onboarding` portal. Email and local
-preview are off by default. Migration 0023 is required. No new packages are needed.
+preview are off by default. Invitation support starts at migration 0023.
+
+For the full onboarding workflow, follow the [REC-010 through REC-014 checks](docs/HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-010-through-rec-014).
+Apply migrations through 0028 after testing, seed navigation, review grants and
+regenerate the API contract. Keep HRMS_PRIVATE_KEY stable. PDF processing uses
+pdftotext and LibreOffice. Review statutory and appointment templates before rollout.
 
 ## One-command backup for the current SQLite installation
 

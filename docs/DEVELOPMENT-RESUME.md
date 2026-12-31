@@ -4,7 +4,7 @@ OPS-003 provides [standalone recovery](BACKUP-RESTORE.md#standalone-restore).
 Carry the new restore script separately for older archives. The owner reported a verified
 OPS-002 archive containing 582 files including 2 local media files. Confirm the restored
 environment, migrations and protected records before resuming normal use.
-The HRMS checkpoint is REC-009A-2. Resume at ASMEP-REC-009B.
+The HRMS checkpoint is REC-014. Resume with verification of REC-009 through REC-014.
 
 OPS-002 targets the native SQLite installation. Before transfer use `make backup` and
 follow [the full backup procedure](BACKUP-RESTORE.md#one-command-sqlite-backup).
@@ -19,10 +19,9 @@ No previous approval carries over to a new task. The owner handles source contro
 
 ## Next development task
 
-Design employee information rules for the restricted portal in REC-009B. Review
-candidate data reuse, required and conditional fields, draft saves, progress and
-field permissions. The 16 My Onboarding entries remain disabled. Plan one EPF Form
-covering Form 11 and Form 2, and a separate ESIC Form in REC-011.
+Run the [onboarding owner checks](HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-010-through-rec-014).
+Preserve HRMS_PRIVATE_KEY, confirm migrations through 0028, regenerate contracts,
+review permissions and test the restricted portal through employee activation.
 
 ## Verification state
 
@@ -53,6 +52,6 @@ evidence submission. Review the applicable form versions before REC-011.
 Suggested next conversation message:
 
 ```text
-Resume ASMEP-REC-009B employee information business rules and technical design.
+Review ASMEP-REC-009 through REC-014 verification results and outstanding rollout checks.
 Propose the next scope and wait for my GO.
 ```

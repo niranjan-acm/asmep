@@ -12,6 +12,8 @@ export function OnboardingDashboard({ profile }: { profile: PortalProfile }) {
       <p>Keep this ID for your next visit.</p>
     </section>
     <h2>Next steps</h2>
-    <p>Review your offer under My Documents. HR will let you know when joining forms are available.</p>
+    <p>Complete your profile, upload joining documents and fill the applicable EPF and ESIC forms.</p>
+    <p>Open Declaration &amp; Submission to review your details, submit or see HR corrections.
+      After joining, download and sign your appointment letter under My Documents.</p>
   </>;
 }
