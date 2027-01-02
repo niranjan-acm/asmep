@@ -1341,3 +1341,8 @@ Proceed to Leave Management after Attendance Management. No policy defaults appr
   with an annotated tree of key folders and files. Kept the architecture
   diagram and removed the Operations and Development rules sections.
 - Documentation only. No application tests or rendered preview performed.
+
+## ASMEP-DOC-011B | README simplification
+
+- Removed the architecture overview and diagram from the root README.
+  Promoted Project tree to a second-level heading and preserved its contents.

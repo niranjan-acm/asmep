@@ -93,19 +93,7 @@ before starting the server.
 
 </details>
 
-## Architecture and repository map
-
-```text
-React web app ──────────┐
-                        ├──► Django REST API ──► Business modules ──► Tenant data
-FastAPI chatbot (JWT) ──┘                             │
-                                            Kernel contracts and events
-```
-
-The Docker stack includes PostgreSQL 16 with pgvector, Redis 7, MinIO and Celery workers and scheduler.
-See [backend contracts](docs/ARCHITECTURE-CONTRACTS.md) for details on module communication.
-
-### Project tree
+## Project tree
 
 ```text
 asmep/                              # Contains the ASMEP platform.

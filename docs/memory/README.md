@@ -8,6 +8,11 @@ After owner approval, read the authorized handoff entries. Never inspect Git or 
 
 ## Current handoff
 
+### ASMEP-DOC-011B
+
+- The root README now has a standalone Project tree section. The architecture
+  overview and diagram were removed. The annotated tree remains unchanged.
+
 ### ASMEP-DOC-011A
 
 - Restored the annotated project tree in the root README and retained the
