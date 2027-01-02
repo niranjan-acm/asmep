@@ -299,7 +299,12 @@ class Command(BaseCommand):
         legacy = Q(menu_code=None, label=label, parent__menu_code=source)
         if code in LEAVE_MASTERS:
             legacy |= Q(label=label, parent__menu_code__in=[source, MOVES[code]])
-        candidates = MenuMaster.objects.select_for_update().filter(module=module).filter(Q(menu_code=code) | legacy)
+        # The legacy parent lookup adds a nullable join that PostgreSQL cannot lock.
+        candidates = (
+            MenuMaster.objects.select_for_update(of=("self",))
+            .filter(module=module)
+            .filter(Q(menu_code=code) | legacy)
+        )
         rows = list(candidates[:2])
         if len(rows) > 1:
             raise CommandError(f"Ambiguous HRMS menu for {code}.")
