@@ -1,15 +1,29 @@
 from io import StringIO
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
+from kernel.accounts.management.commands import seed_navigation
 from kernel.accounts.models import AccessRole, UserRole
 from kernel.tenancy.context import tenant_context
 from kernel.tenancy.models import Tenant
 from modules.hrms.models import Company
+
+
+class NavigationLockTests(SimpleTestCase):
+    def test_relocate_locks_only_menu_rows_with_nullable_parent(self) -> None:
+        code = next(iter(seed_navigation.MOVES))
+        module = SimpleNamespace(module_code="HRMS")
+        parent = SimpleNamespace(menu_code=seed_navigation.MOVES[code])
+        with patch.object(seed_navigation, "MenuMaster") as menu:
+            lock = menu.objects.select_for_update
+            lock.return_value.filter.return_value.filter.return_value = []
+            seed_navigation.Command().relocate(None, module, parent, "Test menu", 1, code)
+            lock.assert_called_once_with(of=("self",))
 
 
 class ProductionSetupTests(TestCase):
