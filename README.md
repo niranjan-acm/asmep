@@ -102,27 +102,86 @@ FastAPI chatbot (JWT) ──┘                             │
                                             Kernel contracts and events
 ```
 
-| Path | What lives here |
-| --- | --- |
-| `frontend/` | React, TypeScript and Vite app, features and shared pnpm packages |
-| `backend/modules/` | Django business modules, APIs, services, selectors and models |
-| `backend/kernel/` | Tenancy, accounts, permissions, auditing, contracts and events |
-| `backend/config/` | Django settings, routes and Celery configuration |
-| `ai-service/` | FastAPI chatbot, retrieval, tools and safety checks |
-| `contracts/` | OpenAPI and versioned event schemas |
-| `scripts/`, `docs/` | Setup, checks, scaffolding, guides and decisions |
-
 The Docker stack includes PostgreSQL 16 with pgvector, Redis 7, MinIO and Celery workers and scheduler.
+See [backend contracts](docs/ARCHITECTURE-CONTRACTS.md) for details on module communication.
 
-### Development rules
+### Project tree
 
-- Use [kernel contracts](docs/ARCHITECTURE-CONTRACTS.md) for immediate answers and domain events for asynchronous work.
-  Never import another module directly or dynamically, including its interfaces. Keep linter exceptions disabled.
-- Scope reads and writes to the current tenant. Keep reads in selectors, writes in services and audit every state change.
-- Share frontend code through `frontend/packages/`. Keep features independent and regenerate API types instead of editing generated files.
-- The AI service calls Django with the user's token. Write tools require confirmation.
-
-See [repository rules](AGENTS.md), [architecture decisions](docs/adr/) and [coding agent setup](docs/ai-agents.md).
+```text
+asmep/                              # Contains the ASMEP platform.
+├── backend/                        # Runs the Django REST API.
+│   ├── config/                     # Configures Django, URL routes and Celery.
+│   ├── kernel/                     # Provides shared services for all business modules.
+│   │   ├── accounts/               # Manages user accounts and authentication.
+│   │   ├── audit/                  # Records who changed what and when.
+│   │   ├── common/                 # Provides shared models, API helpers and utilities.
+│   │   ├── contracts/              # Defines how modules request data from each other.
+│   │   │   ├── projects.py         # Defines project lookups and validation.
+│   │   │   ├── workforce.py        # Defines company, branch and manager checks.
+│   │   │   └── registry.py         # Connects each contract to its provider.
+│   │   ├── events/                 # Publishes and dispatches domain events.
+│   │   ├── rbac/                   # Checks roles, permissions and access scopes.
+│   │   └── tenancy/                # Keeps each tenant's data separate.
+│   ├── modules/                    # Organizes business logic by module.
+│   │   ├── hrms/                   # Manages employees, attendance, leave and payroll.
+│   │   │   ├── api/                # Exposes HRMS endpoints.
+│   │   │   ├── events/             # Handles HRMS domain events.
+│   │   │   ├── management/         # Provides HRMS administration commands.
+│   │   │   ├── migrations/         # Tracks changes to the HRMS database schema.
+│   │   │   ├── models/             # Defines HRMS records and relationships.
+│   │   │   ├── selectors/          # Reads HRMS data for views and reports.
+│   │   │   ├── services/           # Applies business rules and saves changes.
+│   │   │   ├── templates/          # Stores templates for HRMS output.
+│   │   │   └── tests/              # Checks HRMS behavior.
+│   │   ├── pmg/                    # Manages projects and project assignments.
+│   │   ├── procurement/            # Handles purchasing workflows.
+│   │   └── disciplines/            # Runs the shared engineering engine.
+│   │       ├── architecture/       # Configures architectural work.
+│   │       ├── electrical/         # Configures electrical engineering.
+│   │       ├── mechanical/         # Configures mechanical engineering.
+│   │       ├── plumbing/           # Configures plumbing design.
+│   │       └── structural/         # Configures structural engineering.
+│   ├── check_architecture.py       # Checks module boundaries and import rules.
+│   └── manage.py                   # Runs Django management commands.
+├── frontend/                       # Contains the React and TypeScript workspace.
+│   ├── apps/web/                   # Runs the web application with Vite.
+│   ├── features/                   # Groups screens by business area.
+│   │   ├── chatbot/                # Displays the AI assistant.
+│   │   ├── disciplines/            # Displays engineering workflows.
+│   │   ├── hrms/                   # Provides employee and HR screens.
+│   │   ├── pmg/                    # Provides project management screens.
+│   │   └── procurement/            # Provides purchasing screens.
+│   └── packages/                   # Shares code across frontend features.
+│       ├── api-client/             # Connects the web app to the API.
+│       ├── auth/                   # Handles sign-in and user sessions.
+│       └── ui/                     # Provides reusable interface components.
+├── ai-service/                     # Runs the FastAPI assistant.
+│   ├── app/                        # Contains the assistant application.
+│   │   ├── agents/                 # Coordinates assistant tasks.
+│   │   ├── api/                    # Exposes assistant endpoints.
+│   │   ├── clients/                # Calls Django APIs on behalf of users.
+│   │   ├── guardrails/             # Checks safety and confirmation requirements.
+│   │   ├── prompts/                # Stores instructions for the assistant.
+│   │   ├── rag/                    # Retrieves relevant reference material.
+│   │   └── tools/                  # Defines actions the assistant can take.
+│   ├── evals/                      # Stores evaluation cases for the assistant.
+│   └── tests/                      # Checks AI service behavior.
+├── contracts/                      # Stores shared API and event schemas.
+│   ├── events/                     # Defines versioned event formats.
+│   └── openapi/                    # Describes API endpoints and data types.
+├── docs/                           # Collects project guides and reference material.
+│   ├── adr/                        # Records architecture decisions.
+│   ├── memory/                     # Tracks completed work and pending checks.
+│   ├── sources/                    # Groups source material by purpose.
+│   │   ├── business-documents/     # Stores business requirements and references.
+│   │   └── workflow/               # Stores workflow references.
+│   └── ui-reference/               # Stores interface design references.
+├── scripts/                        # Provides setup and development tools.
+├── .env.example                    # Lists sample environment settings.
+├── docker-compose.yml              # Defines the local development stack.
+├── Makefile                        # Groups common development commands.
+└── README.md                       # Introduces the platform and local setup.
+```
 
 ## Common commands
 
@@ -135,41 +194,3 @@ See [repository rules](AGENTS.md), [architecture decisions](docs/adr/) and [codi
 | `make schema` | Refresh `contracts/openapi/schema.yaml` after API changes |
 | `make module name=<name>` | Scaffold a business module |
 | `cd frontend && pnpm typecheck` | Check frontend types |
-
-## Operations
-
-<details>
-<summary>SQLite backup, recovery and machine transfers</summary>
-
-Pause writers and edits before running `make backup` as the application owner.
-Keep the passphrase separately. Copy the verified encrypted archive and checksum
-from `~/ASMEP-BACKUPS/` off the machine. The backup covers local SQLite, media,
-environment files, business documents and memory. Handle remote stores and external keys separately.
-
-For [standalone recovery](docs/BACKUP-RESTORE.md#standalone-restore), place a trusted
-`scripts/restore-full.sh` beside the archive and matching `.sha256` file.
-Run `bash restore-full.sh NAME.tar.gz.gpg` as a normal user and choose a new directory.
-Setup needs network access and runs code from the archive. Older OPS-002 format 1 backups are supported.
-
-Review source-only packages with `bash scripts/backup-source.sh --list`.
-Preserve data, business documents and environment files separately.
-See [backup and recovery](docs/BACKUP-RESTORE.md) for the full procedure.
-
-</details>
-
-<details>
-<summary>Deployment and restricted onboarding</summary>
-
-For a configured deployment with initialized or restored PostgreSQL, follow
-[deployment and owner checks](docs/DEPLOYMENT.md). Use the standalone deployment
-file for controlled restores. Behind a TLS proxy, run
-`ASMEP_ENV_FILE=/secure/asmep/deploy.env bash scripts/deploy.sh`.
-
-The standalone `/onboarding` portal has email and local preview off by default.
-[Invitation setup](docs/HRMS-PHASE-4-RECRUITMENT.md#local-invitation-preview)
-starts at migration 0023. The [REC-010 through REC-014 checklist](docs/HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-010-through-rec-014)
-covers migrations through 0028 for that checkpoint. Verify the target environment
-before rollout. Seed navigation, review grants and templates, regenerate the API
-contract and keep `HRMS_PRIVATE_KEY` stable. PDF processing needs pdftotext and LibreOffice.
-
-</details>

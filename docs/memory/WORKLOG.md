@@ -1334,3 +1334,10 @@ Proceed to Leave Management after Attendance Management. No policy defaults appr
   require kernel contracts or events. Retained recovery and rollout precautions.
 - Reviewed against the approved documentation. Setup commands and link targets
   were not independently tested. No application, database or Git changes.
+
+## ASMEP-DOC-011A | README project tree
+
+- Checked the approved directory listings and replaced the short path table
+  with an annotated tree of key folders and files. Kept the architecture
+  diagram and removed the Operations and Development rules sections.
+- Documentation only. No application tests or rendered preview performed.

@@ -8,6 +8,12 @@ After owner approval, read the authorized handoff entries. Never inspect Git or 
 
 ## Current handoff
 
+### ASMEP-DOC-011A
+
+- Restored the annotated project tree in the root README and retained the
+  architecture diagram. Operations and Development rules were removed from
+  the README. Dedicated guides and repository rules remain in place.
+
 ### ASMEP-DOC-011
 
 - The [root README](../../README.md) now starts with module scope and local
