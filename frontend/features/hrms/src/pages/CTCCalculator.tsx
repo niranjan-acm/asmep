@@ -1,3 +1,4 @@
+import { displayTimestamp } from "@platform/ui";
 import { useState } from "react";
 import { useCTCPreview, useCTCWorkspace, useCTCWrite } from "../api";
 import { ErrorNote, useAccess } from "../components/common";
@@ -124,7 +125,7 @@ function Calculator({ application, data }: { application: string; data: CTCWorks
     <h3>Proposal history</h3>
     {!latest && <p>No saved calculations.</p>}
     {data.history.map((row) => <details key={row.id}>
-      <summary>Revision {row.revision} · {money(row.snapshot.annual.total_ctc)} · {new Date(row.created_at).toLocaleString()}
+      <summary>Revision {row.revision} · {money(row.snapshot.annual.total_ctc)} · {displayTimestamp(row.created_at)}
         {row.finalized_at ? " · Final" : ""}</summary>
       <Breakdown result={row.snapshot} />
       {row.id === latest?.id && !row.finalized_at && can("ctc.finalize") &&

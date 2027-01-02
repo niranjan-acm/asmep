@@ -1,5 +1,17 @@
 # ASMEP technology stack
 
+## Documentation review checkpoint
+
+The frontend manifest pins pnpm 9.12.0. Feature manifests were found for
+HRMS, PMG, Procurement and Disciplines. The backend Ruff configuration uses
+a 120-character line limit and py311 syntax target. The root conventions
+specify Python 3.12 and a 100-character line limit. Resolve this difference
+before changing tooling. No configuration was changed in this review.
+
+The [AI service guide](ai-agents.md) describes current keyword routing.
+The earlier version inventory below is historical. Installed dependencies,
+lockfile resolutions and deployed versions were not rechecked.
+
 Reviewed 18 December 2026. This inventory covers first-party source, manifests, the frontend lockfile, configuration and contracts. Python ranges are dependency requirements. Frontend versions are lockfile resolutions. Docker tags describe configured images. Installed versions, running services and deployment state were outside this review.
 
 ## How the components fit together

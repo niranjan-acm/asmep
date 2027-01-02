@@ -1,19 +1,21 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Me } from "@platform/auth";
-import { PERMS, UI, visibleModules, type PortalModule } from "../config/modules.config";
-import { moduleName, destination, routeModule, routeSelection } from "../config/routes";
+import { menuLabel, PERMS, UI, visibleModules, type PortalModule } from "../config/modules.config";
+import { moduleName, routeModule, routeSelection } from "../config/routes";
 import tokens from "../styles/tokens.css?inline";
 import styles from "../styles/portal.css?inline";
 import features from "../styles/features.css?inline";
 import { useNavigation } from "./RoleSwitcher";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
-import type { Selection } from "./SidebarMenu";
 import { AssignCard } from "./AssignCard";
 import { Calendar } from "./Calendar";
 import { PageTitle } from "./PageTitle";
 import { IconSprite } from "./Icon";
+import { HrmsDashboard } from "./HrmsDashboard";
+import { GlobalDashboard } from "./GlobalDashboard";
+import dashboard from "../styles/dashboard.css?inline";
 
 const preview = import.meta.env.DEV && import.meta.env.VITE_PREVIEW_AS_ROLE === "true";
 const empty: PortalModule = { name: "Account", icon: "user", menus: [] };
@@ -40,22 +42,21 @@ export function AppLayout({ me, children }: { me: Me; children: ReactNode }) {
   const matched = modules.find((item) => moduleName(item) === selected || item.name === selected);
   const current = matched ?? modules[0] ?? empty;
   const active = routeSelection(current, path, location.state?.selection);
+  const breadcrumb = active ? menuLabel(current, active.parent) : current.name;
   const [toggle, setToggle] = useState<{ key: string; index: number }>();
   const expanded =
     toggle?.key === location.key
       ? toggle.index
       : account && location.state?.expandedIndex != null
         ? location.state.expandedIndex
-        : Math.max(
-            0,
-            current.menus.findIndex(([parent]) => parent === active?.parent),
+        : current.menus.findIndex(([parent, , children]) =>
+            active ? parent === active.parent : children.length > 0,
           );
   const label = current.name + " " + UI.menu;
   const name = role ? UI.employee : me.employee?.full_name || me.user.username;
 
-  function openModule(item?: PortalModule, selection?: Selection) {
-    const target = item && selection ? destination(item, selection.child, selection.parent) : "/";
-    navigate(target, { state: { portalModule: item?.name, selection } });
+  function openModule(item?: PortalModule) {
+    navigate("/", { state: { portalModule: item?.name } });
   }
   const unavailable =
     !account && me.active_assignment_id && (!modules.length || (requested && !matched));
@@ -69,7 +70,7 @@ export function AppLayout({ me, children }: { me: Me; children: ReactNode }) {
 
   return (
     <>
-      <style>{[tokens, styles, features].join("\n")}</style>
+      <style>{[tokens, styles, features, dashboard].join("\n")}</style>
       <IconSprite />
       <Header
         expandedIndex={expanded}
@@ -80,32 +81,38 @@ export function AppLayout({ me, children }: { me: Me; children: ReactNode }) {
       />
       <div className="shell">
         <Sidebar
+          key={current.name}
           label={label}
-          menus={current.menus}
+          module={current}
           expanded={expanded}
           active={active}
           onToggle={(index) => setToggle({ key: location.key, index })}
-          onSelect={(item) => openModule(current, item)}
         />
         <main>
           {unavailable ? (
             <p role="status">{message}</p>
           ) : path === "/" ? (
             <>
-              <PageTitle label={label} active={active} role={role} />
-              <AssignCard
+              {moduleName(current) === "Global" ? (
+                <GlobalDashboard me={me} />
+              ) : current.code === "HRMS" || current.name === "HRMS" ? (
+                <HrmsDashboard me={me} module={current} />
+              ) : (
+                <PageTitle label={label} active={active} role={role} />
+              )}
+              {(role || !["Global", "HRMS"].includes(moduleName(current)) && current.code !== "HRMS") && <AssignCard
                 role={role}
                 onChange={(value) => {
                   setRole(value);
                   openModule();
                 }}
-              />
-              <Calendar />
+              />}
+              {!["Global", "HRMS"].includes(moduleName(current)) && current.code !== "HRMS" && <Calendar />}
             </>
           ) : (
             <div className="feature-content">
               <p className="feature-crumb">
-                {account ? "Account" : (active?.parent ?? current.name)}
+                {account ? "Account" : breadcrumb}
               </p>
               {children}
             </div>

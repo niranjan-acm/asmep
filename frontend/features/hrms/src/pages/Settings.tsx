@@ -365,6 +365,24 @@ function MasterManager({ def }: { def: MasterDef }) {
   );
 }
 
+export function LeaveMaster({resource}: {resource: "leave-types" | "holidays"}) {
+  return <RequireHr><div className="stack">
+    <PageHeader title={resource === "holidays" ? "Holiday Calendar" : "Leave Type Master"}/>
+    <MasterManager key={resource} def={MASTERS[resource]}/>
+  </div></RequireHr>;
+}
+
+export function Shifts() {
+  return (
+    <RequireHr>
+      <div className="stack">
+        <PageHeader title="Shifts" />
+        <MasterManager def={MASTERS.shifts} />
+      </div>
+    </RequireHr>
+  );
+}
+
 export function Settings() {
   const [tab, setTab] = useState<string>("departments");
   const items = Object.entries(MASTERS).map(([value, d]) => ({ value, label: d.label }));

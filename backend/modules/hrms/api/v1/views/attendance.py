@@ -16,7 +16,9 @@ from modules.hrms.api.v1.serializers.attendance import (
     PunchBatchSerializer,
     RegularizationSerializer,
 )
+from modules.hrms.api.v1.serializers.attendance_management import ReportQuery
 from modules.hrms.models import Attendance, AttendanceRegularization, BiometricDevice
+from modules.hrms.selectors import attendance_reports
 from modules.hrms.selectors import attendance_selectors as sel
 from modules.hrms.services import attendance_service as svc
 from modules.hrms.services import master_data
@@ -33,9 +35,24 @@ class AttendanceViewSet(TenantScopedMixin, viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         return sel.visible_attendance(self.request.user, self.request.query_params)
 
+    @extend_schema(parameters=[ReportQuery], responses=dict)
+    @action(detail=False, methods=["get"])
+    def calendar(self, request):
+        query = ReportQuery(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        employee = own_employee(request.user)
+        month = query.validated_data["month"]
+        return Response(
+            {
+                "rows": attendance_reports.register(employee.company, month, employee),
+                "punches": attendance_reports.history(employee, month),
+                "timezone": employee.company.timezone,
+            }
+        )
+
 
 class WebPunchView(TenantScopedMixin, APIView):
-    """Self-service check-in / check-out. Each call records a punch; first=in, last=out."""
+    """Alternate check-in and check-out within the company day."""
 
     @extend_schema(request=None, responses=AttendanceSerializer)
     def post(self, request):
@@ -89,8 +106,8 @@ class RegularizationViewSet(
 
 
 class BiometricDeviceViewSet(
-    HRActionsMixin,
     TenantScopedMixin,
+    HRActionsMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.CreateModelMixin,
@@ -126,6 +143,7 @@ class DevicePrincipal:
 
     def __init__(self, device):
         self.device = device
+        self.tenant_id = device.tenant_id
 
 
 class DeviceKeyAuthentication(BaseAuthentication):
@@ -133,7 +151,7 @@ class DeviceKeyAuthentication(BaseAuthentication):
         key = request.headers.get("X-Device-Key")
         if not key:
             return None
-        device = svc.authenticate_device(key)
+        device = svc.authenticate_device(key, request.headers.get("X-Device-Tenant", ""))
         if device is None:
             raise AuthenticationFailed("Invalid or inactive device key.")
         return DevicePrincipal(device), device
@@ -155,7 +173,7 @@ class IsDevice(BasePermission):
         return isinstance(request.auth, BiometricDevice)
 
 
-class BiometricPunchView(APIView):
+class BiometricPunchView(TenantScopedMixin, APIView):
     """Biometric devices (or their bridge software) POST batches of punches here."""
 
     authentication_classes = [DeviceKeyAuthentication]

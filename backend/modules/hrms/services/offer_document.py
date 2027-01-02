@@ -38,7 +38,7 @@ def word(offer):
     )
     context["annual"] = context["yearly"]["total_ctc"]
     for key in ("offer_date", "deadline", "joining"):
-        context[key] = getattr(offer, key).strftime("%d %B %Y")
+        context[key] = getattr(offer, key).strftime("%d-%m-%Y")
     template = DocxTemplate(TEMPLATE)
     template.render(context, jinja_env=Environment(undefined=StrictUndefined, autoescape=True))
     stream = BytesIO()

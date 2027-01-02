@@ -1,3 +1,4 @@
+import { DateControl, localDay } from "@platform/ui";
 import { useState, type FormEvent } from "react";
 
 import { useCandidateDuplicates, useCandidateOptions, useCandidateSave, useVacancyList } from "../api";
@@ -13,6 +14,12 @@ const groups = {
   Recruitment: ["reference", "remarks"],
 };
 const numeric = ["current_ctc", "expected_ctc", "experience_years", "notice_days"];
+function latestBirthDate() {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return localDay(yesterday);
+}
+
 const dates = ["birth_date", "available_on"];
 const labels: Record<string, string> = {
   first_name: "First name *", current_ctc: "Current annual CTC", expected_ctc: "Expected annual CTC",
@@ -149,7 +156,7 @@ export function CandidateForm({ scope, job, initial: loaded, choose, close }: Pr
         {Object.entries(groups).map(([group, names]) => <section key={group}>
           <h3>{group}</h3><div className="cand-grid">
             {names.map((key) => <label key={key}>{title(key)}
-              <input value={fields[key] ?? ""} required={key === "first_name"}
+              <DateControl max={key === "birth_date" ? latestBirthDate() : undefined} value={fields[key] ?? ""} required={key === "first_name"}
                 type={dates.includes(key) ? "date" : numeric.includes(key) ? "number" : key === "email" ? "email" : "text"}
                 step={key === "notice_days" ? 1 : "any"} onChange={(e) => {
                   setFields({ ...fields, [key]: e.target.value }); mark(key);
@@ -202,7 +209,7 @@ export function CandidateForm({ scope, job, initial: loaded, choose, close }: Pr
           <label>Institute<input value={row.institute} onChange={(e) => {
             setEducation(education.map((v, n) => n === i ? { ...v, institute: e.target.value } : v)); mark("education");
           }} /></label>
-          <label>Passing year<input type="number" value={row.passing_year ?? ""} onChange={(e) => {
+          <label>Passing year<input type="number" max={new Date().getFullYear()} value={row.passing_year ?? ""} onChange={(e) => {
             setEducation(education.map((v, n) => n === i ? { ...v, passing_year: Number(e.target.value) || null } : v));
             mark("education");
           }} /></label>
@@ -212,7 +219,7 @@ export function CandidateForm({ scope, job, initial: loaded, choose, close }: Pr
         <h3>Employment history</h3>
         {experience.map((row, i) => <div key={i} className="cand-grid">
           {(["employer", "position", "started_on", "ended_on"] as const).map((key) =>
-            <label key={key}>{title(key)}<input value={row[key] ?? ""} required={key === "employer"}
+            <label key={key}>{title(key)}<DateControl max={key.endsWith("_on") ? localDay() : undefined} value={row[key] ?? ""} required={key === "employer"}
               type={key.endsWith("_on") ? "date" : "text"} onChange={(e) => {
                 setExperience(experience.map((v, n) => n === i ? { ...v, [key]: e.target.value || (key.endsWith("_on") ? null : "") } : v));
                 mark("experience");

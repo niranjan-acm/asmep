@@ -1,3 +1,4 @@
+import { displayTimestamp } from "@platform/ui";
 import { useState } from "react";
 
 import { useResumeFile, useResumePreview } from "../api";
@@ -64,7 +65,7 @@ export function ResumeReview({ candidate, onFile, onSuggestions, pending }: Prop
         Detach file and keep fields
       </button></div>}
     {candidate?.resumes.map((v) => <div key={v.id} className="cand-bar">
-      v{v.version} · {v.extension} · {new Date(v.created_at).toLocaleDateString()}
+      v{v.version} · {v.extension} · {displayTimestamp(v.created_at)}
       <button type="button" disabled={busy} onClick={() => open(v, true)}>Preview text</button>
       <button type="button" disabled={busy} onClick={() => open(v, false)}>Download</button>
     </div>)}

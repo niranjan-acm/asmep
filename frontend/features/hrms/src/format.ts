@@ -1,5 +1,5 @@
-import { displayDate } from "@platform/ui";
-export const todayIso = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in the user's timezone
+import { displayDate, localDay } from "@platform/ui";
+export const todayIso = () => localDay(); // YYYY-MM-DD in the user's timezone
 
 export const fmtDate = (d: string | null) => d ? displayDate(d) : "-";
 export const fmtShortDate = displayDate;

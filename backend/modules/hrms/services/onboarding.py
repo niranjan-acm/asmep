@@ -115,7 +115,10 @@ def transition(*, actor, employee_id, command, note=""):
         update_fields=["profile_status", "profile_note", "profile_verified_at", "profile_verified_by", "updated_at"]
     )
     if command == "activate":
-        leave_service.allocate_balances(employee=employee, year=timezone.localdate().year)
+        leave_service.allocate_balances(employee=employee, year=timezone.localdate().year, actor=actor)
+        from modules.hrms.services.policy_assignment import enroll
+
+        enroll(actor=actor, employee=employee)
     record_audit(
         actor=actor,
         action=command,

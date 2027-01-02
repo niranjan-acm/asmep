@@ -1,3 +1,4 @@
+import { displayTimestamp } from "@platform/ui";
 import { apiFetch } from "@platform/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HR } from "../api";
@@ -31,9 +32,9 @@ export function InvitationControls({ row, scope }: { row: OnboardingRow; scope: 
   return <fieldset disabled={query.isFetching || command.isPending}>
     <legend>Restricted onboarding access</legend>
     <p>{data.email} · <strong>{data.status.replaceAll("_", " ")}</strong></p>
-    {data.accepted_at && <p>Password set on {new Date(data.accepted_at).toLocaleString()}</p>}
+    {data.accepted_at && <p>Password set on {displayTimestamp(data.accepted_at)}</p>}
     {data.expires_at && ["sent","preview","expired"].includes(data.status) &&
-      <p>Link expiry {new Date(data.expires_at).toLocaleString()}</p>}
+      <p>Link expiry {displayTimestamp(data.expires_at)}</p>}
     {data.status === "failed" && <p role="alert">Delivery failed. Check email settings before resending.</p>}
     {row.status === "initiated" && can("onboarding.approve") && <>
       {data.preview && <p>Local preview only. No email will be sent.</p>}
@@ -52,7 +53,7 @@ export function InvitationControls({ row, scope }: { row: OnboardingRow; scope: 
     <ErrorNote error={query.error ?? command.error} />
     <details><summary>Invitation history</summary>
       {!data.history.length && <p>No activity yet.</p>}
-      {data.history.map(item => <p key={item.created_at}>{new Date(item.created_at).toLocaleString()} · {item.event.replaceAll("_", " ")}</p>)}
+      {data.history.map(item => <p key={item.created_at}>{displayTimestamp(item.created_at)} · {item.event.replaceAll("_", " ")}</p>)}
     </details>
   </fieldset>;
 }

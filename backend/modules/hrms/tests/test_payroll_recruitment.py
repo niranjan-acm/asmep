@@ -63,6 +63,10 @@ def test_payslip_visibility_and_publish_flow(world, client_for):
     hr.post(f"{B}/payslips/generate/", {"year": y, "month": m}, format="json")
     assert client_for(world.emp.user).get(f"{B}/payslips/").json()["count"] == 0  # drafts are hidden
     assert hr.get(f"{B}/payslips/").json()["count"] == 6
+    assert hr.post(f"{B}/payslips/publish/", {"year": y, "month": m}, format="json").status_code == 400
+    from .test_payroll_management_api import approved_run
+
+    approved_run(world, client_for, y, m)
     assert hr.post(f"{B}/payslips/publish/", {"year": y, "month": m}, format="json").json() == {"published": 6}
     mine = client_for(world.emp.user).get(f"{B}/payslips/").json()
     assert mine["count"] == 1 and mine["results"][0]["employee_code"] == "E1"

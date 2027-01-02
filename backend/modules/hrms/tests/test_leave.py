@@ -118,10 +118,11 @@ def test_cannot_decide_twice_and_cannot_cancel_others(world, client_for):
 
 
 def test_balances_visibility(world, client_for):
+    year = timezone.localdate().year + 1
     assert client_for(world.emp.user).get(f"{B}/leave-balances/").json()["count"] == 1
     assert client_for(world.mgr.user).get(f"{B}/leave-balances/").json()["count"] == 3  # self + 2 reports
-    assert client_for(world.emp.user).post(f"{B}/leave-balances/allocate/", {"year": 2027}).status_code == 403
-    assert client_for(world.hr.user).post(f"{B}/leave-balances/allocate/", {"year": 2027}).json()["created"] == 6
+    assert client_for(world.emp.user).post(f"{B}/leave-balances/allocate/", {"year": year}).status_code == 403
+    assert client_for(world.hr.user).post(f"{B}/leave-balances/allocate/", {"year": year}).json()["created"] == 6
 
 
 def test_carry_forward(world, client_for):

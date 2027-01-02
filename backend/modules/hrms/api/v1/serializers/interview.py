@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from modules.hrms.models import (
@@ -19,6 +20,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         fields = ("id", "full_name", "email", "job", "title", "company", "status", "held_from", "created_at", "source")
 
 
+@extend_schema_serializer(component_name="InterviewApplicationHistory")
 class HistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = ApplicationHistory

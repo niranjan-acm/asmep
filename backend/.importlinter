@@ -12,13 +12,13 @@ forbidden_modules =
     modules
 
 [importlinter:contract:modules-independent]
-name = Business modules are independent (talk via interfaces.py or events)
+name = Business modules are independent (use kernel contracts or events)
 type = independence
 modules =
     modules.pmg
     modules.disciplines
-        modules.hrms
-        modules.procurement
+    modules.hrms
+    modules.procurement
     # <new-module-independence>
 
 [importlinter:contract:disciplines-independent]

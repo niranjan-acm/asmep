@@ -24,6 +24,7 @@ class AttendancePunch(TenantOwnedModel):
     class Source(models.TextChoices):
         BIOMETRIC = "biometric", "Biometric"
         WEB = "web", "Web"
+        IMPORT = "import", "Excel"
 
     employee = models.ForeignKey("hrms.Employee", on_delete=models.PROTECT, related_name="punches")
     device = models.ForeignKey(
@@ -57,6 +58,11 @@ class Attendance(TenantOwnedModel):
     check_in = models.DateTimeField(null=True, blank=True)
     check_out = models.DateTimeField(null=True, blank=True)
     work_minutes = models.PositiveIntegerField(default=0)
+    break_minutes = models.PositiveIntegerField(default=0)
+    early_minutes = models.PositiveIntegerField(default=0)
+    overtime_minutes = models.PositiveIntegerField(default=0)
+    approved_overtime = models.PositiveIntegerField(default=0)
+    work_mode = models.CharField(max_length=8, blank=True)
     status = models.CharField(max_length=12, choices=Status.choices)
     is_late = models.BooleanField(default=False)
     source = models.CharField(max_length=10, choices=Source.choices, default=Source.PUNCH)

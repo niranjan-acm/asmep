@@ -80,10 +80,11 @@ def entries(master):
             yield code, data.DEPARTMENTS[code], {}
     elif master == "designations":
         for code, name in data.DESIGNATIONS.items():
-            yield code, name, {}
+            grade = data.DESIGNATION_GRADES.get(code)
+            yield code, name, {"level": data.GRADE_RANKS[grade]} if grade else {}
     elif master == "grades":
         for code, name in data.GRADES.items():
-            yield code, name, {"grade_level": int(code[1:])}
+            yield code, name, {"grade_level": data.GRADE_RANKS[code]}
     elif master == "qualifications":
         for level, items in data.QUALIFICATIONS.items():
             for code, name in items.items():
@@ -174,9 +175,12 @@ class Command(BaseCommand):
         for code, name, extra in entries(master):
             child = model is Department and code in data.ENGINEERING_CHILDREN
             code_match = Q(**{code_field + "__iexact": code})
+            name_match = Q(**{name_field + "__iexact": name})
             if model is Designation:
                 code_match &= Q(company=company) | Q(company__isnull=True)
-            matches = list(rows.filter(code_match | Q(**{name_field + "__iexact": name})))
+                for alias in data.DESIGNATION_ALIASES.get(code, ()):
+                    name_match |= Q(name__iexact=alias)
+            matches = list(rows.filter(code_match | name_match))
             obj = matches[0] if len(matches) == 1 else None
             values = {**scope, code_field: code, name_field: name, **extra}
             if child:

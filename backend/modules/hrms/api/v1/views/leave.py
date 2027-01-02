@@ -31,8 +31,8 @@ class HolidayViewSet(MasterDataViewSet):
 
 
 class LeaveBalanceViewSet(
-    HRActionsMixin,
     TenantScopedMixin,
+    HRActionsMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     viewsets.GenericViewSet,
@@ -48,7 +48,9 @@ class LeaveBalanceViewSet(
     def allocate(self, request):
         s = self.get_serializer(data=request.data)
         s.is_valid(raise_exception=True)
-        created = svc.allocate_balances(year=s.validated_data["year"], employee=s.validated_data.get("employee"))
+        created = svc.allocate_balances(
+            actor=request.user, year=s.validated_data["year"], employee=s.validated_data.get("employee")
+        )
         return Response({"created": created})
 
 

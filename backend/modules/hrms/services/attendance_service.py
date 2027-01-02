@@ -1,6 +1,7 @@
 import hashlib
 import secrets
 from datetime import date, datetime, timedelta
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
@@ -19,6 +20,9 @@ from modules.hrms.models import (
     Location,
     Shift,
 )
+from modules.hrms.services.attendance_calculation import calculate, validate_times
+from modules.hrms.services.attendance_period import ensure_open
+from modules.hrms.services.attendance_policy import policy_for, today
 
 DEFAULT_FULL, DEFAULT_HALF = 480, 240
 
@@ -46,8 +50,10 @@ def evaluate(shift: Shift | None, check_in: datetime, check_out: datetime | None
     return Attendance.Status.ABSENT, minutes, is_late
 
 
+@transaction.atomic
 def recompute_day(employee: Employee, day: date) -> Attendance | None:
-    """Rebuild the attendance row of `day` from raw punches (first = in, last = out)."""
+    """Pair company-local punches chronologically."""
+    ensure_open(employee, day)
     existing = Attendance.objects.filter(employee=employee, date=day).first()
     if existing and (existing.is_regularized or existing.leave_request_id):
         return existing  # approved edits and leave days are never overwritten by punches
@@ -60,45 +66,48 @@ def recompute_day(employee: Employee, day: date) -> Attendance | None:
     )
     if not punches:
         return existing
-    check_in = punches[0].punched_at
-    check_out = punches[-1].punched_at if len(punches) > 1 else None
-    status, minutes, is_late = evaluate(employee.shift, check_in, check_out, tz)
     row, _ = Attendance.objects.update_or_create(
         employee=employee,
         date=day,
         defaults={
-            "check_in": check_in,
-            "check_out": check_out,
-            "work_minutes": minutes,
-            "status": status,
-            "is_late": is_late,
+            **calculate(employee, day, [p.punched_at for p in punches]),
             "source": Attendance.Source.PUNCH,
         },
     )
+    record_audit(action="calculate", entity_type="hrms.Attendance", entity_id=row.pk)
     return row
 
 
 @transaction.atomic
-def record_punches(*, entries: list[tuple[Employee, datetime]], source: str, device=None) -> dict:
+def record_punches(*, entries: list[tuple[Employee, datetime]], source: str, device=None, actor=None) -> dict:
     created = duplicates = 0
     touched: set[tuple[Employee, date]] = set()
-    for employee, punched_at in entries:
-        _, was_created = AttendancePunch.objects.get_or_create(
+    for employee, punched_at in sorted(entries, key=lambda item: (item[0].company_id, item[0].pk, item[1])):
+        if employee.profile_status != "active" or employee.is_deleted or punched_at > timezone.now():
+            raise DomainError("Use an active employee and a past punch.")
+        punch, was_created = AttendancePunch.objects.get_or_create(
             employee=employee, punched_at=punched_at, defaults={"device": device, "source": source}
         )
         if was_created:
+            record_audit(action="punch", entity_type="hrms.AttendancePunch", entity_id=punch.pk, actor=actor)
             created += 1
             touched.add((employee, punched_at.astimezone(_tz(employee)).date()))
         else:
             duplicates += 1
-    for employee, day in touched:
+    for employee, day in sorted(touched, key=lambda item: (item[0].company_id, item[0].pk, item[1])):
         recompute_day(employee, day)
     return {"created": created, "duplicates": duplicates}
 
 
+@transaction.atomic
 def web_punch(*, employee: Employee) -> Attendance:
     now = timezone.now()
-    record_punches(entries=[(employee, now)], source=AttendancePunch.Source.WEB)
+    ensure_open(employee, now.astimezone(_tz(employee)).date())
+    if employee.status not in ("active", "on_notice", "probation"):
+        raise DomainError("Web punches require active employment.")
+    if AttendancePunch.objects.filter(employee=employee, punched_at__gt=now - timedelta(seconds=15)).exists():
+        raise DomainError("Punch already received. Wait 15 seconds.")
+    record_punches(entries=[(employee, now)], source=AttendancePunch.Source.WEB, actor=employee.user)
     return Attendance.objects.get(employee=employee, date=now.astimezone(_tz(employee)).date())
 
 
@@ -112,7 +121,7 @@ def register_device(
     *, actor, name: str, serial_number: str = "", location: Location | None = None, is_active: bool = True
 ):
     """Returns (device, plaintext_key). The key is shown ONCE and only its hash is stored."""
-    key = secrets.token_urlsafe(32)
+    key = f"{actor.tenant_id}.{secrets.token_urlsafe(32)}"
     device = BiometricDevice.objects.create(
         name=name, serial_number=serial_number, location=location, is_active=is_active, key_hash=_hash(key)
     )
@@ -126,14 +135,23 @@ def register_device(
     return device, key
 
 
-def authenticate_device(key: str) -> BiometricDevice | None:
-    """Cross-tenant lookup by key hash (a device is not a user; it carries its tenant)."""
-    return BiometricDevice.all_objects.filter(key_hash=_hash(key), is_active=True).first()
+def authenticate_device(key: str, tenant: str = "") -> BiometricDevice | None:
+    """Legacy keys require a tenant hint. The digest must match within that tenant."""
+    try:
+        tenant_id = UUID(key.split(".", 1)[0] if "." in key else tenant)
+    except ValueError:
+        return None
+    with tenant_context(tenant_id):
+        return BiometricDevice.objects.filter(key_hash=_hash(key), is_active=True, tenant__is_active=True).first()
 
 
+@transaction.atomic
 def ingest_device_punches(*, device: BiometricDevice, rows: list[dict]) -> dict:
     """rows: [{"employee_code": "E001", "timestamp": <aware datetime>}, ...]"""
     with tenant_context(device.tenant_id):
+        device = BiometricDevice.objects.select_for_update().filter(pk=device.pk, is_active=True).first()
+        if device is None:
+            raise PermissionDeniedError("Inactive device.")
         codes = {r["employee_code"] for r in rows}
         employees = {
             e.employee_code: e
@@ -144,12 +162,18 @@ def ingest_device_punches(*, device: BiometricDevice, rows: list[dict]) -> dict:
         entries, rejected = [], []
         for r in rows:
             emp = employees.get(r["employee_code"])
-            if emp is None or emp.status in ("resigned", "terminated"):
+            if (
+                emp is None
+                or emp.profile_status != "active"
+                or emp.status not in ("active", "on_notice", "probation")
+                or (device.location_id and device.location_id != emp.location_id)
+            ):
                 rejected.append(r["employee_code"])
             else:
                 entries.append((emp, r["timestamp"]))
         result = record_punches(entries=entries, source=AttendancePunch.Source.BIOMETRIC, device=device)
-        BiometricDevice.all_objects.filter(pk=device.pk).update(last_seen_at=timezone.now())
+        BiometricDevice.objects.filter(pk=device.pk).update(last_seen_at=timezone.now())
+        record_audit(action="ingest", entity_type="hrms.BiometricDevice", entity_id=device.pk, changes=result)
     return {**result, "rejected_codes": sorted(set(rejected))}
 
 
@@ -160,8 +184,13 @@ def request_regularization(
 ) -> AttendanceRegularization:
     if not can_act_for(actor, employee):
         raise PermissionDeniedError("You can only request regularization for yourself.")
-    if day > timezone.localdate():
-        raise DomainError("You cannot regularize a future date.")
+    if not reason.strip():
+        raise DomainError("Give a correction reason.")
+    ensure_open(employee, day)
+    validate_times(employee, day, check_in, check_out)
+    policy = policy_for(employee, day)
+    if policy and (today(employee.company) - day).days > policy.window:
+        raise DomainError("The correction window has closed.")
     if check_out <= check_in:
         raise DomainError("check_out must be after check_in.")
     if AttendanceRegularization.objects.filter(
@@ -180,12 +209,46 @@ def request_regularization(
 
 
 @transaction.atomic
+def manage(*, actor, company, op: str, payload: dict) -> dict:
+    from modules.hrms.access import is_hr
+    from modules.hrms.services.attendance_calculation import manual
+    from modules.hrms.services.attendance_import import import_punches
+    from modules.hrms.services.attendance_period import change_period, overtime
+    from modules.hrms.services.attendance_policy import activate
+
+    if not is_hr(actor) or company.tenant_id != actor.tenant_id or not company.is_active:
+        raise PermissionDeniedError("Active company HR access required.")
+    employee = payload.get("employee")
+    if employee and (employee.company_id != company.pk or employee.is_deleted or employee.profile_status != "active"):
+        raise DomainError("Select an active employee of this company.")
+    if employee and employee.tenant_id != actor.tenant_id:
+        raise PermissionDeniedError("Invalid employee scope.")
+    if op == "policy":
+        activate(actor=actor, company=company, **payload)
+    elif op == "period":
+        change_period(actor=actor, company=company, **payload)
+    elif op == "manual":
+        if employee.user_id == actor.pk:
+            raise DomainError("Request a correction for your own attendance.")
+        for field in ("start", "end"):
+            payload[field] = datetime.combine(payload["day"], payload[field], _tz(employee))
+        manual(actor=actor, **payload)
+    elif op == "overtime":
+        overtime(actor=actor, **payload)
+    elif op == "import":
+        return import_punches(actor=actor, company=company, **payload)
+    else:
+        raise DomainError("Unknown attendance operation.")
+    return {"saved": True}
+
+
+@transaction.atomic
 def decide_regularization(
     *, actor, regularization: AttendanceRegularization, approve: bool, note: str = ""
 ) -> AttendanceRegularization:
     reg = (
         AttendanceRegularization.objects.select_for_update()
-        .select_related("employee", "employee__company", "employee__shift")
+        .select_related("employee", "employee__company")
         .get(pk=regularization.pk)
     )
     if reg.status != AttendanceRegularization.Status.PENDING:
@@ -193,28 +256,28 @@ def decide_regularization(
     if not can_decide_for(actor, reg.employee, right="attendance.approve"):
         raise PermissionDeniedError("You are not allowed to decide this request.")
 
+    ensure_open(reg.employee, reg.date)
+    if (
+        approve
+        and Attendance.objects.filter(employee=reg.employee, date=reg.date, leave_request__isnull=False).exists()
+    ):
+        raise DomainError("Resolve leave before approving a correction.")
     reg.status = AttendanceRegularization.Status.APPROVED if approve else AttendanceRegularization.Status.REJECTED
     reg.reviewed_by, reg.reviewed_at, reg.review_note = actor, timezone.now(), note
     reg.save()
     if approve:
-        status, minutes, is_late = evaluate(
-            reg.employee.shift, reg.requested_check_in, reg.requested_check_out, _tz(reg.employee)
-        )
-        Attendance.objects.update_or_create(
+        row, _ = Attendance.objects.update_or_create(
             employee=reg.employee,
             date=reg.date,
             defaults={
-                "check_in": reg.requested_check_in,
-                "check_out": reg.requested_check_out,
-                "work_minutes": minutes,
-                "status": status,
-                "is_late": is_late,
+                **calculate(reg.employee, reg.date, [reg.requested_check_in, reg.requested_check_out]),
                 "source": Attendance.Source.MANUAL,
                 "is_regularized": True,
                 "leave_request": None,
                 "notes": f"Regularized: {reg.reason}"[:255],
             },
         )
+        record_audit(action="correct", entity_type="hrms.Attendance", entity_id=row.pk, actor=actor)
     record_audit(
         action="approve" if approve else "reject",
         entity_type="hrms.AttendanceRegularization",

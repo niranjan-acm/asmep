@@ -8,14 +8,14 @@ import { Decision } from "../components/Decision";
 import { fmtDate, fmtRange, fmtTime } from "../format";
 import type { LeaveRequest, Regularization } from "../types";
 
-export function Approvals() {
+export function Approvals({ attendanceOnly = false }: { attendanceOnly?: boolean }) {
   const { employee, me, can } = useAccess();
   const team = ["manager","department_head"].includes(me?.user.role ?? "");
-  const leaveAccess = team || can("leave.approve");
+  const leaveAccess = !attendanceOnly && (team || can("leave.approve"));
   const attendanceAccess = team || can("attendance.approve");
   const [tab, setTab] = useState<"leave" | "attendance">(leaveAccess ? "leave" : "attendance");
-  const leave = useList<LeaveRequest>("leave-requests", { status: "pending" });
-  const fixes = useList<Regularization>("attendance-regularizations", { status: "pending" });
+  const leave = useList<LeaveRequest>("leave-requests", { status: "pending" }, leaveAccess);
+  const fixes = useList<Regularization>("attendance-regularizations", { status: "pending" }, attendanceAccess);
   const decideLeave = useAction(
     (v: { id: string; approve: boolean; note: string }) => post(`${HR}/leave-requests/${v.id}/${v.approve ? "approve" : "reject"}/`, { note: v.note }),
     ["leave-requests", "leave-balances", "attendance"],
@@ -29,12 +29,12 @@ export function Approvals() {
 
   return (
     <div className="stack">
-      <PageHeader title="Approvals" subtitle="Requests from your team that are waiting for a decision." />
+      <PageHeader title={attendanceOnly ? "Regularization Approval" : "Approvals"} subtitle="Requests from your team that are waiting for a decision." />
       {leaveAccess && attendanceAccess && <Tabs value={tab} onChange={setTab} items={[
         { value: "leave", label: `Leave (${leave.data?.length ?? 0})` },
         { value: "attendance", label: `Attendance corrections (${fixes.data?.length ?? 0})` },
       ]} />}
-      <ErrorNote error={decideLeave.error ?? decideFix.error} />
+      <ErrorNote error={decideLeave.error ?? decideFix.error ?? (tab === "leave" ? leave.error : fixes.error)} />
       {tab === "leave" ? (
         <Panel flush>
           <DataTable

@@ -1,4 +1,5 @@
 import { post } from "@platform/api-client";
+import { Link } from "react-router-dom";
 import { BalanceRuler, Button, Check, DataTable, Field, Input, Loading, Notice, PageHeader, Panel, Select, StatusBadge, Textarea } from "@platform/ui";
 import { useState, type FormEvent } from "react";
 
@@ -41,7 +42,8 @@ export function MyLeave() {
 
   return (
     <div className="stack">
-      <PageHeader title="Leave" subtitle="Apply for leave and track your requests." />
+      <PageHeader title="My Leave" subtitle="Quick requests and personal balances." />
+      <Link to="/hrms/leave-application">Apply with day selection, preview and documents</Link>
       <NeedsProfile>
         <div className="grid-2">
           <Panel title="Apply for leave">
@@ -58,7 +60,7 @@ export function MyLeave() {
                 <Field label="From"><Input type="date" value={start} onChange={(e) => { setStart(e.target.value); if (e.target.value > end) setEnd(e.target.value); }} required /></Field>
                 <Field label="To"><Input type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} required /></Field>
               </div>
-              <Check label="Half day" checked={half && canHalf} disabled={!canHalf} onChange={(e) => setHalf(e.target.checked)} />
+              <Check label="First half only" checked={half && canHalf} disabled={!canHalf} onChange={(e) => setHalf(e.target.checked)} />
               <Field label="Reason" hint="Optional"><Textarea value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
               <div><Button variant="primary" type="submit" disabled={apply.isPending}>{apply.isPending ? "Sending…" : "Apply for leave"}</Button></div>
             </form>

@@ -580,6 +580,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/attendance-management/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_attendance_management_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_attendance_management_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/attendance-regularizations/": {
         parameters: {
             query?: never;
@@ -666,6 +684,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/attendance/calendar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description HR: all. Manager: self + team. Employee: self. */
+        get: operations["v1_hrms_attendance_calendar_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/attendance/punch/": {
         parameters: {
             query?: never;
@@ -675,7 +710,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Self-service check-in / check-out. Each call records a punch; first=in, last=out. */
+        /** @description Alternate check-in and check-out within the company day. */
         post: operations["v1_hrms_attendance_punch_create"];
         delete?: never;
         options?: never;
@@ -825,6 +860,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/candidates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_candidates_list"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_candidates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/candidates/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_candidates_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        patch: operations["v1_hrms_candidates_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/hrms/candidates/{id}/resumes/{version}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_candidates_resumes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/candidates/choices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_candidates_choices_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/candidates/duplicates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_candidates_duplicates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/candidates/parse-resume/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_candidates_parse_resume_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/companies/": {
         parameters: {
             query?: never;
@@ -873,6 +1012,280 @@ export interface paths {
         get: operations["v1_hrms_companies_history_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/company-policies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_company_policies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/compliance-calendar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_compliance_calendar_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/compliance-committees/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_compliance_committees_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/compliance-dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_compliance_dashboard_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/compliance-masters/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_compliance_masters_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/compliance-register/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_compliance_register_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/compliance-renewals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_compliance_renewals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/compliance-reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_compliance_reports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/compliance-submissions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_compliance_submissions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/confidential-cases/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_confidential_cases_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/ctc-configurations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_ctc_configurations_list"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_ctc_configurations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/ctc-configurations/{id}/activate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_ctc_configurations_activate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/ctc-configurations/{id}/deactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_ctc_configurations_deactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/ctc-proposals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_ctc_proposals_list"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_ctc_proposals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/ctc-proposals/finalize/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_ctc_proposals_finalize_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/ctc-proposals/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_ctc_proposals_preview_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -981,6 +1394,23 @@ export interface paths {
         get: operations["v1_hrms_designations_history_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/disciplinary-actions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_disciplinary_actions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1105,6 +1535,41 @@ export interface paths {
         put?: never;
         /** @description Own documents (employee) or everyone's (HR). Managers cannot see others' documents. */
         post: operations["v1_hrms_documents_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/employee-notices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_employee_notices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/employee-profiles/{id}/{section}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Profile sections. GET returns editable fields and permitted actions. POST uses operation, row_id and values. */
+        get: operations["v1_hrms_employee_profiles_retrieve"];
+        put?: never;
+        /** @description Profile sections. GET returns editable fields and permitted actions. POST uses operation, row_id and values. */
+        post: operations["v1_hrms_employee_profiles_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1338,6 +1803,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/employees/import-cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description HR: full CRUD. Manager: read team. Employee: read self. */
+        post: operations["v1_hrms_employees_import_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/employees/import-confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Execute a ready batch once. Check status for completed or failed outcomes. */
+        post: operations["v1_hrms_employees_import_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/employees/import-history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description HR: full CRUD. Manager: read team. Employee: read self. */
+        get: operations["v1_hrms_employees_import_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/employees/import-history/{batch_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description HR: full CRUD. Manager: read team. Employee: read self. */
+        get: operations["v1_hrms_employees_import_history_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/employees/import-preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Validate one XLSX up to 5 MiB. Supply idempotency_key to register a batch. */
+        post: operations["v1_hrms_employees_import_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/employees/import-template/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Download a blank employee workbook with active company reference lists. */
+        get: operations["v1_hrms_employees_import_template_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/employment-types/": {
         parameters: {
             query?: never;
@@ -1386,6 +1953,839 @@ export interface paths {
         get: operations["v1_hrms_employment_types_history_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-allocations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_allocations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-announcements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_announcements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-appreciation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_appreciation_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-attendance/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_attendance_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-budget-approvals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_budget_approvals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-budget-lines/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_budget_lines_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-budgets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_budgets_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-calendar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_calendar_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-celebrations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_celebrations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_dashboard_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_events_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-expense-approvals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_expense_approvals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-expenses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_expenses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-feedback/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_feedback_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-masters/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_masters_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-recognition/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_recognition_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-registrations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_registrations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_reports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-revisions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_revisions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-suggestions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_suggestions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-surveys/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_surveys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/engagement-welfare/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_engagement_welfare_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-access-closures/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_access_closures_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-approvals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_approvals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-asset-clearances/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_asset_clearances_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-checklists/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_checklists_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-clearances/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_clearances_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_dashboard_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-encashment/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_encashment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-finance-clearances/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_finance_clearances_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-gratuity/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_gratuity_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-handovers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_handovers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_history_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-interviews/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_interviews_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-masters/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_masters_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-notice-adjustments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_notice_adjustments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-notice-periods/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_notice_periods_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-payments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_payments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-project-handovers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_project_handovers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-recoveries/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_recoveries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_reports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-resignations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_resignations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-salary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_salary_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-separations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_separations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-settlement-approvals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_settlement_approvals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-settlement-components/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_settlement_components_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-settlements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_settlements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/exit-withdrawals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_exit_withdrawals_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1446,6 +2846,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/grievance-resolution/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_grievance_resolution_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/grievances/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_grievances_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/holidays/": {
         parameters: {
             query?: never;
@@ -1481,6 +2915,197 @@ export interface paths {
         head?: never;
         /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
         patch: operations["v1_hrms_holidays_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/hrms/interview-types/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        get: operations["v1_hrms_interview_types_list"];
+        put?: never;
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        post: operations["v1_hrms_interview_types_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/interview-types/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        get: operations["v1_hrms_interview_types_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        delete: operations["v1_hrms_interview_types_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        patch: operations["v1_hrms_interview_types_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/hrms/interview-types/{id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        get: operations["v1_hrms_interview_types_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/interviews/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_interviews_list"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_interviews_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/interviews/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_interviews_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/interviews/{id}/delivery/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_interviews_delivery_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/interviews/{id}/reschedule/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_interviews_reschedule_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/interviews/choices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_interviews_choices_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/job-applications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_job_applications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/job-applications/{id}/move/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_job_applications_move_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/job-applications/{id}/timeline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_job_applications_timeline_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/hrms/jobs/": {
@@ -1536,6 +3161,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/jobs/{id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Open jobs are visible to everyone in the tenant (internal job board); HR manages them. */
+        get: operations["v1_hrms_jobs_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/jobs/{id}/open/": {
         parameters: {
             query?: never;
@@ -1553,6 +3195,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/jobs/choices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Open jobs are visible to everyone in the tenant (internal job board); HR manages them. */
+        get: operations["v1_hrms_jobs_choices_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/joining/{menu}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_joining_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/joining/{menu}/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_joining_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_joining_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/leave-balances/": {
         parameters: {
             query?: never;
@@ -1560,7 +3254,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Require HR unless the action has an explicit delegated right. */
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
         get: operations["v1_hrms_leave_balances_list"];
         put?: never;
         post?: never;
@@ -1577,7 +3271,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Require HR unless the action has an explicit delegated right. */
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
         get: operations["v1_hrms_leave_balances_retrieve"];
         put?: never;
         post?: never;
@@ -1596,8 +3290,26 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Require HR unless the action has an explicit delegated right. */
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
         post: operations["v1_hrms_leave_balances_allocate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/leave-management/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_leave_management_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_leave_management_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1841,6 +3553,719 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/my-interviews/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_my_interviews_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/my-interviews/{id}/feedback/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_my_interviews_feedback_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/my-policies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_my_policies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/offers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_offers_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_offers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/offers/{id}/decide/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_offers_decide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/offers/{id}/file/{kind}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_offers_file_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/offers/setup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Initialize attributes shared by all view methods. */
+        get: operations["v1_hrms_offers_setup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_cases_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_cases_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_cases_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/{id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_cases_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/{id}/invitation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_cases_invitation_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/{id}/manage-invitation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_cases_manage_invitation_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/{id}/no-show/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_cases_no_show_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/{id}/salary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_cases_salary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_cases_preview_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-cases/start/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_cases_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_portal_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/joining/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_portal_joining_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_portal_joining_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/login/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_portal_login_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/logout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_portal_logout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/offer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_portal_offer_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/password/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_portal_password_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/profile/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_portal_profile_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/progress/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_portal_progress_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/save-section/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_onboarding_portal_save_section_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/onboarding-portal/sections/{section}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_onboarding_portal_sections_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-approvals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_approvals_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_approvals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-claims/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_claims_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_claims_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-inputs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_inputs_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_inputs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-loans/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_loans_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_loans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-masters/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_masters_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_masters_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-payments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_payments_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_payments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-periods/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_periods_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_periods_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-policies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_policies_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_policies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-reconciliation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_reconciliation_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_reconciliation_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_reports_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_reports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-revisions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_revisions_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_revisions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-runs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_runs_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_runs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-salaries/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_salaries_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_salaries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/payroll-statutory/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_payroll_statutory_retrieve"];
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_payroll_statutory_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/payslips/": {
         parameters: {
             query?: never;
@@ -1875,6 +4300,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/payslips/{id}/document/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description HR sees drafts + published. Everyone else sees only their OWN, PUBLISHED payslips. */
+        post: operations["v1_hrms_payslips_document_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/payslips/generate/": {
         parameters: {
             query?: never;
@@ -1903,6 +4345,108 @@ export interface paths {
         put?: never;
         /** @description HR sees drafts + published. Everyone else sees only their OWN, PUBLISHED payslips. */
         post: operations["v1_hrms_payslips_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/policy-acknowledgements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_policy_acknowledgements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/policy-approvals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_policy_approvals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/policy-assignments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_policy_assignments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/policy-documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_policy_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/policy-publishing/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_policy_publishing_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/policy-versions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_policy_versions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1955,6 +4499,60 @@ export interface paths {
         };
         /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
         get: operations["v1_hrms_qualifications_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/recruitment-sources/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        get: operations["v1_hrms_recruitment_sources_list"];
+        put?: never;
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        post: operations["v1_hrms_recruitment_sources_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/recruitment-sources/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        get: operations["v1_hrms_recruitment_sources_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        delete: operations["v1_hrms_recruitment_sources_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        patch: operations["v1_hrms_recruitment_sources_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/hrms/recruitment-sources/{id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Simple master data: anyone in the tenant can read, only HR/Admin can write. */
+        get: operations["v1_hrms_recruitment_sources_history_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2101,6 +4699,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hrms/selected-candidates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        get: operations["v1_hrms_selected_candidates_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hrms/shifts/": {
         parameters: {
             query?: never;
@@ -2186,6 +4801,23 @@ export interface paths {
         get: operations["v1_hrms_skills_history_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hrms/statutory-forms/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put FIRST in the MRO of every business API view. Binds the user's tenant for the request. */
+        post: operations["v1_hrms_statutory_forms_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2283,10 +4915,33 @@ export interface components {
          * @enum {string}
          */
         AccountTypeEnum: "savings" | "current";
+        /**
+         * @description * `create` - Create
+         *     * `update` - Update
+         *     * `skip` - Skip
+         * @enum {string}
+         */
+        ActionEnum: "create" | "update" | "skip";
         Allocate: {
             year: number;
             /** Format: uuid */
             employee?: string;
+        };
+        Allowance: {
+            /** Format: decimal */
+            gross_from: string;
+            /** Format: decimal */
+            conveyance: string;
+            /** Format: decimal */
+            medical: string;
+        };
+        AllowanceInput: {
+            /** Format: decimal */
+            gross_from: string;
+            /** Format: decimal */
+            conveyance: string;
+            /** Format: decimal */
+            medical: string;
         };
         Applicant: {
             /** Format: uuid */
@@ -2306,11 +4961,48 @@ export interface components {
             source?: string;
             /** Format: decimal */
             expected_salary?: string | null;
-            readonly status: components["schemas"]["Status094Enum"];
+            readonly status: components["schemas"]["ApplicationStatusEnum"];
+            readonly held_from: string;
             notes?: string;
+            /** Format: uuid */
+            readonly candidate: string | null;
+            /** Format: uuid */
+            readonly resume_version: string | null;
             /** Format: uuid */
             readonly employee: string | null;
         };
+        Application: {
+            /** Format: uuid */
+            readonly id: string;
+            full_name: string;
+            /** Format: email */
+            email: string;
+            /** Format: uuid */
+            job: string;
+            title: string;
+            /** Format: uuid */
+            company: string | null;
+            status?: components["schemas"]["ApplicationStatusEnum"];
+            held_from?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            source?: string;
+        };
+        /**
+         * @description * `applied` - Applied
+         *     * `screening` - Screening
+         *     * `shortlisted` - Shortlisted
+         *     * `hold` - On hold
+         *     * `selected` - Selected
+         *     * `withdrawn` - Withdrawn
+         *     * `interview` - Interview
+         *     * `offered` - Offered
+         *     * `onboarding` - Pre-Onboarding
+         *     * `hired` - Hired
+         *     * `rejected` - Rejected
+         * @enum {string}
+         */
+        ApplicationStatusEnum: "applied" | "screening" | "shortlisted" | "hold" | "selected" | "withdrawn" | "interview" | "offered" | "onboarding" | "hired" | "rejected";
         AssignmentSummary: {
             /** Format: uuid */
             assignment_id: string;
@@ -2338,6 +5030,11 @@ export interface components {
             /** Format: date-time */
             readonly check_out: string | null;
             readonly work_minutes: number;
+            readonly break_minutes: number;
+            readonly early_minutes: number;
+            readonly overtime_minutes: number;
+            readonly approved_overtime: number;
+            readonly work_mode: string;
             readonly status: components["schemas"]["AttendanceStatusEnum"];
             readonly is_late: boolean;
             readonly source: components["schemas"]["SourceEnum"];
@@ -2348,6 +5045,44 @@ export interface components {
             /** Format: uuid */
             readonly leave_request: string | null;
         };
+        AttendanceCommand: {
+            /** Format: uuid */
+            company: string;
+            op: components["schemas"]["OpEnum"];
+            /** Format: date */
+            effective?: string;
+            /** Format: uuid */
+            location?: string | null;
+            /** Format: time */
+            start?: string;
+            /** Format: time */
+            end?: string;
+            full?: number;
+            half?: number;
+            grace?: number;
+            window?: number;
+            /** Format: uuid */
+            employee?: string;
+            /** Format: date */
+            day?: string;
+            reason?: string;
+            mode?: string;
+            minutes?: number;
+            approve?: boolean;
+            /** Format: date */
+            month?: string;
+            locked?: boolean;
+            reconciled?: boolean;
+            /** Format: uri */
+            upload?: string | null;
+        };
+        /**
+         * @description * `pending` - Pending
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         * @enum {string}
+         */
+        AttendanceCorrectionStatusEnum: "pending" | "approved" | "rejected";
         /**
          * @description * `present` - Present
          *     * `half_day` - Half day
@@ -2365,20 +5100,22 @@ export interface components {
              * @description HR only: set for another employee
              */
             employee?: string;
-            /** Format: date-time */
-            readonly created_at: string;
-            /** Format: date-time */
-            readonly updated_at: string;
             account_holder_name: string;
             bank_name: string;
             account_number: string;
             ifsc_code: string;
             branch?: string;
             account_type?: components["schemas"]["AccountTypeEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
         };
         BiometricDevice: {
             /** Format: uuid */
             readonly id: string;
+            /** Format: uuid */
+            location?: string | null;
             /** @default true */
             is_active: boolean;
             /** Format: date-time */
@@ -2389,8 +5126,6 @@ export interface components {
             serial_number?: string;
             /** Format: date-time */
             readonly last_seen_at: string | null;
-            /** Format: uuid */
-            location?: string | null;
         };
         /** @enum {unknown} */
         BlankEnum: "";
@@ -2421,18 +5156,228 @@ export interface components {
             /** Format: uuid */
             branch_head?: string | null;
         };
+        CTCCompany: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        CTCLocation: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            company: string;
+        };
+        CTCSetup: {
+            companies: components["schemas"]["CTCCompany"][];
+            locations: components["schemas"]["CTCLocation"][];
+            versions: components["schemas"]["Configuration"][];
+        };
+        CTCSnapshot: {
+            current: string | null;
+            expected: string | null;
+            /** Format: uuid */
+            application: string;
+            /** Format: uuid */
+            configuration: string;
+            version: number;
+            inputs: {
+                [key: string]: string;
+            };
+            monthly: {
+                [key: string]: string;
+            };
+            annual: {
+                [key: string]: string;
+            };
+            hike_percent: string | null;
+            tax_source: string;
+        };
+        CTCWorkspace: {
+            current: string | null;
+            expected: string | null;
+            version: number | null;
+            automatic_pt: boolean;
+            history: components["schemas"]["Proposal"][];
+        };
         /**
          * @description * `fixed` - Fixed monthly amount
          *     * `percent_of_basic` - Percent of basic
          * @enum {string}
          */
         CalcTypeEnum: "fixed" | "percent_of_basic";
+        CalculationInput: {
+            mode: components["schemas"]["CalculationInputModeEnum"];
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            monthly_professional_tax: string;
+            /** Format: decimal */
+            monthly_reimbursement: string;
+            /** Format: decimal */
+            annual_estimated_tds: string;
+            /** Format: decimal */
+            annual_variable_pay: string;
+        };
+        /**
+         * @description * `monthly_gross` - monthly_gross
+         *     * `annual_ctc` - annual_ctc
+         *     * `annual_ctc_fixed_pf` - annual_ctc_fixed_pf
+         * @enum {string}
+         */
+        CalculationInputModeEnum: "monthly_gross" | "annual_ctc" | "annual_ctc_fixed_pf";
+        CancelInput: {
+            reason: string;
+        };
+        CandidateDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly education: {
+                [key: string]: unknown;
+            }[];
+            readonly experience: {
+                [key: string]: unknown;
+            }[];
+            readonly skills: string[];
+            readonly languages: string[];
+            readonly resumes: {
+                [key: string]: unknown;
+            }[];
+            readonly applications: {
+                [key: string]: unknown;
+            }[];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            first_name: string;
+            middle_name?: string;
+            last_name?: string;
+            email?: string;
+            phone?: string;
+            alternate_phone?: string;
+            /** Format: date */
+            birth_date?: string | null;
+            gender?: string;
+            address?: string;
+            city?: string;
+            state?: string;
+            pin_code?: string;
+            /** Format: decimal */
+            experience_years?: string | null;
+            current_company?: string;
+            designation?: string;
+            /** Format: decimal */
+            current_ctc?: string | null;
+            /** Format: decimal */
+            expected_ctc?: string | null;
+            /** Format: int64 */
+            notice_days?: number | null;
+            /** Format: date */
+            available_on?: string | null;
+            reference?: string;
+            remarks?: string;
+            /** Format: int64 */
+            revision?: number;
+            submitted?: boolean;
+            /** Format: uuid */
+            source?: string | null;
+            /** Format: uuid */
+            draft_job?: string | null;
+        };
+        CandidateEnvelope: {
+            payload: components["schemas"]["CandidateInput"];
+            /** Format: uri */
+            resume?: string | null;
+        };
+        CandidateInput: {
+            skills: string[];
+            languages: string[];
+            education: components["schemas"]["Education"][];
+            experience: components["schemas"]["Experience"][];
+            reviewed: boolean;
+            submit: boolean;
+            /** @default false */
+            duplicates_reviewed: boolean;
+            first_name: string;
+            middle_name?: string;
+            last_name?: string;
+            email?: string;
+            phone?: string;
+            alternate_phone?: string;
+            /** Format: date */
+            birth_date?: string | null;
+            gender?: string;
+            address?: string;
+            city?: string;
+            state?: string;
+            pin_code?: string;
+            /** Format: decimal */
+            experience_years?: string | null;
+            current_company?: string;
+            designation?: string;
+            /** Format: decimal */
+            current_ctc?: string | null;
+            /** Format: decimal */
+            expected_ctc?: string | null;
+            /** Format: int64 */
+            notice_days?: number | null;
+            /** Format: date */
+            available_on?: string | null;
+            reference?: string;
+            remarks?: string;
+            /** Format: int64 */
+            revision?: number;
+            /** Format: uuid */
+            source?: string | null;
+            /** Format: uuid */
+            draft_job?: string | null;
+        };
+        CandidateSummary: {
+            /** Format: uuid */
+            readonly id: string;
+            first_name: string;
+            middle_name?: string;
+            last_name?: string;
+            phone?: string;
+            email?: string;
+            submitted?: boolean;
+            current_company?: string;
+        };
+        CasePage: {
+            total: number;
+            reserved: number;
+            count: number;
+            results: components["schemas"]["CaseSummary"][];
+        };
+        CaseSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            application: string;
+            /** Format: uuid */
+            employee: string;
+            name: string;
+            code: string;
+            company: string;
+            position: string;
+            /** Format: date */
+            expected_joining: string;
+            status: string;
+            offer: string;
+            annual: string | null;
+            revision: number;
+        };
         Catalog: {
             roles: components["schemas"]["Role"][];
             scoped_permissions: string[];
             permissions: {
                 [key: string]: string;
             };
+        };
+        ChangePassword: {
+            current: string;
+            password: string;
         };
         Company: {
             /** Format: uuid */
@@ -2467,6 +5412,103 @@ export interface components {
             /** Format: uuid */
             readonly updated_by: string | null;
         };
+        ComplianceCommand: {
+            menu: string;
+            op: string;
+            /** Format: uuid */
+            company?: string;
+            payload?: {
+                [key: string]: unknown;
+            };
+        };
+        ComplianceResult: {
+            /** Format: uuid */
+            company?: string;
+            companies?: unknown[];
+            /** Format: date */
+            today?: string;
+            commands?: {
+                [key: string]: unknown;
+            };
+            choices?: {
+                [key: string]: unknown;
+            };
+            rows?: {
+                [key: string]: unknown;
+            }[];
+            history?: {
+                [key: string]: unknown;
+            }[];
+            filename?: string;
+            data?: string;
+            ok?: boolean;
+        };
+        Configuration: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            company: string;
+            name: string;
+            /** Format: int64 */
+            version: number;
+            /** Format: date */
+            effective_from: string;
+            status?: components["schemas"]["ConfigurationStatusEnum"];
+            /** Format: decimal */
+            basic_percent?: string;
+            /** Format: decimal */
+            hra_percent?: string;
+            /** Format: decimal */
+            employee_pf_percent?: string;
+            /** Format: decimal */
+            employer_pf_percent?: string;
+            /** Format: decimal */
+            fixed_pf?: string;
+            /** Format: decimal */
+            esi_limit?: string;
+            /** Format: decimal */
+            employee_esi_percent?: string;
+            /** Format: decimal */
+            employer_esi_percent?: string;
+            /** Format: decimal */
+            gratuity_percent?: string;
+            readonly allowance_slabs: components["schemas"]["Allowance"][];
+            readonly professional_tax_slabs: components["schemas"]["Tax"][];
+        };
+        ConfigurationInput: {
+            /** Format: uuid */
+            company: string;
+            name: string;
+            /** Format: date */
+            effective_from: string;
+            allowance_slabs: components["schemas"]["AllowanceInput"][];
+            professional_tax_slabs: components["schemas"]["TaxInput"][];
+            /** Format: decimal */
+            basic_percent: string;
+            /** Format: decimal */
+            hra_percent: string;
+            /** Format: decimal */
+            employee_pf_percent: string;
+            /** Format: decimal */
+            employer_pf_percent: string;
+            /** Format: decimal */
+            fixed_pf: string;
+            /** Format: decimal */
+            esi_limit: string;
+            /** Format: decimal */
+            employee_esi_percent: string;
+            /** Format: decimal */
+            employer_esi_percent: string;
+            /** Format: decimal */
+            gratuity_percent: string;
+        };
+        /**
+         * @description * `draft` - Draft
+         *     * `active` - Active
+         *     * `inactive` - Inactive
+         * @enum {string}
+         */
+        ConfigurationStatusEnum: "draft" | "active" | "inactive";
         CreateLogin: {
             username: string;
             password: string;
@@ -2483,6 +5525,10 @@ export interface components {
         Decision: {
             /** @default  */
             note: string;
+        };
+        DeliveryInput: {
+            attempt: number;
+            status: components["schemas"]["InterviewDeliveryStatusEnum"];
         };
         Department: {
             /** Format: uuid */
@@ -2516,6 +5562,7 @@ export interface components {
             designation_code?: string | null;
             description?: string;
             name: string;
+            /** Format: int64 */
             level?: number;
             is_active?: boolean;
             /** Format: uuid */
@@ -2575,15 +5622,59 @@ export interface components {
             requires_verification?: boolean;
             requires_expiry_date?: boolean;
             allowed_file_types?: unknown;
+            /** Format: int64 */
             max_file_size_mb?: number;
             /** Format: uuid */
             readonly created_by: string | null;
             /** Format: uuid */
             readonly updated_by: string | null;
         };
+        Draft: {
+            /** Format: uuid */
+            application: string;
+            /** Format: uuid */
+            previous: string | null;
+            /** Format: uuid */
+            proposal: string;
+            prefix: string;
+            letterhead: string;
+            signatory: string;
+            validity: number;
+            /** Format: decimal */
+            bonus: string;
+            /** @default  */
+            introduction: string;
+            address: string;
+            location: string;
+            designation: string;
+            department: string;
+            manager: string;
+            /** Format: date */
+            offer_date: string;
+            /** Format: date */
+            deadline: string;
+            /** Format: date */
+            joining: string;
+            /** @default false */
+            configure: boolean;
+        };
+        DuplicateInput: {
+            email?: string;
+            phone?: string;
+            /** Format: uuid */
+            exclude?: string;
+        };
+        Education: {
+            /** Format: uuid */
+            qualification: string;
+            institute?: string;
+            /** Format: int64 */
+            passing_year?: number | null;
+        };
         Employee: {
             /** Format: uuid */
             readonly id: string;
+            readonly profile_can_edit: boolean;
             readonly full_name: string;
             readonly department_name: string;
             readonly designation_name: string;
@@ -2594,6 +5685,7 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+            readonly profile_status: components["schemas"]["ProfileStatusEnum"];
             employee_code: string;
             first_name: string;
             last_name?: string;
@@ -2650,10 +5742,6 @@ export interface components {
              * @description HR only: upload on behalf of
              */
             employee?: string;
-            /** Format: date-time */
-            readonly created_at: string;
-            /** Format: date-time */
-            readonly updated_at: string;
             doc_type?: components["schemas"]["DocTypeEnum"];
             title: string;
             /** Format: uri */
@@ -2663,6 +5751,138 @@ export interface components {
             readonly is_verified: boolean;
             /** Format: uuid */
             readonly uploaded_by: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        EmployeeImportCancel: {
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            batch_id: string;
+        };
+        EmployeeImportConfirm: {
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uri */
+            file: string;
+            import_mode: components["schemas"]["EmployeeImportModeEnum"];
+            /** Format: uuid */
+            batch_id: string;
+            confirmed: boolean;
+        };
+        EmployeeImportDetail: {
+            batch: components["schemas"]["EmployeeImportHistoryItem"];
+            failure: {
+                [key: string]: unknown;
+            } | null;
+            rows: components["schemas"]["EmployeeImportHistoryRows"];
+        };
+        EmployeeImportExecution: {
+            /** Format: uuid */
+            batch_id: string;
+            status: string;
+            total: number;
+            created: number;
+            updated: number;
+            skipped: number;
+            failed: number;
+            error_code: string | null;
+        };
+        EmployeeImportHistory: {
+            page?: number;
+            page_size?: number;
+            count: number;
+            results: components["schemas"]["EmployeeImportHistoryItem"][];
+        };
+        EmployeeImportHistoryItem: {
+            /** Format: uuid */
+            id: string;
+            batch_number: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            imported_by_id: string;
+            mode: string;
+            status: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            confirmed_at: string | null;
+            /** Format: date-time */
+            completed_at: string | null;
+            total: number;
+            valid: number;
+            invalid: number;
+            warning_rows: number;
+            created: number;
+            updated: number;
+            skipped: number;
+            failed: number;
+        };
+        EmployeeImportHistoryRows: {
+            page?: number;
+            page_size?: number;
+            count: number;
+            results: {
+                [key: string]: unknown;
+            }[];
+        };
+        EmployeeImportIssue: {
+            row_number: number;
+            field: string;
+            code: string;
+            message: string;
+        };
+        /**
+         * @description * `create` - Create only
+         *     * `update` - Update only
+         *     * `upsert` - Create and update
+         *     * `validate` - Validate only
+         * @enum {string}
+         */
+        EmployeeImportModeEnum: "create" | "update" | "upsert" | "validate";
+        EmployeeImportPreview: {
+            /** Format: uuid */
+            batch_id?: string;
+            batch_number?: string;
+            batch_status?: string;
+            mode: components["schemas"]["EmployeeImportModeEnum"];
+            can_confirm: boolean;
+            summary: components["schemas"]["EmployeeImportSummary"];
+            rows: components["schemas"]["EmployeeImportPreviewRow"][];
+            errors: components["schemas"]["EmployeeImportIssue"][];
+            warnings: components["schemas"]["EmployeeImportIssue"][];
+        };
+        EmployeeImportPreviewRequest: {
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uri */
+            file: string;
+            import_mode: components["schemas"]["EmployeeImportModeEnum"];
+            /** Format: uuid */
+            idempotency_key?: string;
+        };
+        EmployeeImportPreviewRow: {
+            row_number: number;
+            status: string;
+            action: (components["schemas"]["ActionEnum"] | components["schemas"]["NullEnum"]) | null;
+        };
+        EmployeeImportStatus: {
+            /** Format: uuid */
+            batch_id: string;
+            status: string;
+        };
+        EmployeeImportSummary: {
+            total_rows: number;
+            valid_rows: number;
+            invalid_rows: number;
+            proposed_creates: number;
+            proposed_updates: number;
+            skipped_rows: number;
+            total_errors: number;
+            total_warnings: number;
         };
         EmployeeStatus: {
             /** Format: uuid */
@@ -2682,14 +5902,16 @@ export interface components {
             readonly updated_by: string | null;
         };
         /**
-         * @description * `probation` - Probation
+         * @description * `pre_onboarding` - Pre-Onboarding
+         *     * `not_joined` - Not joined
+         *     * `probation` - Probation
          *     * `active` - Active
          *     * `on_notice` - On notice
          *     * `resigned` - Resigned
          *     * `terminated` - Terminated
          * @enum {string}
          */
-        EmployeeStatusEnum: "probation" | "active" | "on_notice" | "resigned" | "terminated";
+        EmployeeStatusEnum: "pre_onboarding" | "not_joined" | "probation" | "active" | "on_notice" | "resigned" | "terminated";
         EmploymentType: {
             /** Format: uuid */
             readonly id: string;
@@ -2714,6 +5936,42 @@ export interface components {
          * @enum {string}
          */
         EmploymentTypeEnum: "full_time" | "part_time" | "contract" | "intern";
+        EngagementCommand: {
+            menu: string;
+            op: string;
+            /** Format: uuid */
+            company?: string;
+            payload?: {
+                [key: string]: unknown;
+            };
+        };
+        EngagementResult: {
+            /** Format: uuid */
+            company?: string;
+            companies?: unknown[];
+            /** Format: date */
+            today?: string;
+            commands?: {
+                [key: string]: unknown;
+            };
+            choices?: {
+                [key: string]: unknown;
+            };
+            rows?: {
+                [key: string]: unknown;
+            }[];
+            history?: {
+                [key: string]: unknown;
+            }[];
+            filename?: string;
+            data?: string;
+            ok?: boolean;
+            results?: unknown[];
+            cards?: {
+                [key: string]: unknown;
+            };
+            manager?: boolean;
+        };
         Event: {
             /** Format: uuid */
             id: string;
@@ -2723,6 +5981,70 @@ export interface components {
             target: string;
             /** Format: date-time */
             created_at: string;
+        };
+        ExitManagementCommand: {
+            menu: string;
+            op: string;
+            /** Format: uuid */
+            company?: string;
+            payload?: {
+                [key: string]: unknown;
+            };
+        };
+        ExitManagementResult: {
+            /** Format: uuid */
+            company?: string;
+            companies?: unknown[];
+            /** Format: date */
+            today?: string;
+            commands?: {
+                [key: string]: unknown;
+            };
+            choices?: {
+                [key: string]: unknown;
+            };
+            rows?: {
+                [key: string]: unknown;
+            }[];
+            history?: {
+                [key: string]: unknown;
+            }[];
+            filename?: string;
+            data?: string;
+            ok?: boolean;
+            items?: unknown[];
+            cards?: {
+                [key: string]: unknown;
+            };
+            manager?: boolean;
+        };
+        Experience: {
+            employer: string;
+            position?: string;
+            /** Format: date */
+            started_on?: string | null;
+            /** Format: date */
+            ended_on?: string | null;
+        };
+        Feedback: {
+            /** Format: int64 */
+            technical: number;
+            /** Format: int64 */
+            communication: number;
+            /** Format: int64 */
+            experience: number;
+            /** Format: int64 */
+            problem_solving: number;
+            /** Format: int64 */
+            overall: number;
+            recommendation: components["schemas"]["RecommendationEnum"];
+            remarks: string;
+        };
+        FinalizeInput: {
+            /** Format: uuid */
+            application: string;
+            /** Format: uuid */
+            proposal: string;
         };
         /**
          * @description * `male` - Male
@@ -2757,6 +6079,7 @@ export interface components {
             grade_code: string;
             grade_name: string;
             description?: string;
+            /** Format: int64 */
             grade_level: number;
             /** Format: uuid */
             readonly created_by: string | null;
@@ -2772,7 +6095,7 @@ export interface components {
             expires_at?: string | null;
         };
         Hire: {
-            employee_code: string;
+            employee_code?: string;
             /** Format: date */
             date_of_joining: string;
             /** Format: uuid */
@@ -2787,8 +6110,7 @@ export interface components {
             shift?: string;
             /** Format: uuid */
             reports_to?: string;
-            /** @default full_time */
-            employment_type: components["schemas"]["EmploymentTypeEnum"];
+            employment_type?: components["schemas"]["EmploymentTypeEnum"];
         };
         History: {
             /** Format: uuid */
@@ -2805,6 +6127,8 @@ export interface components {
         Holiday: {
             /** Format: uuid */
             readonly id: string;
+            /** Format: uuid */
+            company: string;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -2813,18 +6137,86 @@ export interface components {
             date: string;
             name: string;
             is_optional?: boolean;
-            /** Format: uuid */
-            company: string;
         };
-        JobPosting: {
+        InterviewApplicationHistory: {
+            /** Format: uuid */
+            readonly id: string;
+            stage: string;
+            event: string;
+            /** Format: uuid */
+            actor_id: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            reason?: string;
+        };
+        /**
+         * @description * `sent` - sent
+         *     * `failed` - failed
+         *     * `retry` - retry
+         * @enum {string}
+         */
+        InterviewDeliveryStatusEnum: "sent" | "failed" | "retry";
+        /**
+         * @description * `online` - online
+         *     * `offline` - offline
+         *     * `telephone` - telephone
+         * @enum {string}
+         */
+        InterviewModeEnum: "online" | "offline" | "telephone";
+        InterviewType: {
             /** Format: uuid */
             readonly id: string;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+            is_active?: boolean;
+            type_code: string;
+            type_name: string;
+            description?: string;
+            /** Format: uuid */
+            readonly created_by: string | null;
+            /** Format: uuid */
+            readonly updated_by: string | null;
+        };
+        InvitationCommand: {
+            operation: components["schemas"]["InvitationCommandOperationEnum"];
+        };
+        /**
+         * @description * `send` - send
+         *     * `resend` - resend
+         *     * `revoke` - revoke
+         * @enum {string}
+         */
+        InvitationCommandOperationEnum: "send" | "resend" | "revoke";
+        JobPosting: {
+            /** Format: uuid */
+            readonly id: string;
+            skills?: string[];
+            readonly skill_ids: string[];
+            readonly filled: number;
+            readonly remaining: number;
+            readonly reserved: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly vacancy_code: string | null;
+            visibility?: components["schemas"]["VisibilityEnum"];
+            responsibilities?: string;
+            /** Format: date-time */
+            readonly closed_at: string | null;
+            /** Format: decimal */
+            min_experience?: string | null;
+            /** Format: decimal */
+            max_experience?: string | null;
+            /** Format: decimal */
+            min_annual_ctc?: string | null;
+            /** Format: decimal */
+            max_annual_ctc?: string | null;
             title: string;
             employment_type?: string;
+            /** Format: int64 */
             openings?: number;
             description?: string;
             requirements?: string;
@@ -2833,6 +6225,16 @@ export interface components {
             readonly opened_at: string | null;
             /** Format: date */
             closes_on?: string | null;
+            /** Format: uuid */
+            company?: string | null;
+            /** Format: uuid */
+            branch?: string | null;
+            /** Format: uuid */
+            grade?: string | null;
+            /** Format: uuid */
+            qualification?: string | null;
+            /** Format: uuid */
+            employment_type_master?: string | null;
             /** Format: uuid */
             department?: string | null;
             /** Format: uuid */
@@ -2849,6 +6251,36 @@ export interface components {
          * @enum {string}
          */
         JobPostingStatusEnum: "draft" | "open" | "closed";
+        JoiningCommand: {
+            op: string;
+            revision: number;
+            /** Format: uuid */
+            id?: string;
+            data?: {
+                [key: string]: unknown;
+            };
+            /** @default false */
+            confirmed: boolean;
+            /** @default false */
+            original: boolean;
+            sections?: string[];
+            /** @default  */
+            reason: string;
+            /** @default  */
+            place: string;
+            /** @default  */
+            username: string;
+            /** @default  */
+            kind: string;
+            /** @default  */
+            slot: string;
+            /** @default  */
+            code: string;
+            /** @default  */
+            source: string;
+            /** Format: uri */
+            file?: string | null;
+        };
         /**
          * @description * `earning` - Earning
          *     * `deduction` - Deduction
@@ -2879,9 +6311,24 @@ export interface components {
             /** Format: uuid */
             readonly leave_type: string;
         };
+        LeaveCommand: {
+            /** @description preview, period, policy, allocate, adjust, el, import, close, claim, cash, expire, review_claim, review_cash, return, resubmit, evidence */
+            op: string;
+            payload?: unknown;
+            /** Format: uri */
+            upload?: string | null;
+        };
         LeaveRequest: {
             /** Format: uuid */
             readonly id: string;
+            contact?: string;
+            handover?: string;
+            reason?: string;
+            /** Format: uuid */
+            leave_type: string;
+            /** Format: uri */
+            upload?: string | null;
+            part?: components["schemas"]["PartEnum"];
             /**
              * Format: uuid
              * @description HR only: apply on behalf of
@@ -2900,13 +6347,14 @@ export interface components {
             is_half_day?: boolean;
             /** Format: decimal */
             readonly days: string;
-            reason?: string;
             readonly status: components["schemas"]["LeaveRequestStatusEnum"];
             /** Format: date-time */
             readonly decided_at: string | null;
             readonly decision_note: string;
-            /** Format: uuid */
-            leave_type: string;
+            readonly stages: unknown;
+            readonly level: number;
+            readonly returned: boolean;
+            readonly paid: boolean | null;
             /** Format: uuid */
             readonly decided_by: string | null;
         };
@@ -2921,20 +6369,43 @@ export interface components {
         LeaveType: {
             /** Format: uuid */
             readonly id: string;
+            /** Format: decimal */
+            annual_quota?: string;
+            /** Format: decimal */
+            max_carry_forward?: string;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
             name: string;
             code: string;
-            /** Format: decimal */
-            annual_quota?: string;
             is_paid?: boolean;
             allow_half_day?: boolean;
             carry_forward?: boolean;
-            /** Format: decimal */
-            max_carry_forward?: string;
             is_active?: boolean;
+        };
+        Letter: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            application: string;
+            reference: string;
+            /** Format: int64 */
+            revision: number;
+            status?: string;
+            snapshot: unknown;
+            /** Format: date */
+            offer_date: string;
+            /** Format: date */
+            deadline: string;
+            /** Format: date */
+            joining: string;
+            /** Format: int64 */
+            version?: number;
+            readonly events: {
+                [key: string]: unknown;
+            }[];
+            readonly verified: boolean;
         };
         Location: {
             /** Format: uuid */
@@ -2951,6 +6422,7 @@ export interface components {
             latitude?: string | null;
             /** Format: decimal */
             longitude?: string | null;
+            /** Format: int64 */
             geofence_radius?: number | null;
             geofence_enabled?: boolean;
             timezone?: string;
@@ -3017,7 +6489,8 @@ export interface components {
             is_active?: boolean;
         };
         Move: {
-            status: components["schemas"]["Status094Enum"];
+            reason?: string;
+            status: components["schemas"]["ApplicationStatusEnum"];
         };
         MyRolesResponse: {
             /** Format: uuid */
@@ -3048,6 +6521,24 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        NewSlotInput: {
+            /** Format: uuid */
+            kind: string;
+            panel: string[];
+            /** Format: uuid */
+            coordinator: string;
+            /** Format: date-time */
+            starts_at: string;
+            duration: number;
+            mode: components["schemas"]["InterviewModeEnum"];
+            venue: string;
+            instructions?: string;
+            reason?: string;
+            /** Format: uuid */
+            application: string;
+        };
+        /** @enum {unknown} */
+        NullEnum: null;
         Offboard: {
             /** Format: date */
             date_of_leaving: string;
@@ -3059,6 +6550,43 @@ export interface components {
          * @enum {string}
          */
         OffboardStatusEnum: "resigned" | "terminated";
+        OfferDecision: {
+            version: number;
+            operation: components["schemas"]["OfferDecisionOperationEnum"];
+            reason?: string;
+            /** Format: uri */
+            signed?: string | null;
+            /** @default false */
+            background: boolean;
+            /** @default false */
+            references: boolean;
+        };
+        /**
+         * @description * `issue` - issue
+         *     * `accept` - accept
+         *     * `decline` - decline
+         *     * `withdraw` - withdraw
+         *     * `expire` - expire
+         *     * `revise` - revise
+         *     * `salary` - salary
+         *     * `verify` - verify
+         *     * `email` - email
+         * @enum {string}
+         */
+        OfferDecisionOperationEnum: "issue" | "accept" | "decline" | "withdraw" | "expire" | "revise" | "salary" | "verify" | "email";
+        OnboardingPortalLogin: {
+            login: string;
+            password: string;
+        };
+        /**
+         * @description * `policy` - policy
+         *     * `manual` - manual
+         *     * `overtime` - overtime
+         *     * `period` - period
+         *     * `import` - import
+         * @enum {string}
+         */
+        OpEnum: "policy" | "manual" | "overtime" | "period" | "import";
         PaginatedApplicantList: {
             /** @example 123 */
             count: number;
@@ -3073,6 +6601,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Applicant"][];
+        };
+        PaginatedApplicationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Application"][];
         };
         PaginatedAttendanceList: {
             /** @example 123 */
@@ -3133,6 +6676,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Branch"][];
+        };
+        PaginatedCandidateSummaryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["CandidateSummary"][];
         };
         PaginatedCompanyList: {
             /** @example 123 */
@@ -3344,6 +6902,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Holiday"][];
         };
+        PaginatedInterviewTypeList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["InterviewType"][];
+        };
         PaginatedJobPostingList: {
             /** @example 123 */
             count: number;
@@ -3449,6 +7022,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Module"][];
         };
+        PaginatedPanelScheduleList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PanelSchedule"][];
+        };
         PaginatedPayslipList: {
             /** @example 123 */
             count: number;
@@ -3508,6 +7096,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Qualification"][];
+        };
+        PaginatedRecruitmentSourceList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RecruitmentSource"][];
         };
         PaginatedRegularizationList: {
             /** @example 123 */
@@ -3569,6 +7172,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["SalaryStructure"][];
         };
+        PaginatedScheduleList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Schedule"][];
+        };
         PaginatedSessionList: {
             /** @example 123 */
             count: number;
@@ -3629,6 +7247,35 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["UserRole"][];
         };
+        PanelSchedule: {
+            /** Format: uuid */
+            readonly id: string;
+            candidate: string;
+            title: string;
+            number: number;
+            type_name: string;
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            mode: string;
+            venue: string;
+            instructions?: string;
+            status?: string;
+            /** Format: int64 */
+            revision: number;
+            contact: string;
+            readonly panel: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * @description * `full` - full
+         *     * `am` - am
+         *     * `pm` - pm
+         * @enum {string}
+         */
+        PartEnum: "full" | "am" | "pm";
         Password: {
             current_password: string;
             new_password: string;
@@ -3646,6 +7293,8 @@ export interface components {
         PatchedBiometricDevice: {
             /** Format: uuid */
             readonly id?: string;
+            /** Format: uuid */
+            location?: string | null;
             /** @default true */
             is_active: boolean;
             /** Format: date-time */
@@ -3656,8 +7305,6 @@ export interface components {
             serial_number?: string;
             /** Format: date-time */
             readonly last_seen_at?: string | null;
-            /** Format: uuid */
-            location?: string | null;
         };
         PatchedBranch: {
             /** Format: uuid */
@@ -3685,6 +7332,54 @@ export interface components {
             company?: string;
             /** Format: uuid */
             branch_head?: string | null;
+        };
+        PatchedCandidateEnvelope: {
+            payload?: components["schemas"]["CandidateInput"];
+            /** Format: uri */
+            resume?: string | null;
+        };
+        PatchedCandidateInput: {
+            skills?: string[];
+            languages?: string[];
+            education?: components["schemas"]["Education"][];
+            experience?: components["schemas"]["Experience"][];
+            reviewed?: boolean;
+            submit?: boolean;
+            /** @default false */
+            duplicates_reviewed: boolean;
+            first_name?: string;
+            middle_name?: string;
+            last_name?: string;
+            email?: string;
+            phone?: string;
+            alternate_phone?: string;
+            /** Format: date */
+            birth_date?: string | null;
+            gender?: string;
+            address?: string;
+            city?: string;
+            state?: string;
+            pin_code?: string;
+            /** Format: decimal */
+            experience_years?: string | null;
+            current_company?: string;
+            designation?: string;
+            /** Format: decimal */
+            current_ctc?: string | null;
+            /** Format: decimal */
+            expected_ctc?: string | null;
+            /** Format: int64 */
+            notice_days?: number | null;
+            /** Format: date */
+            available_on?: string | null;
+            reference?: string;
+            remarks?: string;
+            /** Format: int64 */
+            revision?: number;
+            /** Format: uuid */
+            source?: string | null;
+            /** Format: uuid */
+            draft_job?: string | null;
         };
         PatchedCompany: {
             /** Format: uuid */
@@ -3751,6 +7446,7 @@ export interface components {
             designation_code?: string | null;
             description?: string;
             name?: string;
+            /** Format: int64 */
             level?: number;
             is_active?: boolean;
             /** Format: uuid */
@@ -3776,6 +7472,7 @@ export interface components {
             requires_verification?: boolean;
             requires_expiry_date?: boolean;
             allowed_file_types?: unknown;
+            /** Format: int64 */
             max_file_size_mb?: number;
             /** Format: uuid */
             readonly created_by?: string | null;
@@ -3785,6 +7482,7 @@ export interface components {
         PatchedEmployee: {
             /** Format: uuid */
             readonly id?: string;
+            readonly profile_can_edit?: boolean;
             readonly full_name?: string;
             readonly department_name?: string;
             readonly designation_name?: string;
@@ -3795,6 +7493,7 @@ export interface components {
             readonly created_at?: string;
             /** Format: date-time */
             readonly updated_at?: string;
+            readonly profile_status?: components["schemas"]["ProfileStatusEnum"];
             employee_code?: string;
             first_name?: string;
             last_name?: string;
@@ -3888,6 +7587,7 @@ export interface components {
             grade_code?: string;
             grade_name?: string;
             description?: string;
+            /** Format: int64 */
             grade_level?: number;
             /** Format: uuid */
             readonly created_by?: string | null;
@@ -3899,6 +7599,8 @@ export interface components {
         PatchedHoliday: {
             /** Format: uuid */
             readonly id?: string;
+            /** Format: uuid */
+            company?: string;
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
@@ -3907,18 +7609,51 @@ export interface components {
             date?: string;
             name?: string;
             is_optional?: boolean;
-            /** Format: uuid */
-            company?: string;
         };
-        PatchedJobPosting: {
+        PatchedInterviewType: {
             /** Format: uuid */
             readonly id?: string;
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
             readonly updated_at?: string;
+            is_active?: boolean;
+            type_code?: string;
+            type_name?: string;
+            description?: string;
+            /** Format: uuid */
+            readonly created_by?: string | null;
+            /** Format: uuid */
+            readonly updated_by?: string | null;
+        };
+        PatchedJobPosting: {
+            /** Format: uuid */
+            readonly id?: string;
+            skills?: string[];
+            readonly skill_ids?: string[];
+            readonly filled?: number;
+            readonly remaining?: number;
+            readonly reserved?: number;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+            readonly vacancy_code?: string | null;
+            visibility?: components["schemas"]["VisibilityEnum"];
+            responsibilities?: string;
+            /** Format: date-time */
+            readonly closed_at?: string | null;
+            /** Format: decimal */
+            min_experience?: string | null;
+            /** Format: decimal */
+            max_experience?: string | null;
+            /** Format: decimal */
+            min_annual_ctc?: string | null;
+            /** Format: decimal */
+            max_annual_ctc?: string | null;
             title?: string;
             employment_type?: string;
+            /** Format: int64 */
             openings?: number;
             description?: string;
             requirements?: string;
@@ -3927,6 +7662,16 @@ export interface components {
             readonly opened_at?: string | null;
             /** Format: date */
             closes_on?: string | null;
+            /** Format: uuid */
+            company?: string | null;
+            /** Format: uuid */
+            branch?: string | null;
+            /** Format: uuid */
+            grade?: string | null;
+            /** Format: uuid */
+            qualification?: string | null;
+            /** Format: uuid */
+            employment_type_master?: string | null;
             /** Format: uuid */
             department?: string | null;
             /** Format: uuid */
@@ -3939,19 +7684,19 @@ export interface components {
         PatchedLeaveType: {
             /** Format: uuid */
             readonly id?: string;
+            /** Format: decimal */
+            annual_quota?: string;
+            /** Format: decimal */
+            max_carry_forward?: string;
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
             readonly updated_at?: string;
             name?: string;
             code?: string;
-            /** Format: decimal */
-            annual_quota?: string;
             is_paid?: boolean;
             allow_half_day?: boolean;
             carry_forward?: boolean;
-            /** Format: decimal */
-            max_carry_forward?: string;
             is_active?: boolean;
         };
         PatchedLocation: {
@@ -3969,6 +7714,7 @@ export interface components {
             latitude?: string | null;
             /** Format: decimal */
             longitude?: string | null;
+            /** Format: int64 */
             geofence_radius?: number | null;
             geofence_enabled?: boolean;
             timezone?: string;
@@ -4032,7 +7778,7 @@ export interface components {
             code?: string;
             name?: string;
             description?: string;
-            status?: components["schemas"]["Status851Enum"];
+            status?: components["schemas"]["ProjectStatusEnum"];
             /** Format: date */
             start_date?: string | null;
             /** Format: date */
@@ -4054,6 +7800,22 @@ export interface components {
             qualification_name?: string;
             description?: string;
             qualification_level?: string;
+            /** Format: uuid */
+            readonly created_by?: string | null;
+            /** Format: uuid */
+            readonly updated_by?: string | null;
+        };
+        PatchedRecruitmentSource: {
+            /** Format: uuid */
+            readonly id?: string;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+            is_active?: boolean;
+            source_code?: string;
+            source_name?: string;
+            description?: string;
             /** Format: uuid */
             readonly created_by?: string | null;
             /** Format: uuid */
@@ -4112,8 +7874,11 @@ export interface components {
             start_time?: string;
             /** Format: time */
             end_time?: string;
+            /** Format: int64 */
             grace_minutes?: number;
+            /** Format: int64 */
             full_day_minutes?: number;
+            /** Format: int64 */
             half_day_minutes?: number;
             is_active?: boolean;
         };
@@ -4154,6 +7919,114 @@ export interface components {
             is_active?: boolean;
             /** Format: date-time */
             readonly revoked_at?: string | null;
+        };
+        PayrollCommand: {
+            /** Format: uuid */
+            company?: string;
+            /** Format: uuid */
+            employee?: string;
+            /** Format: date */
+            month: string;
+            menu: string;
+            /** @default Monthly salary */
+            report: string;
+            op: string;
+            /** @default 0 */
+            version: number;
+            /** Format: uuid */
+            id?: string;
+            /** @default  */
+            name: string;
+            /** @default  */
+            reference: string;
+            /** @default  */
+            reason: string;
+            /** @default manual */
+            source: string;
+            /** @default deduction */
+            kind: string;
+            /** @default fixed */
+            basis: string;
+            employees?: string[];
+            components?: components["schemas"]["PayrollLine"][];
+            /** Format: date */
+            effective?: string;
+            /** @default true */
+            active: boolean;
+            /** @default 31 */
+            cutoff: number;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            amount: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            limit: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            floor: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            ceiling: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            installment: string;
+        };
+        PayrollLine: {
+            name: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            value: string;
+            kind: string;
+            calc_type: string;
+        };
+        PayrollResult: {
+            saved?: boolean;
+            rows?: {
+                [key: string]: unknown;
+            }[];
+            data?: string;
+            filename?: string;
+            companies?: {
+                [key: string]: unknown;
+            }[];
+            status?: string;
+            version?: number;
+            blockers?: string[];
+            totals?: {
+                [key: string]: unknown;
+            };
+            reports?: string[];
+            people?: {
+                [key: string]: unknown;
+            }[];
+            templates?: {
+                [key: string]: unknown;
+            }[];
+            comp?: {
+                [key: string]: unknown;
+            }[];
+            cash?: {
+                [key: string]: unknown;
+            }[];
+            history?: {
+                [key: string]: unknown;
+            }[];
+            add?: boolean;
+            approve?: boolean;
+            /** Format: date */
+            cutoff?: string;
         };
         Payslip: {
             /** Format: uuid */
@@ -4211,22 +8084,66 @@ export interface components {
          * @enum {string}
          */
         PermissionsEnum: "employee.view" | "employee.create" | "leave.approve" | "attendance.approve" | "recruitment.manage" | "payroll.generate" | "payroll.publish";
+        PreOnboardingDecision: {
+            reason: string;
+        };
+        PreOnboardingHistory: {
+            event: string;
+            reason: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        PreviewInput: {
+            /** Format: uuid */
+            application: string;
+            inputs: components["schemas"]["CalculationInput"];
+        };
         Profile: {
             user: components["schemas"]["LoginInfo"];
             employee: components["schemas"]["Employee"] | null;
             permissions: components["schemas"]["PermissionInfo"];
         };
+        ProfileCommand: {
+            operation: components["schemas"]["ProfileCommandOperationEnum"];
+            note?: string;
+            /** Format: uuid */
+            row_id?: string;
+            values?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description * `submit` - submit
+         *     * `return` - return
+         *     * `approve` - approve
+         *     * `activate` - activate
+         *     * `add` - add
+         *     * `edit` - edit
+         *     * `delete` - delete
+         *     * `verify` - verify
+         * @enum {string}
+         */
+        ProfileCommandOperationEnum: "submit" | "return" | "approve" | "activate" | "add" | "edit" | "delete" | "verify";
         ProfilePhoto: {
             /** Format: uri */
             photo: string;
         };
+        /**
+         * @description * `draft` - Draft
+         *     * `submitted` - Submitted
+         *     * `returned` - Returned
+         *     * `approved` - Approved
+         *     * `active` - Active
+         * @enum {string}
+         */
+        ProfileStatusEnum: "draft" | "submitted" | "returned" | "approved" | "active";
         Project: {
             /** Format: uuid */
             readonly id: string;
             code: string;
             name: string;
             description?: string;
-            readonly status: components["schemas"]["Status851Enum"];
+            readonly status: components["schemas"]["ProjectStatusEnum"];
             /** Format: date */
             start_date?: string | null;
             /** Format: date */
@@ -4256,7 +8173,7 @@ export interface components {
             code: string;
             name: string;
             description?: string;
-            status?: components["schemas"]["Status851Enum"];
+            status?: components["schemas"]["ProjectStatusEnum"];
             /** Format: date */
             start_date?: string | null;
             /** Format: date */
@@ -4265,6 +8182,25 @@ export interface components {
             readonly created_by: string | null;
             /** Format: uuid */
             readonly updated_by: string | null;
+        };
+        /**
+         * @description * `planned` - Planned
+         *     * `active` - Active
+         *     * `on_hold` - On hold
+         *     * `completed` - Completed
+         * @enum {string}
+         */
+        ProjectStatusEnum: "planned" | "active" | "on_hold" | "completed";
+        Proposal: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: int64 */
+            revision: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            finalized_at?: string | null;
+            readonly snapshot: components["schemas"]["CTCSnapshot"];
         };
         PunchBatch: {
             punches: components["schemas"]["PunchRow"][];
@@ -4289,6 +8225,30 @@ export interface components {
             qualification_name: string;
             description?: string;
             qualification_level: string;
+            /** Format: uuid */
+            readonly created_by: string | null;
+            /** Format: uuid */
+            readonly updated_by: string | null;
+        };
+        /**
+         * @description * `select` - select
+         *     * `reject` - reject
+         *     * `hold` - hold
+         *     * `next_round` - next_round
+         * @enum {string}
+         */
+        RecommendationEnum: "select" | "reject" | "hold" | "next_round";
+        RecruitmentSource: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            is_active?: boolean;
+            source_code: string;
+            source_name: string;
+            description?: string;
             /** Format: uuid */
             readonly created_by: string | null;
             /** Format: uuid */
@@ -4323,20 +8283,13 @@ export interface components {
             /** Format: date-time */
             requested_check_out: string;
             reason: string;
-            readonly status: components["schemas"]["RegularizationStatusEnum"];
+            readonly status: components["schemas"]["AttendanceCorrectionStatusEnum"];
             /** Format: date-time */
             readonly reviewed_at: string | null;
             readonly review_note: string;
             /** Format: uuid */
             readonly reviewed_by: string | null;
         };
-        /**
-         * @description * `pending` - Pending
-         *     * `approved` - Approved
-         *     * `rejected` - Rejected
-         * @enum {string}
-         */
-        RegularizationStatusEnum: "pending" | "approved" | "rejected";
         Relationship: {
             /** Format: uuid */
             readonly id: string;
@@ -4355,6 +8308,10 @@ export interface components {
         };
         ResetCode: {
             readonly token: string;
+        };
+        ResumeInput: {
+            /** Format: uri */
+            resume: string;
         };
         Revoke: {
             /** Format: uuid */
@@ -4424,6 +8381,48 @@ export interface components {
             /** Format: decimal */
             basic: string;
         };
+        SaveInput: {
+            /** Format: uuid */
+            application: string;
+            inputs: components["schemas"]["CalculationInput"];
+            reviewed: {
+                [key: string]: unknown;
+            };
+            revision: number;
+        };
+        Schedule: {
+            /** Format: uuid */
+            readonly id: string;
+            candidate: string;
+            title: string;
+            number: number;
+            type_name: string;
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            mode: string;
+            venue: string;
+            instructions?: string;
+            status?: string;
+            /** Format: int64 */
+            revision: number;
+            contact: string;
+            readonly panel: {
+                [key: string]: unknown;
+            }[];
+            /** Format: uuid */
+            application: string;
+            /** Format: uuid */
+            company: string;
+            /** Format: uuid */
+            kind: string;
+            /** Format: uuid */
+            coordinator: string;
+            readonly invitations: {
+                [key: string]: unknown;
+            }[];
+        };
         Scope: {
             /** Format: uuid */
             readonly id: string;
@@ -4461,6 +8460,35 @@ export interface components {
          * @enum {string}
          */
         ScopeTypeEnum: "self" | "team" | "company" | "department" | "branch" | "project" | "tenant";
+        SectionCommand: {
+            section: components["schemas"]["SectionEnum"];
+            operation: components["schemas"]["SectionCommandOperationEnum"];
+            revision: number;
+            data: unknown;
+        };
+        /**
+         * @description * `draft` - draft
+         *     * `complete` - complete
+         *     * `skip` - skip
+         * @enum {string}
+         */
+        SectionCommandOperationEnum: "draft" | "complete" | "skip";
+        /**
+         * @description * `personal` - personal
+         *     * `addresses` - addresses
+         *     * `emergency` - emergency
+         *     * `family` - family
+         *     * `education` - education
+         *     * `training` - training
+         *     * `experience` - experience
+         *     * `skills` - skills
+         *     * `bank` - bank
+         *     * `kyc` - kyc
+         *     * `other` - other
+         *     * `references` - references
+         * @enum {string}
+         */
+        SectionEnum: "personal" | "addresses" | "emergency" | "family" | "education" | "training" | "experience" | "skills" | "bank" | "kyc" | "other" | "references";
         Session: {
             /** Format: uuid */
             readonly id: string;
@@ -4477,6 +8505,10 @@ export interface components {
         SetRole: {
             role: components["schemas"]["RoleEnum"];
         };
+        Setup: {
+            token: string;
+            password: string;
+        };
         Shift: {
             /** Format: uuid */
             readonly id: string;
@@ -4489,8 +8521,11 @@ export interface components {
             start_time?: string;
             /** Format: time */
             end_time?: string;
+            /** Format: int64 */
             grace_minutes?: number;
+            /** Format: int64 */
             full_day_minutes?: number;
+            /** Format: int64 */
             half_day_minutes?: number;
             is_active?: boolean;
         };
@@ -4511,6 +8546,20 @@ export interface components {
             /** Format: uuid */
             readonly updated_by: string | null;
         };
+        SlotInput: {
+            /** Format: uuid */
+            kind: string;
+            panel: string[];
+            /** Format: uuid */
+            coordinator: string;
+            /** Format: date-time */
+            starts_at: string;
+            duration: number;
+            mode: components["schemas"]["InterviewModeEnum"];
+            venue: string;
+            instructions?: string;
+            reason?: string;
+        };
         /**
          * @description * `punch` - Punches
          *     * `manual` - Regularization
@@ -4518,27 +8567,36 @@ export interface components {
          * @enum {string}
          */
         SourceEnum: "punch" | "manual" | "leave";
-        /**
-         * @description * `applied` - Applied
-         *     * `screening` - Screening
-         *     * `interview` - Interview
-         *     * `offered` - Offered
-         *     * `hired` - Hired
-         *     * `rejected` - Rejected
-         * @enum {string}
-         */
-        Status094Enum: "applied" | "screening" | "interview" | "offered" | "hired" | "rejected";
-        /**
-         * @description * `planned` - Planned
-         *     * `active` - Active
-         *     * `on_hold` - On hold
-         *     * `completed` - Completed
-         * @enum {string}
-         */
-        Status851Enum: "planned" | "active" | "on_hold" | "completed";
+        Start: {
+            /** Format: uuid */
+            application: string;
+            /** Format: uuid */
+            offer: string;
+            /** Format: date */
+            joining: string;
+            /** Format: uuid */
+            manager?: string | null;
+            employee_code?: string;
+        };
         SwitchInput: {
             /** Format: uuid */
             assignment_id: string;
+        };
+        Tax: {
+            /** Format: decimal */
+            gross_from: string;
+            /** Format: uuid */
+            location: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        TaxInput: {
+            /** Format: uuid */
+            location: string;
+            /** Format: decimal */
+            gross_from: string;
+            /** Format: decimal */
+            amount: string;
         };
         UserRole: {
             readonly scope_code: string | null;
@@ -4561,6 +8619,35 @@ export interface components {
             /** Format: date-time */
             readonly revoked_at: string | null;
         };
+        VacancyChoice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            company?: string | null;
+            /** Format: uuid */
+            branch?: string | null;
+            code?: string;
+        };
+        VacancyChoices: {
+            company: components["schemas"]["VacancyChoice"][];
+            branch: components["schemas"]["VacancyChoice"][];
+            department: components["schemas"]["VacancyChoice"][];
+            designation: components["schemas"]["VacancyChoice"][];
+            location: components["schemas"]["VacancyChoice"][];
+            grade: components["schemas"]["VacancyChoice"][];
+            employment_type_master: components["schemas"]["VacancyChoice"][];
+            qualification: components["schemas"]["VacancyChoice"][];
+            skills: components["schemas"]["VacancyChoice"][];
+            hiring_manager: components["schemas"]["VacancyChoice"][];
+        };
+        /**
+         * @description * `internal` - Internal
+         *     * `external` - External
+         *     * `both` - Both
+         * @enum {string}
+         */
+        VisibilityEnum: "internal" | "external" | "both";
     };
     responses: never;
     parameters: never;
@@ -5972,6 +10059,58 @@ export interface operations {
             };
         };
     };
+    v1_hrms_attendance_management_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                export?: boolean;
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_attendance_management_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceCommand"];
+                "multipart/form-data": components["schemas"]["AttendanceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     v1_hrms_attendance_regularizations_list: {
         parameters: {
             query?: {
@@ -6117,6 +10256,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Attendance"];
+                };
+            };
+        };
+    };
+    v1_hrms_attendance_calendar_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                export?: boolean;
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -6479,6 +10643,199 @@ export interface operations {
             };
         };
     };
+    v1_hrms_candidates_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCandidateSummaryList"];
+                };
+            };
+        };
+    };
+    v1_hrms_candidates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateInput"];
+                "multipart/form-data": components["schemas"]["CandidateEnvelope"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateDetail"];
+                };
+            };
+        };
+    };
+    v1_hrms_candidates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this candidate. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateDetail"];
+                };
+            };
+        };
+    };
+    v1_hrms_candidates_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this candidate. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCandidateInput"];
+                "multipart/form-data": components["schemas"]["PatchedCandidateEnvelope"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateDetail"];
+                };
+            };
+        };
+    };
+    v1_hrms_candidates_resumes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this candidate. */
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    v1_hrms_candidates_choices_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_candidates_duplicates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DuplicateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DuplicateInput"];
+                "multipart/form-data": components["schemas"]["DuplicateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateSummary"][];
+                };
+            };
+        };
+    };
+    v1_hrms_candidates_parse_resume_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResumeInput"];
+                "multipart/form-data": components["schemas"]["ResumeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     v1_hrms_companies_list: {
         parameters: {
             query?: {
@@ -6617,6 +10974,438 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MasterEvent"][];
+                };
+            };
+        };
+    };
+    v1_hrms_company_policies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_compliance_calendar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_compliance_committees_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_compliance_dashboard_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_compliance_masters_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_compliance_register_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_compliance_renewals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_compliance_reports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_compliance_submissions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_confidential_cases_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_ctc_configurations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CTCSetup"];
+                };
+            };
+        };
+    };
+    v1_hrms_ctc_configurations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfigurationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConfigurationInput"];
+                "multipart/form-data": components["schemas"]["ConfigurationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Configuration"];
+                };
+            };
+        };
+    };
+    v1_hrms_ctc_configurations_activate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Configuration"];
+                };
+            };
+        };
+    };
+    v1_hrms_ctc_configurations_deactivate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Configuration"];
+                };
+            };
+        };
+    };
+    v1_hrms_ctc_proposals_list: {
+        parameters: {
+            query: {
+                application: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CTCWorkspace"];
+                };
+            };
+        };
+    };
+    v1_hrms_ctc_proposals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SaveInput"];
+                "multipart/form-data": components["schemas"]["SaveInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+        };
+    };
+    v1_hrms_ctc_proposals_finalize_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalizeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["FinalizeInput"];
+                "multipart/form-data": components["schemas"]["FinalizeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Proposal"];
+                };
+            };
+        };
+    };
+    v1_hrms_ctc_proposals_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreviewInput"];
+                "multipart/form-data": components["schemas"]["PreviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CTCSnapshot"];
                 };
             };
         };
@@ -6905,6 +11694,31 @@ export interface operations {
             };
         };
     };
+    v1_hrms_disciplinary_actions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
     v1_hrms_document_types_list: {
         parameters: {
             query?: {
@@ -7185,6 +11999,85 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmployeeDocument"];
+                };
+            };
+        };
+    };
+    v1_hrms_employee_notices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_employee_profiles_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_employee_profiles_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProfileCommand"];
+                "multipart/form-data": components["schemas"]["ProfileCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -7768,6 +12661,265 @@ export interface operations {
             };
         };
     };
+    v1_hrms_employees_import_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeImportCancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeImportStatus"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_employees_import_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["EmployeeImportConfirm"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeImportExecution"];
+                };
+            };
+            /** @description Invalid confirmation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Import access denied. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Batch unavailable or changed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Workbook exceeds 5 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_hrms_employees_import_history_list: {
+        parameters: {
+            query?: {
+                company_id?: string;
+                date_from?: string;
+                date_to?: string;
+                /**
+                 * @description * `create` - Create only
+                 *     * `update` - Update only
+                 *     * `upsert` - Create and update
+                 *     * `validate` - Validate only
+                 */
+                mode?: "create" | "update" | "upsert" | "validate";
+                page?: number;
+                page_size?: number;
+                search?: string;
+                /**
+                 * @description * `uploaded` - Uploaded
+                 *     * `validating` - Validating
+                 *     * `ready` - Ready
+                 *     * `invalid` - Validation failed
+                 *     * `processing` - Processing
+                 *     * `completed` - Completed
+                 *     * `failed` - Failed
+                 *     * `cancelled` - Cancelled
+                 */
+                status?: "uploaded" | "validating" | "ready" | "invalid" | "processing" | "completed" | "failed" | "cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeImportHistory"];
+                };
+            };
+        };
+    };
+    v1_hrms_employees_import_history_retrieve: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeImportDetail"];
+                };
+            };
+        };
+    };
+    v1_hrms_employees_import_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["EmployeeImportPreviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeImportPreview"];
+                };
+            };
+            /** @description Invalid request, workbook or template. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Company or import mode access denied. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Batch changed. Repeat validation. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Workbook exceeds 5 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Use multipart/form-data. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_hrms_employees_import_template_retrieve: {
+        parameters: {
+            query: {
+                company_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Missing or invalid company UUID. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Company or template access denied. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_hrms_employment_types_list: {
         parameters: {
             query?: {
@@ -7906,6 +13058,1231 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MasterEvent"][];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_allocations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_announcements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_appreciation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_attendance_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_budget_approvals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_budget_lines_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_budgets_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_calendar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_celebrations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_dashboard_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_events_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_expense_approvals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_expenses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_feedback_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_masters_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_recognition_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_registrations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_reports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_revisions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_suggestions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_surveys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_engagement_welfare_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["EngagementCommand"];
+                "multipart/form-data": components["schemas"]["EngagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_access_closures_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_approvals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_asset_clearances_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_checklists_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_clearances_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_dashboard_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_encashment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_finance_clearances_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_gratuity_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_handovers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_history_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_interviews_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_masters_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_notice_adjustments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_notice_periods_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_payments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_project_handovers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_recoveries_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_reports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_resignations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_salary_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_separations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_settlement_approvals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_settlement_components_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_settlements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_exit_withdrawals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExitManagementCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExitManagementCommand"];
+                "multipart/form-data": components["schemas"]["ExitManagementCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitManagementResult"];
                 };
             };
         };
@@ -8052,6 +14429,56 @@ export interface operations {
             };
         };
     };
+    v1_hrms_grievance_resolution_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_grievances_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
     v1_hrms_holidays_list: {
         parameters: {
             query?: {
@@ -8168,6 +14595,374 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Holiday"];
+                };
+            };
+        };
+    };
+    v1_hrms_interview_types_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedInterviewTypeList"];
+                };
+            };
+        };
+    };
+    v1_hrms_interview_types_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewType"];
+                "application/x-www-form-urlencoded": components["schemas"]["InterviewType"];
+                "multipart/form-data": components["schemas"]["InterviewType"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewType"];
+                };
+            };
+        };
+    };
+    v1_hrms_interview_types_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this interview type. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewType"];
+                };
+            };
+        };
+    };
+    v1_hrms_interview_types_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this interview type. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_hrms_interview_types_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this interview type. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedInterviewType"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedInterviewType"];
+                "multipart/form-data": components["schemas"]["PatchedInterviewType"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewType"];
+                };
+            };
+        };
+    };
+    v1_hrms_interview_types_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this interview type. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterEvent"][];
+                };
+            };
+        };
+    };
+    v1_hrms_interviews_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedScheduleList"];
+                };
+            };
+        };
+    };
+    v1_hrms_interviews_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSlotInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["NewSlotInput"];
+                "multipart/form-data": components["schemas"]["NewSlotInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Schedule"];
+                };
+            };
+        };
+    };
+    v1_hrms_interviews_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this interview schedule. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CancelInput"];
+                "multipart/form-data": components["schemas"]["CancelInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_hrms_interviews_delivery_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this interview schedule. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeliveryInput"];
+                "multipart/form-data": components["schemas"]["DeliveryInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_hrms_interviews_reschedule_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this interview schedule. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlotInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SlotInput"];
+                "multipart/form-data": components["schemas"]["SlotInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Schedule"];
+                };
+            };
+        };
+    };
+    v1_hrms_interviews_choices_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_job_applications_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedApplicationList"];
+                };
+            };
+        };
+    };
+    v1_hrms_job_applications_move_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this applicant. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Move"];
+                "application/x-www-form-urlencoded": components["schemas"]["Move"];
+                "multipart/form-data": components["schemas"]["Move"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+        };
+    };
+    v1_hrms_job_applications_timeline_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this applicant. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewApplicationHistory"][];
                 };
             };
         };
@@ -8299,6 +15094,28 @@ export interface operations {
             };
         };
     };
+    v1_hrms_jobs_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this job posting. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterEvent"][];
+                };
+            };
+        };
+    };
     v1_hrms_jobs_open_create: {
         parameters: {
             query?: never;
@@ -8323,6 +15140,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobPosting"];
+                };
+            };
+        };
+    };
+    v1_hrms_jobs_choices_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyChoices"];
+                };
+            };
+        };
+    };
+    v1_hrms_joining_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                menu: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_joining_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                menu: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_joining_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                menu: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoiningCommand"];
+                "multipart/form-data": components["schemas"]["JoiningCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -8394,6 +15306,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Allocate"];
+                };
+            };
+        };
+    };
+    v1_hrms_leave_management_retrieve: {
+        parameters: {
+            query: {
+                branch?: string;
+                company?: string;
+                department?: string;
+                employee?: string;
+                end?: string;
+                /**
+                 * @description * `xlsx` - xlsx
+                 *     * `pdf` - pdf
+                 */
+                export?: "xlsx" | "pdf";
+                leave_type?: string;
+                mine?: boolean;
+                report?: string;
+                start?: string;
+                state?: string;
+                year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_leave_management_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveCommand"];
+                "multipart/form-data": components["schemas"]["LeaveCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -8979,6 +15956,1396 @@ export interface operations {
             };
         };
     };
+    v1_hrms_my_interviews_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPanelScheduleList"];
+                };
+            };
+        };
+    };
+    v1_hrms_my_interviews_feedback_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this interview schedule. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Feedback"];
+                "application/x-www-form-urlencoded": components["schemas"]["Feedback"];
+                "multipart/form-data": components["schemas"]["Feedback"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feedback"];
+                };
+            };
+        };
+    };
+    v1_hrms_my_policies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_offers_retrieve: {
+        parameters: {
+            query?: {
+                application?: string;
+                page?: number;
+                search?: string;
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_offers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Draft"];
+                "application/x-www-form-urlencoded": components["schemas"]["Draft"];
+                "multipart/form-data": components["schemas"]["Draft"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Letter"];
+                };
+            };
+        };
+    };
+    v1_hrms_offers_decide_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferDecision"];
+                "application/x-www-form-urlencoded": components["schemas"]["OfferDecision"];
+                "multipart/form-data": components["schemas"]["OfferDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Letter"];
+                };
+            };
+        };
+    };
+    v1_hrms_offers_file_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    v1_hrms_offers_setup_retrieve: {
+        parameters: {
+            query: {
+                application: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_list: {
+        parameters: {
+            query?: {
+                application?: string;
+                page?: number;
+                search?: string;
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasePage"][];
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSummary"];
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreOnboardingDecision"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreOnboardingDecision"];
+                "multipart/form-data": components["schemas"]["PreOnboardingDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSummary"];
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreOnboardingHistory"][];
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_invitation_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_manage_invitation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvitationCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvitationCommand"];
+                "multipart/form-data": components["schemas"]["InvitationCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_no_show_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreOnboardingDecision"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreOnboardingDecision"];
+                "multipart/form-data": components["schemas"]["PreOnboardingDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSummary"];
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_salary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_preview_retrieve: {
+        parameters: {
+            query: {
+                application: string;
+                offer: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_cases_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Start"];
+                "application/x-www-form-urlencoded": components["schemas"]["Start"];
+                "multipart/form-data": components["schemas"]["Start"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSummary"];
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Setup"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_joining_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_joining_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoiningCommand"];
+                "multipart/form-data": components["schemas"]["JoiningCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_login_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingPortalLogin"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_logout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_offer_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_password_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePassword"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_profile_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_progress_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_save_section_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_onboarding_portal_sections_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_approvals_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_approvals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_claims_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_claims_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_inputs_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_inputs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_loans_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_loans_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_masters_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_masters_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_payments_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_payments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_periods_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_periods_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_policies_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_policies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_reconciliation_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_reconciliation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_reports_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_reports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_revisions_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_revisions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_runs_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_runs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_salaries_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_salaries_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_statutory_retrieve: {
+        parameters: {
+            query: {
+                company?: string;
+                employee?: string;
+                menu: string;
+                month: string;
+                report?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_payroll_statutory_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCommand"];
+                "multipart/form-data": components["schemas"]["PayrollCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
+                };
+            };
+        };
+    };
     v1_hrms_payslips_list: {
         parameters: {
             query?: {
@@ -9021,6 +17388,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Payslip"];
+                };
+            };
+        };
+    };
+    v1_hrms_payslips_document_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this payslip. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollResult"];
                 };
             };
         };
@@ -9071,6 +17460,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Period"];
+                };
+            };
+        };
+    };
+    v1_hrms_policy_acknowledgements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_policy_approvals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_policy_assignments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_policy_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_policy_publishing_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
+                };
+            };
+        };
+    };
+    v1_hrms_policy_versions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
                 };
             };
         };
@@ -9201,6 +17740,148 @@ export interface operations {
             header?: never;
             path: {
                 /** @description A UUID string identifying this qualification. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterEvent"][];
+                };
+            };
+        };
+    };
+    v1_hrms_recruitment_sources_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRecruitmentSourceList"];
+                };
+            };
+        };
+    };
+    v1_hrms_recruitment_sources_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecruitmentSource"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecruitmentSource"];
+                "multipart/form-data": components["schemas"]["RecruitmentSource"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitmentSource"];
+                };
+            };
+        };
+    };
+    v1_hrms_recruitment_sources_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this recruitment source. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitmentSource"];
+                };
+            };
+        };
+    };
+    v1_hrms_recruitment_sources_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this recruitment source. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_hrms_recruitment_sources_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this recruitment source. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRecruitmentSource"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRecruitmentSource"];
+                "multipart/form-data": components["schemas"]["PatchedRecruitmentSource"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitmentSource"];
+                };
+            };
+        };
+    };
+    v1_hrms_recruitment_sources_history_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this recruitment source. */
                 id: string;
             };
             cookie?: never;
@@ -9533,6 +18214,30 @@ export interface operations {
             };
         };
     };
+    v1_hrms_selected_candidates_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedApplicationList"];
+                };
+            };
+        };
+    };
     v1_hrms_shifts_list: {
         parameters: {
             query?: {
@@ -9791,6 +18496,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MasterEvent"][];
+                };
+            };
+        };
+    };
+    v1_hrms_statutory_forms_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCommand"];
+                "application/x-www-form-urlencoded": components["schemas"]["ComplianceCommand"];
+                "multipart/form-data": components["schemas"]["ComplianceCommand"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceResult"];
                 };
             };
         };

@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 
@@ -19,6 +20,7 @@ class Start(Preview):
     employee_code = serializers.RegexField(r"^[A-Za-z0-9_-]+$", max_length=32, required=False, allow_blank=True)
 
 
+@extend_schema_serializer(component_name="PreOnboardingDecision")
 class Decision(serializers.Serializer):
     reason = serializers.CharField(max_length=500)
 
@@ -45,6 +47,7 @@ class CasePage(serializers.Serializer):
     results = CaseSummary(many=True)
 
 
+@extend_schema_serializer(component_name="PreOnboardingHistory")
 class History(serializers.Serializer):
     event = serializers.CharField()
     reason = serializers.CharField()

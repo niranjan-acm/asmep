@@ -2,14 +2,13 @@
 
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
-from django.utils.module_loading import import_string
 
 from kernel.audit.services import record_audit
 from kernel.common.exceptions import DomainError
 from kernel.common.models import MasterRecord
+from kernel.contracts.projects import projects
 from kernel.tenancy.context import get_current_tenant_id
 from modules.hrms.models import Department, DocumentType, Location
 from modules.hrms.models.core import Company, InterviewType, RecruitmentSource
@@ -92,9 +91,7 @@ def validate_master(model, data, actor, obj=None):
         if get("project_id") and (
             not obj or {"project_id", "branch", "company"}.intersection(data) or data.get("is_active")
         ):
-            if not import_string(settings.MASTER_PROJECT_VALID)(
-                get("project_id"), company.pk, getattr(get("branch"), "pk", None)
-            ):
+            if not projects.get().project_matches(get("project_id"), company.pk, getattr(get("branch"), "pk", None)):
                 raise DomainError("Select an active project for this company and branch.")
     if model is DocumentType and "allowed_file_types" in data:
         types = data["allowed_file_types"]

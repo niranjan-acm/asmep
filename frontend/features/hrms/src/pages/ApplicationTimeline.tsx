@@ -1,3 +1,4 @@
+import { displayTimestamp } from "@platform/ui";
 import { useApplicationHistory } from "../api";
 import { ErrorNote } from "../components/common";
 
@@ -9,7 +10,7 @@ export function ApplicationTimeline({ id, scope }: { id: string; scope: string }
     {events.isLoading && <p>Loading timeline…</p>}
     {events.data?.length === 0 && <p>No recorded events for this application.</p>}
     <ol>{events.data?.map((entry) => <li key={entry.id}>
-      {new Date(entry.created_at).toLocaleString()} · {entry.event} · <strong>{entry.stage}</strong>
+      {displayTimestamp(entry.created_at)} · {entry.event} · <strong>{entry.stage}</strong>
       <small> · Actor {entry.actor_id}</small>
       {entry.reason && <p>{entry.reason}</p>}
     </li>)}</ol>

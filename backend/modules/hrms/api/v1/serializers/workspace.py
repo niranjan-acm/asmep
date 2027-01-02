@@ -1,10 +1,9 @@
 """Allowlisted, typed employee sections for the shared editor."""
 
-from django.conf import settings
-from django.utils.module_loading import import_string
 from rest_framework import serializers
 
 from kernel.audit.models import AuditLog
+from kernel.contracts.projects import projects
 from modules.hrms import models as m
 from modules.hrms.access import is_hr
 from modules.hrms.services import onboarding as flow
@@ -228,7 +227,7 @@ def describe(actor, employee, section):
     if section == "projects":
         project = next(f for f in result["fields"] if f["key"] == "project_id")
         project["kind"] = "select"
-        project["options"] = import_string(settings.EMPLOYEE_PROJECT_OPTIONS)(employee.company_id, employee.branch_id)
+        project["options"] = projects.get().employee_project_options(employee.company_id, employee.branch_id)
     for row in rows:
         item = (
             dict(schema.to_representation(row))

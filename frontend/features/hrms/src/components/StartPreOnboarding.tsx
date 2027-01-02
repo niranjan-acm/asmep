@@ -1,3 +1,4 @@
+import { DateControl } from "@platform/ui";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@platform/api-client";
@@ -50,7 +51,7 @@ export function StartPreOnboarding(props: Props) {
             <input value={code} maxLength={32} onChange={e => setCode(e.target.value.toUpperCase())} />
           </label>}
           <label>Expected joining
-            <input type="date" required max={data.joining} value={joining || data.joining} onChange={e => setJoining(e.target.value)} />
+            <DateControl type="date" required max={data.joining} value={joining || data.joining} onChange={e => setJoining(e.target.value)} />
           </label>
           <label>Reports to
             <select value={manager} onChange={e => setManager(e.target.value)}>

@@ -2,7 +2,7 @@ from uuid import UUID
 
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -199,6 +199,7 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
         return Response({"batch_id": str(batch.pk), "status": batch.status})
 
     @extend_schema(
+        operation_id="v1_hrms_employees_import_history_list",
         parameters=[imports.EmployeeImportHistoryQuerySerializer],
         responses=imports.EmployeeImportHistorySerializer,
     )
@@ -218,7 +219,11 @@ class EmployeeViewSet(HRActionsMixin, TenantScopedMixin, viewsets.ModelViewSet):
         )
 
     @extend_schema(
-        parameters=[imports.EmployeeImportPageSerializer],
+        operation_id="v1_hrms_employees_import_history_retrieve",
+        parameters=[
+            imports.EmployeeImportPageSerializer,
+            OpenApiParameter("batch_id", OpenApiTypes.UUID, OpenApiParameter.PATH),
+        ],
         responses=imports.EmployeeImportDetailSerializer,
     )
     @action(detail=False, methods=["get"], url_path=r"import-history/(?P<batch_id>[^/.]+)")

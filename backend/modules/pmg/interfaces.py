@@ -1,4 +1,4 @@
-"""PUBLIC surface of pmg. Other modules may only import from here (and only via ID-based calls)."""
+"""Module-local lookups. Other modules must use kernel contracts."""
 
 from modules.pmg.models import Project
 

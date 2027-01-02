@@ -330,6 +330,19 @@ def can_act_for(user, target: Employee) -> bool:
     )
 
 
+def can_review_leave(user, employee: Employee, stage: str) -> bool:
+    if not can_decide_for(user, employee, right="leave.approve"):
+        return False
+    if stage == "hr":
+        return is_hr(user)
+    reviewer = get_employee(user)
+    if stage == "head":
+        return bool(reviewer and employee.department_id in department_ids(reviewer))
+    if stage == "manager":
+        return bool(reviewer and employee.reports_to_id == reviewer.pk)
+    return stage == "approver"
+
+
 def interview_employee(user):
     if not user.is_active or user.tenant_id != get_current_tenant_id():
         return None
@@ -337,3 +350,96 @@ def interview_employee(user):
     if not employee or employee.status in (Employee.Status.RESIGNED, Employee.Status.TERMINATED):
         return None
     return employee
+
+
+def payroll_access(user, *, menu, action="view"):
+    if not user.is_active or user.tenant_id != get_current_tenant_id():
+        return False
+    grant = getattr(user, "active_assignment", None)
+    rights = effective_rights(user)
+    if grant:
+        if grant.scope_type != "tenant":
+            return False
+        policy = Policy(grant)
+        if not policy.permits("HRMS", menu, action):
+            return False
+        rights = hr_rights(grant)
+    if action == "view":
+        return bool(rights.intersection({"payroll.generate", "payroll.publish"}))
+    return ("payroll.publish" if action == "approve" else "payroll.generate") in rights
+
+
+def compliance_access(*, actor, menu: str, action: str, personal: bool = False) -> bool:
+    from kernel.rbac.policy import COMPLIANCE_PERSONAL, assignments, enabled, valid_scope
+
+    if not actor.is_active or actor.tenant_id != get_current_tenant_id():
+        return False
+    if personal and menu not in COMPLIANCE_PERSONAL:
+        return False
+    grant = getattr(actor, "active_assignment", None)
+    if grant is None:
+        return not enabled() and (personal or is_hr(actor))
+    current = assignments(actor).filter(pk=grant.pk).first()
+    if not current or not valid_scope(current) or current.scope_type == "project":
+        return False
+    if not personal and (current.scope_type != "tenant" or not is_hr(actor)):
+        return False
+    return Policy(current).permits("HRMS", menu, action)
+
+
+def engagement_rights(*, actor, menu: str):
+    """Return valid menu actions and whether the selected role can manage company data."""
+    from kernel.rbac.policy import ACTIONS, ENGAGEMENT_PERSONAL, assignments, enabled, valid_scope
+
+    if not actor.is_active or actor.tenant_id != get_current_tenant_id():
+        return set(), False
+    grant = getattr(actor, "active_assignment", None)
+    if not grant:
+        if enabled():
+            return set(), False
+        if is_hr(actor):
+            return set(ACTIONS), True
+        return ({"view", "add", "edit"} if menu in ENGAGEMENT_PERSONAL else set()), False
+    current = assignments(actor).filter(pk=grant.pk).first()
+    if not current or not valid_scope(current) or current.scope_type == "project":
+        return set(), False
+    policy = Policy(current)
+    module = policy.modules.get("HRMS")
+    child = next((m for m in policy.menus if m.menu_code == menu and module and m.module_id == module.pk), None)
+    if not child:
+        return set(), False
+    actions = set(policy.actions(module, child))
+    manager = current.scope_type == "tenant" and (is_hr(actor) or (module.pk, child.pk) in policy.rules)
+    if not manager and menu not in ENGAGEMENT_PERSONAL:
+        return set(), False
+    return actions, manager
+
+
+def exit_rights(*, actor, menu: str):
+    """Return valid menu actions and whether the selected role can manage company data."""
+    from kernel.rbac.policy import ACTIONS, EXIT_PERSONAL, assignments, enabled, valid_scope
+
+    if not actor.is_active or actor.tenant_id != get_current_tenant_id():
+        return set(), False
+    grant = getattr(actor, "active_assignment", None)
+    if not grant:
+        if enabled():
+            return set(), False
+        if is_hr(actor):
+            return set(ACTIONS), True
+        return ({"view", "add", "edit", "approve"} if menu in EXIT_PERSONAL else set()), False
+    current = assignments(actor).filter(pk=grant.pk).first()
+    if not current or not valid_scope(current) or current.scope_type == "project":
+        return set(), False
+    policy = Policy(current)
+    module = policy.modules.get("HRMS")
+    child = next((m for m in policy.menus if m.menu_code == menu and module and m.module_id == module.pk), None)
+    if not child:
+        return set(), False
+    actions = set(policy.actions(module, child))
+    manager = current.scope_type == "tenant" and (is_hr(actor) or (module.pk, child.pk) in policy.rules)
+    if menu in {"exit-interview", "employee-account-closure"}:
+        manager = manager and is_hr(actor)
+    if not manager and menu not in EXIT_PERSONAL:
+        return set(), False
+    return actions, manager

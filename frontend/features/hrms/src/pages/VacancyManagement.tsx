@@ -1,3 +1,4 @@
+import { displayTimestamp } from "@platform/ui";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useVacancyHistory, useVacancyList, useVacancyOptions, useVacancyWrite } from "../api";
@@ -8,7 +9,7 @@ import "./vacancy.css";
 
 type Props = { candidates?: (job: Job) => ReactNode };
 const states = ["open", "draft", "closed"] as const;
-const date = (value?: string | null) => value ? new Date(value).toLocaleDateString() : "—";
+const date = (value?: string | null) => value ? displayTimestamp(value) : "—";
 
 export function VacancyManagement({ candidates }: Props) {
   const { me, can } = useAccess();
@@ -112,7 +113,7 @@ function Workspace({ scope, manage, candidates }: Props & { scope: string; manag
             {history.isLoading && <p>Loading history…</p>}
             {history.data?.length === 0 && <p>No events recorded.</p>}
             {history.data?.map((e, i) => <p key={i}>
-              {new Date(e.created_at).toLocaleString()} · {e.actor} · {e.action} · {e.fields.join(", ")}
+              {displayTimestamp(e.created_at)} · {e.actor} · {e.action} · {e.fields.join(", ")}
             </p>)}
           </>}
         </>}
@@ -160,7 +161,7 @@ function Workspace({ scope, manage, candidates }: Props & { scope: string; manag
             <td><span className="vac-state">{row.status}</span></td>
             <td>{row.openings}</td>
             {manage && <><td>{row.filled}</td><td>{row.remaining}</td></>}
-            <td style={{ whiteSpace: "nowrap" }}>{row.closes_on ?? "—"}</td>
+            <td style={{ whiteSpace: "nowrap" }}>{date(row.closes_on)}</td>
             <td style={{ textAlign: "center", whiteSpace: "nowrap" }}>{actions(row)}</td>
           </tr>)}</tbody>
         </table>
@@ -267,7 +268,7 @@ function Details({ job, choices }: { job: Job; choices: VacancyOptions }) {
   const label = (key: string, id?: string | null) => choices[key]?.find((item) => item.id === id)?.name ?? "—";
   const fields = {
     "Employment type": job.employment_type.replace(/_/g, " "),
-    "Closing date": job.closes_on,
+    "Closing date": date(job.closes_on),
     ...(job.visibility && {
       Company: label("company", job.company), Branch: label("branch", job.branch),
       Department: label("department", job.department), Designation: label("designation", job.designation),

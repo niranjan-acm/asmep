@@ -1,5 +1,10 @@
 # Backend rules (see root AGENTS.md first)
 Root owner controls apply first. This guide grants no permission to read, edit, run tests or delegate.
+- Use kernel contracts for synchronous cross-module calls with IDs and plain data.
+   Use kernel events for asynchronous work. Never import another business module, including
+   its interfaces, directly or dynamically. Never add import-linter exceptions.
+- Keep check_architecture.py and import-linter aligned when adding disciplines.
+  Use contracts instead of computed imports. Cover new rules in test_check_architecture.py.
 - Module layout: api/v1/{views,serializers,urls}.py, models/, services/, selectors/, events/{published,handlers}.py, interfaces.py, tasks.py, tests/.
 - Copy `modules/pmg/` as the reference implementation of a feature (model -> service -> selector -> API -> tests).
 - Services take keyword-only args, are `@transaction.atomic`, raise `DomainError` for rule violations.

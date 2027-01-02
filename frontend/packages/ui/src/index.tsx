@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 import { DateControl } from "./DateControl";
-export { DateControl, displayDate, displayTimestamp } from "./DateControl";
+export { localDay, DateControl, displayDate, displayTimestamp } from "./DateControl";
 
 /* ---------- Button ---------- */
 type Variant = "primary" | "secondary" | "ghost" | "danger";

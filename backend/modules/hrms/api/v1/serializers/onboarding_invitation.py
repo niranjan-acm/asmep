@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 
@@ -10,6 +11,7 @@ class Setup(serializers.Serializer):
     password = serializers.CharField(max_length=128, trim_whitespace=False, write_only=True)
 
 
+@extend_schema_serializer(component_name="OnboardingPortalLogin")
 class Login(serializers.Serializer):
     login = serializers.CharField(max_length=100)
     password = serializers.CharField(max_length=128, trim_whitespace=False, write_only=True)

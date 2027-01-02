@@ -5,6 +5,7 @@ from modules.hrms.models import (
     AttendanceRegularization,
     BiometricDevice,
     Employee,
+    Location,
 )
 
 from .base import RO
@@ -37,6 +38,7 @@ class DecisionSerializer(serializers.Serializer):
 
 
 class BiometricDeviceSerializer(serializers.ModelSerializer):
+    location = serializers.PrimaryKeyRelatedField(queryset=Location.objects, required=False, allow_null=True)
     is_active = serializers.BooleanField(default=True)
 
     class Meta:

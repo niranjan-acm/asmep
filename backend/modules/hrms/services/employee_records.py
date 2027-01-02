@@ -156,6 +156,8 @@ def upload(*, actor, employee, file, title, document_type=None, document_number=
             raise DomainError("File too large.")
         if document_type.requires_expiry_date and not data.get("expiry_date"):
             raise DomainError("Expiry date required.")
+    if data.get("issue_date") and data["issue_date"] > timezone.localdate():
+        raise DomainError("Document issue date cannot be in the future.")
     if data.get("issue_date") and data.get("expiry_date") and data["issue_date"] > data["expiry_date"]:
         raise DomainError("Invalid document dates.")
     versions = EmployeeDocument.objects.filter(employee=employee, document_type=document_type)

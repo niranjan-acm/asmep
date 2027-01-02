@@ -153,6 +153,11 @@ export interface Attendance {
   check_in: string | null;
   check_out: string | null;
   work_minutes: number;
+  break_minutes: number;
+  early_minutes: number;
+  overtime_minutes: number;
+  approved_overtime: number;
+  work_mode: string;
   status: string;
   is_late: boolean;
   source: string;
@@ -185,6 +190,9 @@ export interface Payslip {
   net_pay: string;
   status: string;
   breakdown: {
+    reimbursement?: string;
+    outside_employment?: number;
+    employer?: { name: string; amount: string }[];
     earnings: { name: string; amount: string }[];
     deductions: { name: string; amount: string }[];
   };

@@ -1,3 +1,4 @@
+import { localDay } from "@platform/ui";
 import { displayDate, displayTimestamp } from "@platform/ui";
 import { DateControl } from "@platform/ui";
 import { useState, type FormEvent } from "react";
@@ -305,6 +306,9 @@ export function EmployeeWorkspace() {
                   ) : (
                     <DateControl
                       type={f.kind}
+                      max={["date_of_birth", "wedding_anniversary", "issue_date", "date_of_joining"].includes(f.key) ||
+                        (section === "experience" && ["from_date", "to_date"].includes(f.key))
+                        ? localDay() : section === "education" && f.key === "to_year" ? new Date().getFullYear() : undefined}
                       required={required}
                       name={f.key}
                       step={f.kind === "number" ? "any" : undefined}

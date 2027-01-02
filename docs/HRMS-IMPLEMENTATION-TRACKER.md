@@ -1,6 +1,181 @@
 # HRMS implementation tracker
 
-## Current handoff, 26 December 2026
+## Current handoff, 2 January 2027
+
+[HRMS audit 002](HRMS-FULL-AUDIT-002.md) supersedes the pending verification notes below.
+
+- [x] Owner reported 140 Exit passes and 842 HRMS passes, four skips and 110 warnings.
+- [x] Migration 0034, navigation, repeat preview, strict schema, client and TypeScript checks.
+- [x] ASMEP-HRMS-FIX-001 source, regression tests and Ruff checks for P1.1 and P1.2.
+- [x] Owner reported FIX-001 verification with 196 focused and 846 full HRMS passes.
+- [x] FIX-002 source, regression tests and Ruff checks for P1.3.
+- [ ] Verify FIX-002 runtime, historical payments and Finance comparisons.
+- [x] FIX-003 implemented independent rejection of pending payments and replacement coverage.
+- [x] FIX-004 blocks closure during withdrawal review and permits decisions after cutoff.
+- [x] FIX-005 filters payment exports by paid date and maps report destinations.
+- [x] UI-002B fixed static report aliases. UI-006C through UI-006F-D added dashboards and actions.
+- [x] HRMS Ruff checks passed through FIX-005. Web TypeScript passed through UI-006F-D.
+- [ ] Verify corrections, withdrawal decisions, scheduler monitoring and report totals.
+- [ ] Verify [dashboard actions](DASHBOARD-INTEGRATION.md) and [release checks](TESTING-CHECKLIST.md).
+- [ ] Verify report destinations, D08, grants, browser, exports and concurrency.
+
+## Earlier Exit implementation handoff, 2 January 2027
+
+[Phase 11 implementation](HRMS-PHASE-11-EXIT.md) covers EXIT-002 through EXIT-007.
+EXIT-008 has test source and passing static checks. Owner verification remains open.
+
+- [x] Nine masters, 33 operational screens and scoped seed support.
+- [x] Separate case decisions, effective closure, settlement and reconciliation.
+- [ ] Run exit and HRMS tests, schema generation, migration 0034 and scoped seed.
+- [ ] Refresh the client and verify browser workflows, grants, session closure and exports.
+- [ ] Validate D08, payroll comparisons, scheduling and PostgreSQL concurrency.
+
+## Earlier Phase 10 verification, 2 January 2027
+
+Phase 10 owner verification covered 83 targeted passes and 702 full HRMS passes,
+0033 applied, scoped navigation and clean repeat preview, strict schema generation,
+API client generation and both typechecks. Browser, role, concurrency, workbook,
+privacy and export checks remain open. Performance stays on hold.
+
+## Phase 11 exit audit
+
+ASMEP-EXIT-001-AUDIT-FULL examined the authorized guides, design mapping, file
+inventory, keyword matches, PMG public interface, kernel permissions, navigation
+and route configuration. No runtime, tenant data or legal rules were verified.
+
+### Existing behavior
+
+- The manifest lists Resignation, Notice Period, Handover, Clearance and Final
+  Settlement under Exit Management. No dedicated exit destinations were found in
+  the inspected web mapping. Preserve labels, IDs and direct grants when connecting
+  screens. Confirm actual tenant navigation separately.
+- Employee has notice_period_days and date_of_leaving. Employees.tsx posts directly
+  to employees/{id}/offboard/. The kernel maps offboard to edit. Employee service
+  checks active profiles, joining date and direct reports, records status and date,
+  audits and publishes hrms.employee.offboarded.v1. The HRMS guide documents
+  pending leave cancellation and login disabling. Existing tests cover direct
+  reports and login deactivation. Inspect the full transaction before changes.
+- Attendance and payroll use leaving dates. Payroll requires a full-month attendance
+  lock. Leave encashment needs explicit payroll selection. Loan recovery posts at
+  payroll closing. Reconcile posted and pending sources before computing settlement.
+  CTC gratuity is a cost estimate. Exit entitlement requires separate approved rules.
+- PMG exposes employee_project_options, project_matches, project_exists and
+  project_labels. Use IDs through the public interface. No ownership transfer
+  operation was found there. Track handover evidence and recipient acceptance
+  separately. Prior-employer relieving evidence does not issue a new letter.
+
+### Proposed scope
+
+The [database gap analysis](HRMS-DATABASE-GAP-ANALYSIS.md) maps ten target records.
+These are design targets. Confirm additional evidence, payment and interview
+storage during planning. No dedicated implementation surfaced in the scoped scan.
+
+| Work | Records and behavior |
+|---|---|
+| EXIT-002 | Core Master Setup for separation reasons and exit checklist templates. Confirm notice rules, clearance ownership, waivers and settlement signatories under D08. |
+| EXIT-003 | Employee resignation or HR-initiated separation and exit approval history. Record requested, expected and approved dates. Support return, withdrawal, extension and waiver. |
+| EXIT-004 | Employee exit checklist, handover and clearance. Assign tasks, evidence and acceptance to project recipients, department, IT, assets, admin and Finance. Restrict interview notes to authorized HR. |
+| EXIT-005 | Effective offboarding. Route legacy actions through the same final checks. Reassign reports, reconcile leave and revoke access at the authorized time. Handle retries and cancellation of scheduled actions. |
+| EXIT-006 | Final settlement and component snapshots. Reconcile salary, attendance, leave, recoveries and prior payments. Allow only one current approved version. Separate preparation, authorization and payment recording. |
+| EXIT-007 | Versioned exit documents, no dues, relieving and experience letters, controlled retrieval and reports. Keep settlement processing available to authorized HR and Finance after login closure. |
+| EXIT-008 | Service and API tests, scoped seed preview, role checks, schema, frontend and browser verification. Test simultaneous decisions on PostgreSQL. |
+
+Proposed API groups cover cases, decisions, tasks, handovers, clearances, interviews,
+settlements, payments, documents and reports. Employees see their own permitted
+records, managers their assigned decisions, recipients their assigned tasks and
+Finance the authorized amounts. Keep interview text out of general reports.
+
+Calculate a draft from unpaid eligible earnings and approved benefits, less approved
+recoveries and deductions. Track each source once across payroll and settlement.
+Exclude already settled amounts. Route negative balances to review. Block approval
+on stale snapshots or unresolved mandatory clearance. Confirm the mid-month cutoff,
+notice-day convention, leave rates, gratuity eligibility and authority with the
+owners before enabling calculations. No statutory formula was validated here.
+
+Test future departure without early login closure, withdrawal, duplicate active
+cases, unassigned reports, denied cross-company access, missing equipment, paid
+encashment, recovered installments, repeated payment references, changed inputs
+after approval and private document access. Confirm former-user sessions stop at
+the approved cutoff even when payment is pending.
+
+## Earlier Phase 10 implementation handoff, 2 January 2027
+
+[Phase 10 Employee Engagement](HRMS-PHASE-10-ENGAGEMENT.md) has local source and
+passing static checks. Owner testing and business acceptance remain open.
+
+- [x] Five Core Master Setup screens, 22 operational routes and scoped navigation.
+- [x] Budget versions, monthly allocations, events, expenses and 15 report projections.
+- [x] Announcements, opt-in celebrations, recognition, appreciation, surveys, suggestions and welfare.
+- [ ] Verify 0033, isolated tests, strict schema, navigation preview, grants and client generation.
+- [ ] Confirm D08, workbook totals, privacy, concurrent approvals, PDF output and browser flows.
+- [ ] Continue to Exit and Full and Final Settlement after engagement. Keep performance on hold.
+
+## Earlier handoff, 1 January 2027
+
+The owner confirmed 54 compliance tests and 619 HRMS passes, four skips and
+110 warnings. Migration 0032, both scoped navigation groups, the clean repeat
+preview, schema, client generation and both TypeScript checks passed. Phase 9
+browser, role, confidentiality, PDF, spreadsheet and D08 acceptance remain open.
+
+## Phase 10 engagement audit
+
+ASMEP-ENG-001-AUDIT-FULL reviewed the implementation plan, database gap analysis,
+scoped source search, navigation, access rules and route mappings. The workbook
+was referenced through its documented summary. Live tenant state was not inspected.
+The seed manifest lists Events, Annual Budgets, Expenses and Engagement Calendar.
+No corresponding web destinations, dedicated HRMS models, endpoints, tests or
+engagement-only seed mode were identified. Audit events and interview feedback
+serve other workflows. The route resolver falls back to the home path.
+
+| Proposed work | Deliverable and acceptance |
+|---|---|
+| ENG-002 | Confirm the financial year, cost assumptions, contingency, approval roles, overspend and revision rules with HR and management under D08. |
+| ENG-003 | Add Engagement Category Master under Core Master Setup. Keep the four existing labels and IDs. Plan scoped navigation, grants and tenant boundaries. |
+| ENG-004 | Version annual budgets, lines and monthly allocations. Reconcile line and annual totals before approval. Preserve approved versions and spending history. |
+| ENG-005 | Link calendar events to approved lines. Support organizers, registration, attendance and event feedback. Prevent duplicate participation. |
+| ENG-006 | Record expenses, private invoice evidence, independent decisions and payment references. Check remaining amounts and prevent duplicate approvals. |
+| ENG-007 | Show approved budgets, actuals, balances and participation. Test tenant isolation, scoped access, concurrent approvals, year boundaries, exports and browser flows. |
+
+The eight design records are category, budget, budget line, monthly phasing, event,
+participant, expense and approval history. Use the [gap analysis](HRMS-DATABASE-GAP-ANALYSIS.md)
+for the field list. Proposed API groups mirror these workflows. Keep participant
+access separate from finance data. Event attendance must not change payroll attendance.
+Review grants and regenerate the API contract with the owner after implementation.
+
+Announcements, circulars, birthdays, work anniversaries, rewards, appreciation,
+surveys, polls, general feedback, suggestions and welfare are optional proposals.
+Confirm scope and privacy before including them. Keep performance on hold.
+Next is ASMEP-ENG-FULL-PLAN, then implementation after approval. Exit and Full
+and Final Settlement follows Engagement.
+
+## Earlier compliance handoff, 1 January 2027
+
+[Phase 9 compliance](HRMS-PHASE-9-COMPLIANCE.md) has local source and static checks.
+The owner must verify 0032, run the tests, review grants and navigation, regenerate
+the API and check browser workflows. D08 remains open. Performance is on hold.
+Employee Engagement follows compliance, then Exit and Full and Final Settlement.
+
+The owner confirmed payroll migration 0031, scoped seed, clean preview, API generation,
+24 payroll tests and 565 passing HRMS tests before Phase 9. Four tests skipped.
+Finance, browser and payment acceptance remain open.
+
+## Earlier payroll handoff, 1 January 2027
+
+[Phase 7 payroll](HRMS-PHASE-7-PAYROLL.md) has local source and static checks.
+Review migration 0031 and run isolated tests before seeding or activating menus.
+Finance approval, D06 and D07, browser verification and payment reconciliation remain open.
+The owner confirmed HRMS migration 0030 and 548 passing tests before Phase 7.
+
+## Historical handoff, 31 December 2026
+
+Phase 4 is implemented through REC-014 with rollout checks pending.
+[Phase 5 attendance](HRMS-PHASE-5-ATTENDANCE.md) has local implementation and static checks.
+The owner reported 0029 and attendance tests passed. Attendance UI corrections are deferred.
+No shift assignment is required. [Phase 6 leave](HRMS-PHASE-6-LEAVE.md) is implemented locally.
+Review 0030, isolated tests, grants, schema generation, leave navigation and browser acceptance.
+Review monthly processing and historical carry before activating policies. Payroll follows acceptance.
+
+## Historical handoff, 26 December 2026
 
 Phase 2 masters and Phase 3 employee workflows including Excel import are implemented
 locally. Phase 4 includes recruitment through offer verification. Continue with

@@ -38,8 +38,11 @@ FastAPI AI chatbot (`ai-service/`), contracts in `contracts/`.
 
 ## Architecture rules (hard rules, CI enforces most)
 1. Shared package is `kernel/` (NOT `platform/`: it would shadow the stdlib).
-2. `kernel` never imports `modules`. Modules never import each other. Cross-module needs go through
-   the other module's `interfaces.py` (ID-based, no model objects) or domain events (`kernel.events`).
+2. `kernel` never imports `modules`. Modules never import each other. Use kernel contracts for synchronous cross-module calls with IDs and plain data.
+   Use kernel events for asynchronous work. Never import another business module, including
+   its interfaces, directly or dynamically. Never add import-linter exceptions.
+   Keep the architecture-policy and module-boundaries hooks enabled. Fix violations
+   at the call site and add regression cases to backend/test_check_architecture.py.
 3. Layering inside a module: `api/` (thin) -> `services/` (writes + business rules) and `selectors/`
    (reads) -> `models/`. No business logic in views, serializers or models.
 4. Every business model inherits `TenantOwnedModel` (tenant-scoped manager, fail-closed). Use `SoftDeleteModel`

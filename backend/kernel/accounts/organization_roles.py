@@ -1,0 +1,41 @@
+"""Reusable access roles, independent of job titles and reporting levels."""
+
+# Only seed_navigation activation provisions these protected roles.
+SYSTEM_ROLES = {"SUPER_ADMIN": "Super Admin", "EMPLOYEE": "Employee"}
+
+ORGANIZATION_ROLES = {
+    "ADMIN": "Admin",
+    "ACCESS_ADMIN": "Access Administrator",
+    "CEO": "CEO",
+    "BUSINESS_HEAD": "Business Head",
+    "VP": "Vice President",
+    "FUNCTION_HEAD": "Function Head",
+    "DEPARTMENT_HEAD": "Department Head",
+    "MANAGER": "Manager",
+    "TEAM_LEAD": "Team Lead",
+    "HR_HEAD": "HR Head",
+    "HR_EXECUTIVE": "HR Executive",
+    "RECRUITER": "Recruiter",
+    "PAYROLL_MANAGER": "Payroll Manager",
+    "ATTENDANCE_ADMIN": "Attendance Administrator",
+    "FINANCE_HEAD": "Finance Head",
+    "FINANCE_EXECUTIVE": "Finance Executive",
+    "PAYMENT_VERIFIER": "Payment Verifier",
+    "ACCOUNTS_MANAGER": "Accounts Manager",
+    "PROJECT_MANAGER": "Project Manager",
+    "PROJECT_COORDINATOR": "Project Coordinator",
+    "PROJECT_SCHEDULER": "Project Scheduler",
+    "SITE_ENGINEER": "Site Engineer",
+    "QS_ENGINEER": "Quantity Surveyor",
+    "DISCIPLINE_HEAD": "Discipline Head",
+    "DESIGN_LEAD": "Design Lead",
+    "DESIGN_ENGINEER": "Design Engineer",
+    "DRAFTSMAN": "Draftsman",
+    "BIM_MODELER": "BIM Modeler",
+    "DESIGN_REVIEWER": "Design Reviewer",
+    "TRAINEE": "Trainee",
+    "PROCUREMENT_HEAD": "Procurement Head",
+    "PROCUREMENT_EXECUTIVE": "Procurement Executive",
+    "PROCUREMENT_APPROVER": "Procurement Approver",
+    "STORE_MANAGER": "Store Manager",
+}

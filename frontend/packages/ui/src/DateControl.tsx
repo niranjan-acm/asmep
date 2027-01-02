@@ -1,14 +1,20 @@
 import { useRef, useState, type InputHTMLAttributes } from "react";
 
+export function localDay(date = new Date()) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join("-");
+}
+
 export function displayDate(value: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   return match ? match[3] + "-" + match[2] + "-" + match[1] : value;
 }
 
 export function displayTimestamp(value: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return displayDate(value);
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  const day = displayDate(date.toLocaleDateString("en-CA"));
+  const day = displayDate(localDay(date));
   return day + " " + date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
@@ -40,6 +46,7 @@ function DateEntry({ value, defaultValue, onChange, type, ...props }: Props) {
         disabled={props.disabled}
         readOnly={props.readOnly}
         required={props.required}
+        aria-describedby={props["aria-describedby"]}
         placeholder={hint}
         value={draft ?? formatted}
         autoComplete="off"
@@ -57,7 +64,12 @@ function DateEntry({ value, defaultValue, onChange, type, ...props }: Props) {
           probe.min = native.min;
           probe.max = native.max;
           const valid = !raw || (next && probe.value === next && probe.validity.valid);
-          input.setCustomValidity(valid ? "" : "Enter a valid date in " + hint + " format within the allowed range.");
+          const error = probe.validity.rangeOverflow
+            ? "Enter a date on or before " + displayDate(native.max) + "."
+            : probe.validity.rangeUnderflow
+              ? "Enter a date on or after " + displayDate(native.min) + "."
+              : "Enter a valid date in " + hint + " format.";
+          input.setCustomValidity(valid ? "" : error);
           setDraft(valid ? null : raw);
           const submission = valid ? next : "";
           if (native.value !== submission) {

@@ -1,3 +1,6 @@
+import { Button } from "@platform/ui";
+import { usePayslipPdf } from "../hooks/usePayroll";
+import { ErrorNote } from "../components/common";
 import { DataTable, Empty, Loading, PageHeader, Panel, StatusBadge } from "@platform/ui";
 import { useState } from "react";
 
@@ -21,12 +24,15 @@ export function PayslipDetail({ p }: { p: Payslip }) {
           { header: "Component", render: (r) => r.name }, { header: "Amount", numeric: true, render: (r) => money(r.amount) },
         ]} />
       </div>
-      <p className="muted">Paid {p.paid_days} of {p.total_days} days, loss of pay {p.lop_days} days.</p>
+      {p.breakdown.reimbursement && <p>Reimbursements {money(p.breakdown.reimbursement)}</p>}
+      {p.breakdown.employer?.map(line=><p key={line.name}>Employer {line.name} {money(line.amount)}</p>)}
+      <p className="muted">Paid {p.paid_days} of {p.total_days} days, loss of pay {p.lop_days} days. Outside employment {p.breakdown.outside_employment ?? 0} days.</p>
     </div>
   );
 }
 
 export function MyPayslips() {
+  const pdf = usePayslipPdf();
   const { employee } = useAccess();
   const slips = useList<Payslip>("payslips", { employee: employee?.id }, !!employee);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -53,7 +59,9 @@ export function MyPayslips() {
                 ]}
               />
             </Panel>
-            {open && <Panel title={`${monthName(open.period_month)} ${open.period_year}`} actions={<b>Net pay {money(open.net_pay)}</b>}><PayslipDetail p={open} /></Panel>}
+            {open && <Panel title={`${monthName(open.period_month)} ${open.period_year}`} actions={<b>Net pay {money(open.net_pay)}</b>}><PayslipDetail p={open} />
+              <ErrorNote error={pdf.error} />
+              {open.status === "published" && <Button disabled={pdf.isPending} onClick={() => pdf.mutate(open.id)}>Download PDF</Button>}</Panel>}
           </>
         )}
       </NeedsProfile>

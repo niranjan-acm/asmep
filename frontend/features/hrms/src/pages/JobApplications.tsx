@@ -1,3 +1,4 @@
+import { displayTimestamp } from "@platform/ui";
 import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useCTCWorkspace, useInterviewAction, useRecruitmentPage } from "../api";
@@ -102,7 +103,7 @@ function Application({ row }: { row: JobApplication }) {
         <button className="iv-primary" onClick={() => setView("schedule")}>Schedule round</button>}
     </div>
     {view === "saved" && <p role="status">Interview scheduled. <Link to="/hrms/interviews">Review invitation</Link></p>}
-    <p>{row.title} · {row.email} · {new Date(row.created_at).toLocaleDateString()}</p>
+    <p>{row.title} · {row.email} · {displayTimestamp(row.created_at)}</p>
     {row.status === "onboarding" && can("onboarding.view") &&
       <Link to={"/hrms/pre-onboarding?application=" + row.id}>View onboarding</Link>}
     {view === "ctc" && row.status === "selected" && can("ctc.calculate") &&

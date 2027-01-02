@@ -1,3 +1,4 @@
+import { localDay } from "@platform/ui";
 import { displayDate } from "@platform/ui";
 import { post } from "@platform/api-client";
 import { BalanceRuler, Button, Loading, PageHeader, Panel, StatusBadge } from "@platform/ui";
@@ -27,7 +28,7 @@ export function Overview() {
     <div className="stack">
       <PageHeader
         title={`Hello, ${employee?.first_name ?? me?.user.username}`}
-        subtitle={displayDate(new Date().toLocaleDateString("en-CA"))}
+        subtitle={displayDate(localDay())}
       />
       <NeedsProfile>
         <div className="grid-2">
@@ -46,7 +47,7 @@ export function Overview() {
                 <Button variant="primary" disabled={punch.isPending} onClick={() => punch.mutate(undefined)}>
                   {todayRow && !todayRow.check_out ? "Check out" : "Check in"}
                 </Button>
-                <span className="muted">The first punch of the day is your check-in, the last is your check-out.</span>
+                <span className="muted">Check out for breaks and check back in when you return.</span>
               </div>
             </div>
           </Panel>

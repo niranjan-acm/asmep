@@ -1,3 +1,4 @@
+import { DateControl } from "@platform/ui";
 import { useState, type FormEvent } from "react";
 import { useInterviewAction, useInterviewOptions } from "../api";
 import { ErrorNote } from "../components/common";
@@ -38,7 +39,7 @@ export function InterviewForm({ scope, company, application, previous, close }: 
         {options.data?.types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select></label>}
       <label>Start ({Intl.DateTimeFormat().resolvedOptions().timeZone})
-        <input required name="starts_at" type="datetime-local" /></label>
+        <DateControl required name="starts_at" type="datetime-local" /></label>
       <label>Duration in minutes<input required name="duration" type="number" min={10} max={480}
         defaultValue={previous ? (Date.parse(previous.ends_at) - Date.parse(previous.starts_at)) / 60000 : 45} /></label>
       <label>Mode<select value={mode} onChange={(e) => setMode(e.target.value)}>

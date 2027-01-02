@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from modules.hrms.models import OfferLetter
@@ -31,6 +32,7 @@ class Draft(serializers.Serializer):
     configure = serializers.BooleanField(default=False)
 
 
+@extend_schema_serializer(component_name="OfferDecision")
 class Decision(serializers.Serializer):
     version = serializers.IntegerField(min_value=1)
     operation = serializers.ChoiceField(
@@ -63,8 +65,8 @@ class Letter(serializers.ModelSerializer):
             "verified",
         )
 
-    def get_events(self, obj):
+    def get_events(self, obj) -> list[dict]:
         return self.context["events"].get(obj.pk, [])
 
-    def get_verified(self, obj):
+    def get_verified(self, obj) -> bool:
         return obj.pk in self.context["verified"]

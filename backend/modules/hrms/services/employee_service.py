@@ -32,6 +32,13 @@ def _check_profile_links(actor, data, employee=None):
     if not tenant or actor.tenant_id != tenant or (employee and employee.tenant_id != tenant):
         raise DomainError("Invalid tenant.")
 
+    if data.get("date_of_birth") and data["date_of_birth"] > timezone.localdate():
+        raise DomainError("Birth date cannot be in the future.")
+
+    if data.get("status") != "pre_onboarding" and data.get("date_of_joining"):
+        if data["date_of_joining"] > timezone.localdate():
+            raise DomainError("Actual joining date cannot be in the future.")
+
     if {"grade_id", "employment_type_master_id", "employee_status_id"}.intersection(data):
         raise DomainError("Use resolved HR master records.")
 
@@ -131,7 +138,7 @@ def create_employee(*, actor, import_batch_id: UUID | None = None, onboarding_re
     employee = Employee.objects.create(**data)
     records.log_changes(employee=employee, actor=actor, previous={}, effective_date=joining)
     if employee.profile_status == "active":
-        leave_service.allocate_balances(year=timezone.localdate().year, employee=employee)
+        leave_service.allocate_balances(year=timezone.localdate().year, employee=employee, actor=actor)
     record_audit(
         action="create",
         entity_type="hrms.Employee",
@@ -149,6 +156,9 @@ def create_employee(*, actor, import_batch_id: UUID | None = None, onboarding_re
         "hrms.employee.created.v1",
         {"employee_id": str(employee.id), "employee_code": employee.employee_code},
     )
+    from modules.hrms.services.policy_assignment import enroll
+
+    enroll(actor=actor, employee=employee)
     return employee
 
 
@@ -156,6 +166,16 @@ def create_employee(*, actor, import_batch_id: UUID | None = None, onboarding_re
 def update_employee(*, actor, employee: Employee, import_batch_id: UUID | None = None, **data) -> Employee:
     employee = Employee.objects.select_for_update().get(pk=employee.pk, is_deleted=False)
     previous = records.snapshot(employee)
+    if {"status", "company", "date_of_joining", "date_of_leaving"}.intersection(data):
+        from modules.hrms.models import EmployeeSeparation
+
+        if EmployeeSeparation.objects.filter(employee=employee).exclude(status__in=["withdrawn", "rejected"]).exists():
+            if any(
+                getattr(employee, key) != data[key]
+                for key in ("status", "company", "date_of_joining", "date_of_leaving")
+                if key in data
+            ):
+                raise DomainError("Resolve the exit case before changing employment details.")
     if employee.status in ("not_joined", "pre_onboarding") or data.get("status") in ("not_joined", "pre_onboarding"):
         raise DomainError("Manage pending employees through Pre-Onboarding.")
     if "employee_code" in data and data["employee_code"] != employee.employee_code:
@@ -207,7 +227,20 @@ def update_own_profile(*, actor, employee: Employee, **data) -> Employee:
 
 
 @transaction.atomic
-def offboard_employee(*, actor, employee: Employee, date_of_leaving, status: str) -> Employee:
+def offboard_employee(*, actor, employee: Employee, date_of_leaving, status: str, closure=None) -> Employee:
+    from modules.hrms.models import EmployeeSeparation, SeparationType
+    from modules.hrms.services.attendance_policy import today
+
+    if date_of_leaving > today(employee.company):
+        raise DomainError("Schedule future departures through Exit Management.")
+    if closure is None:
+        if (
+            SeparationType.objects.filter(company=employee.company).exists()
+            or EmployeeSeparation.objects.filter(employee=employee).exists()
+        ):
+            raise DomainError("Use Employee Account Closure for managed exits.")
+    elif closure.case.employee_id != employee.pk or closure.case.last != date_of_leaving:
+        raise DomainError("Invalid exit closure.")
     employee = Employee.objects.select_for_update().get(pk=employee.pk, is_deleted=False)
     previous = records.snapshot(employee)
     if employee.profile_status != "active":

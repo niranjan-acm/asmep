@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from kernel.audit.services import record_audit
 from kernel.common.exceptions import DomainError, PermissionDeniedError
+from kernel.contracts.projects import projects
 from kernel.tenancy.context import get_current_tenant_id
 from modules.hrms.access import is_hr
 from modules.hrms.models import Employee, EmployeeDocument
@@ -41,6 +42,13 @@ def _validate_periods(row):
             raise DomainError("End must not precede start.")
     if getattr(row, "date_of_birth", None) and row.date_of_birth > timezone.localdate():
         raise DomainError("Birth date cannot be in the future.")
+    today = timezone.localdate()
+    if getattr(row, "wedding_anniversary", None) and row.wedding_anniversary > today:
+        raise DomainError("Marriage date cannot be in the future.")
+    if isinstance(row, models.EmployeeExperience) and any(d and d > today for d in (row.from_date, row.to_date)):
+        raise DomainError("Previous employment dates cannot be in the future.")
+    if isinstance(row, models.EmployeeQualification) and row.to_year and row.to_year > today.year:
+        raise DomainError("Completion year cannot be in the future.")
     if isinstance(row, models.EmployeeLanguage) and not (row.can_read or row.can_write or row.can_speak):
         raise DomainError("Select at least one language ability.")
 
@@ -182,14 +190,9 @@ def _prepare_nominee(row, data):
 
 
 def _validate_assignment(row):
-    from django.conf import settings
-    from django.utils.module_loading import import_string
-
     if not row.is_active:
         return
-    if not import_string(settings.MASTER_PROJECT_VALID)(
-        row.project_id, row.employee.company_id, row.employee.branch_id
-    ):
+    if not projects.get().project_matches(row.project_id, row.employee.company_id, row.employee.branch_id):
         raise DomainError("Select an active project for the employee company and branch.")
     others = type(row).objects.filter(employee=row.employee, is_active=True).exclude(pk=row.pk)
     changes = defaultdict(int)

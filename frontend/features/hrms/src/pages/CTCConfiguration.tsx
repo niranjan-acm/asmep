@@ -1,3 +1,4 @@
+import { DateControl, displayDate } from "@platform/ui";
 import { useState } from "react";
 import { useCTCSetup, useCTCWrite } from "../api";
 import { ErrorNote, useAccess } from "../components/common";
@@ -88,7 +89,7 @@ function Versions({ company, setup }: { company: string; setup: CTCSetup }) {
         <div className="ctc-grid">
           <label>Configuration name<input required maxLength={120} value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
-          <label>Effective from<input required type="date" value={draft.effective_from}
+          <label>Effective from<DateControl required type="date" value={draft.effective_from}
             onChange={(e) => setDraft({ ...draft, effective_from: e.target.value })} /></label>
           {fields.map(([key, label]) => <label key={key}>{label}
             <input required inputMode="decimal" value={draft[key]}
@@ -151,7 +152,7 @@ function Versions({ company, setup }: { company: string; setup: CTCSetup }) {
     {write.isSuccess && <p role="status">Configuration saved.</p>}
     {!versions.length && <p>No configurations for this company.</p>}
     {versions.map((v) => <details key={v.id}>
-      <summary>V{v.version} · {v.name} · {v.status} · From {v.effective_from}</summary>
+      <summary>V{v.version} · {v.name} · {v.status} · From {displayDate(String(v.effective_from ?? ""))}</summary>
       <dl className="ctc-grid">{fields.map(([key, label]) =>
         <div key={key}><dt>{label}</dt><dd>{v[key]}</dd></div>)}</dl>
       {v.allowance_slabs.map((s) => <p key={s.gross_from}>

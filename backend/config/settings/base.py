@@ -99,6 +99,66 @@ SPECTACULAR_SETTINGS = {
     ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "ProjectStatusEnum": [
+            ("planned", "Planned"),
+            ("active", "Active"),
+            ("on_hold", "On hold"),
+            ("completed", "Completed"),
+        ],
+        "ApplicationStatusEnum": [
+            ("applied", "Applied"),
+            ("screening", "Screening"),
+            ("shortlisted", "Shortlisted"),
+            ("hold", "On hold"),
+            ("selected", "Selected"),
+            ("withdrawn", "Withdrawn"),
+            ("interview", "Interview"),
+            ("offered", "Offered"),
+            ("onboarding", "Pre-Onboarding"),
+            ("hired", "Hired"),
+            ("rejected", "Rejected"),
+        ],
+        "InterviewModeEnum": ["online", "offline", "telephone"],
+        "InterviewDeliveryStatusEnum": ["sent", "failed", "retry"],
+        "EmployeeImportModeEnum": [
+            ("create", "Create only"),
+            ("update", "Update only"),
+            ("upsert", "Create and update"),
+            ("validate", "Validate only"),
+        ],
+        "EmployeeImportBatchStatusEnum": [
+            ("uploaded", "Uploaded"),
+            ("validating", "Validating"),
+            ("ready", "Ready"),
+            ("invalid", "Validation failed"),
+            ("processing", "Processing"),
+            ("completed", "Completed"),
+            ("failed", "Failed"),
+            ("cancelled", "Cancelled"),
+        ],
+        "EmployeeImportRowStatusEnum": [
+            ("pending", "Pending"),
+            ("valid", "Valid"),
+            ("warning", "Warning"),
+            ("invalid", "Invalid"),
+            ("imported", "Imported"),
+            ("skipped", "Skipped"),
+            ("failed", "Failed"),
+        ],
+        "AttendanceStatusEnum": [
+            ("present", "Present"),
+            ("half_day", "Half day"),
+            ("absent", "Absent"),
+            ("incomplete", "Incomplete (missing punch)"),
+            ("on_leave", "On leave"),
+        ],
+        "AttendanceCorrectionStatusEnum": [
+            ("pending", "Pending"),
+            ("approved", "Approved"),
+            ("rejected", "Rejected"),
+        ],
+    },
 }
 
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:5173"])
@@ -112,8 +172,6 @@ CELERY_BEAT_SCHEDULE = {
 }
 PASSWORD_RESET_TIMEOUT = 900
 
-MASTER_PROJECT_VALID = "modules.pmg.interfaces.project_matches"
-MASTER_LINKS_VALID = "modules.hrms.interfaces.valid_project_links"
 ROLE_SCOPE_VALIDATOR = "config.role_scopes.valid_scope"
 
 ROLE_SCOPE_LABELS = "config.role_scopes.scope_labels"
@@ -121,7 +179,6 @@ ACCOUNT_EMPLOYEE_CODE = "config.role_scopes.employee_code"
 ACCOUNT_EMPLOYEE_LINK = "config.role_scopes.link_account"
 ACCOUNT_EMPLOYEE_OPTIONS = "config.role_scopes.account_employees"
 
-EMPLOYEE_PROJECT_OPTIONS = "modules.pmg.interfaces.employee_project_options"
 HRMS_ENCRYPT_SENSITIVE_DATA = True
 
 # Invitation links must use a configured public origin, never the request Host.

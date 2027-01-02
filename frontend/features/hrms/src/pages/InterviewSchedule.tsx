@@ -1,3 +1,4 @@
+import { displayTimestamp } from "@platform/ui";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useInterviewAction } from "../api";
@@ -16,7 +17,7 @@ export function InterviewSummary({ slot }: { slot: PanelSlot }) {
       <span className="iv-status">{slot.status}</span>
     </div>
     <p>Round {slot.number} · {slot.type_name} · Schedule v{slot.revision}</p>
-    <p><strong>{new Date(slot.starts_at).toLocaleString()} to {new Date(slot.ends_at).toLocaleString()}</strong></p>
+    <p><strong>{displayTimestamp(slot.starts_at)} to {displayTimestamp(slot.ends_at)}</strong></p>
     <p>{slot.mode} · {slot.venue} · Coordinator {slot.contact}</p>
     {slot.instructions && <p>{slot.instructions}</p>}
   </>;

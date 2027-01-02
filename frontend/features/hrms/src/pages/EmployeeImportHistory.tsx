@@ -1,3 +1,4 @@
+import { DateControl } from "@platform/ui";
 import { useEffect, useId, useRef, useState } from "react";
 import { errorMessage } from "@platform/api-client";
 import { useCancelImport, useImportDetail, useImportHistory } from "../api";
@@ -110,11 +111,11 @@ export function EmployeeImportHistory({ scope, initialBatch, companies, onClose 
             {options("mode", "Mode", modes)}
             {options("status", "Status", statuses)}
             <label>From
-              <input type="date" value={draft.date_from}
+              <DateControl type="date" value={draft.date_from}
                 onChange={(e) => setDraft({ ...draft, date_from: e.target.value })} />
             </label>
             <label>To
-              <input type="date" value={draft.date_to}
+              <DateControl type="date" value={draft.date_to}
                 onChange={(e) => setDraft({ ...draft, date_to: e.target.value })} />
             </label>
           </div>

@@ -1,3 +1,4 @@
+import { localDay } from "@platform/ui";
 import { EmployeeProgress } from "./EmployeeProgress";
 import { ResetLogin } from "./SuperAdmin";
 import { roleLabels } from "@platform/auth";
@@ -40,7 +41,7 @@ export function EmployeeForm() {
   const [f, setF] = useState<Record<string, string>>({
     employment_type: "full_time",
     status: "active",
-    date_of_joining: new Date().toLocaleDateString("en-CA"),
+    date_of_joining: localDay(),
   });
   const set = (k: string) => (e: { target: { value: string } }) =>
     setF((s) => ({ ...s, [k]: e.target.value }));
@@ -90,6 +91,7 @@ export function EmployeeForm() {
               <Field label="Joining date">
                 <Input
                   type="date"
+                  max={localDay()}
                   value={f.date_of_joining}
                   onChange={set("date_of_joining")}
                   required
@@ -183,7 +185,7 @@ export function EmployeeDetail() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("employee");
-  const [leaving, setLeaving] = useState("");
+  const exitPath = "/hrms/employee-account-closure";
   const [msg, setMsg] = useState<string | null>(null);
   const refresh = ["employees"];
   const login = useAction((v: object) => post(`${HR}/employees/${id}/create-login/`, v), refresh);
@@ -191,7 +193,7 @@ export function EmployeeDetail() {
     (r: string) => post(`${HR}/employees/${id}/set-role/`, { role: r }),
     refresh,
   );
-  const offboard = useAction((v: object) => post(`${HR}/employees/${id}/offboard/`, v), refresh);
+  const separationPath = "/hrms/exit-dashboard";
   const edit = useAction((v: object) => patch(`${HR}/employees/${id}/`, v), refresh);
 
   if (emp.isLoading) return <Loading />;
@@ -324,9 +326,9 @@ export function EmployeeDetail() {
       </div>
       {admin && e.user && !left && e.user !== me?.user.id && <Assignment key={e.id} id={e.id} />}
       {isHr && !left && (
-        <Panel title="Edit and offboard">
+        <Panel title="Employment and exit">
           <div className="stack">
-            <ErrorNote error={offboard.error ?? edit.error} />
+            <ErrorNote error={edit.error} />
             <div className="row offboard-fields">
               <Field label="Status">
                 <Select
@@ -345,22 +347,8 @@ export function EmployeeDetail() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Last working day" showRequiredMark>
-                <Input type="date" value={leaving} onChange={(ev) => setLeaving(ev.target.value)} />
-              </Field>
-              <Button
-                variant="danger"
-                disabled={!leaving || offboard.isPending}
-                onClick={() =>
-                  confirm(`Offboard ${e.full_name}? Their login will be disabled.`) &&
-                  offboard.mutate(
-                    { date_of_leaving: leaving, status: "resigned" },
-                    { onSuccess: () => setMsg("Employee offboarded.") },
-                  )
-                }
-              >
-                Offboard
-              </Button>
+              <Link to={separationPath}>Exit dashboard</Link>
+              <Link to={exitPath}>Employee account closure</Link>
             </div>
           </div>
         </Panel>

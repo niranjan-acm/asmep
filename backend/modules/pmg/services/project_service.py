@@ -2,6 +2,7 @@ from django.db import transaction
 
 from kernel.audit.services import record_audit
 from kernel.common.exceptions import DomainError
+from kernel.contracts.workforce import workforce
 from kernel.events.publisher import publish
 from modules.pmg.events.published import PROJECT_CREATED, project_created_payload
 from modules.pmg.models import Project
@@ -36,9 +37,6 @@ def create_project(*, actor, code: str, name: str, description: str = "", start_
 
 @transaction.atomic
 def save_project_master(*, actor, data, instance=None):
-    from django.conf import settings
-    from django.utils.module_loading import import_string
-
     from kernel.tenancy.context import get_current_tenant_id
 
     if actor.tenant_id != get_current_tenant_id():
@@ -54,7 +52,7 @@ def save_project_master(*, actor, data, instance=None):
             if getattr(instance, key) and value(key) != getattr(instance, key):
                 raise DomainError("Existing project links cannot be moved.")
     if set(data) != {"is_active"} or data.get("is_active"):
-        if not import_string(settings.MASTER_LINKS_VALID)(
+        if not workforce.get().valid_project_links(
             value("company_id"), value("branch_id"), value("project_manager_id")
         ):
             raise DomainError("Select active records belonging to the same company.")

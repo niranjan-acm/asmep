@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -9,6 +10,7 @@ from modules.hrms.api.v1.serializers.payroll import (
     PeriodSerializer,
     SalaryStructureSerializer,
 )
+from modules.hrms.api.v1.serializers.payroll_management import PayrollResult
 from modules.hrms.models import Payslip, SalaryStructure
 from modules.hrms.selectors import payroll_selectors as sel
 from modules.hrms.services import payroll_service as svc
@@ -63,6 +65,13 @@ class PayslipViewSet(
 
     def get_queryset(self):
         return sel.visible_payslips(self.request.user, self.request.query_params)
+
+    @extend_schema(request=None, responses=PayrollResult)
+    @action(detail=True, methods=["post"])
+    def document(self, request, pk=None):
+        from modules.hrms.services.payroll_document import payslip_file
+
+        return Response(payslip_file(request.user, self.get_object()))
 
     @action(detail=False, methods=["post"], serializer_class=GenerateSerializer)
     def generate(self, request):

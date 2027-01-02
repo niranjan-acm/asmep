@@ -21,6 +21,12 @@ repos:
         args: [--maxkb=12288]
   - repo: local
     hooks:
+      - id: architecture-policy
+        name: Check module imports and import-linter policy
+        entry: backend/.venv/bin/python -B backend/check_architecture.py
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: module-boundaries
         name: architecture boundaries (import-linter)
         entry: sh -c 'cd backend && PATH=".venv/bin:$PATH" lint-imports'

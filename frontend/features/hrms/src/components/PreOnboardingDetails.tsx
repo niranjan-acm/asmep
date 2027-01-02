@@ -1,3 +1,4 @@
+import { displayDate, displayTimestamp } from "@platform/ui";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -47,7 +48,7 @@ export function PreOnboardingDetails({ row, scope, busy, end }: Props) {
       <h2>{row.name} · {row.code}</h2>
       <span className="iv-status">{row.status.replaceAll("_", " ")}</span>
     </div>
-    <p>{row.company} · {row.position} · Expected joining {row.expected_joining}</p>
+    <p>{row.company} · {row.position} · Expected joining {displayDate(String(row.expected_joining ?? ""))}</p>
     <div className="iv-bar">
       <Link to={"/hrms/offers?application=" + row.application}>View offer</Link>
       {["details", "invitation", "salary", "history"].map(name =>
@@ -70,7 +71,7 @@ export function PreOnboardingDetails({ row, scope, busy, end }: Props) {
     {panel === "history" && <>
       <ErrorNote error={history.error} />
       {history.isLoading && <p>Loading history…</p>}
-      {history.data?.map(item => <p key={item.created_at}>{new Date(item.created_at).toLocaleString()} · {item.event} {item.reason}</p>)}
+      {history.data?.map(item => <p key={item.created_at}>{displayTimestamp(item.created_at)} · {item.event} {item.reason}</p>)}
     </>}
     {panel === "salary" && <>
       <ErrorNote error={salary.error} />

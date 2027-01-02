@@ -1,3 +1,4 @@
+import { DateControl, localDay } from "@platform/ui";
 import { useState, type FormEvent } from "react";
 import { useVacancyWrite } from "../api";
 import { ErrorNote } from "../components/common";
@@ -103,7 +104,7 @@ export function VacancyForm({ job, options, done }: Props) {
             <option value="both">Both</option>
           </select>
         </label>
-        <label>Closing date<input name="closes_on" type="date" defaultValue={job?.closes_on ?? ""} /></label>
+        <label>Closing date<DateControl min={localDay()} name="closes_on" type="date" defaultValue={job?.closes_on ?? ""} /></label>
       </fieldset>
       <fieldset disabled={write.isPending}>
         <legend>Experience and compensation</legend>

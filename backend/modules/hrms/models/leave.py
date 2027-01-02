@@ -64,6 +64,13 @@ class LeaveRequest(TenantOwnedModel):
     )
     decided_at = models.DateTimeField(null=True, blank=True)
     decision_note = models.TextField(blank=True)
+    part = models.CharField(max_length=8, default="full")
+    stages = models.JSONField(default=list)
+    level = models.PositiveSmallIntegerField(default=0)
+    returned = models.BooleanField(default=False)
+    contact = models.CharField(max_length=120, blank=True)
+    handover = models.TextField(blank=True)
+    paid = models.BooleanField(null=True)
 
     class Meta:
         ordering = ["-created_at"]

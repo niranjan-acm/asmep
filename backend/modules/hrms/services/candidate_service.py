@@ -77,11 +77,14 @@ def _store(*, actor, data, candidate, document):
     for values in (skills, languages):
         if len(set(values)) != len(values):
             raise DomainError("Remove repeated skills or languages.")
+    today = timezone.localdate()
     for row in experience:
+        if any(row.get(key) and row[key] > today for key in ("started_on", "ended_on")):
+            raise DomainError("Previous employment dates cannot be in the future.")
         if row.get("started_on") and row.get("ended_on") and row["started_on"] > row["ended_on"]:
             raise DomainError("Check employment dates.")
     for row in education:
-        if row.get("passing_year") is not None and not 1900 <= row["passing_year"] <= 2200:
+        if row.get("passing_year") is not None and not 1900 <= row["passing_year"] <= today.year:
             raise DomainError("Check passing year.")
     if candidate:
         candidate = Candidate.objects.select_for_update().get(pk=candidate.pk)

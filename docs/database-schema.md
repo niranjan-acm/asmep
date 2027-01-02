@@ -1,5 +1,27 @@
 # Database schema
 
+## Source inventory supplement
+
+The tables below are an earlier baseline. This update uses file names and
+prior source reviews only. No live schema, row counts, migration state or
+column constraints were inspected. Model names below identify Python files
+under [HRMS models](../backend/modules/hrms/models/), not SQL table names.
+
+| Area | Representative model files | Migration checkpoint |
+|---|---|---|
+| Hiring | recruitment.py, interview.py, offer.py, onboarding_statutory.py, onboarding_review.py, appointment.py | 0026 to 0028 for late onboarding |
+| Attendance | attendance.py, attendance_policy.py, attendance_period.py | 0029 |
+| Leave | leave_policy.py, leave_workflow.py, leave_ledger.py, leave_benefits.py | 0030 |
+| Payroll | payroll.py, payroll_workflow.py | 0031 |
+| Compliance | policy_assignment.py, compliance_statutory.py, confidential_case.py | 0032 |
+| Engagement | engagement_event.py, engagement_expense.py, engagement_survey.py | 0033 |
+| Exit | separation.py, exit_access.py, exit_clearance.py, final_settlement.py | 0034 |
+
+Kernel model files cover common records, tenancy, accounts, events and audit.
+Payment correction uses payment status and approval history. Preserve voided
+references. Verify deployed mappings separately before using the older table
+list for reporting. See [module coverage](MODULE-IMPLEMENTATION-TRACKER.md).
+
 - Source files are the Django models in [kernel](../backend/kernel/) and [modules](../backend/modules/) and the SQLite database at `backend/db.sqlite3`.
 - One tenant can own several companies. Each HRMS and project row belongs to one tenant.
 - Business tables share a UUID primary key (`id`), `tenant_id`, `created_at` and `updated_at`.
@@ -14,7 +36,7 @@
 - An employee can have many punches per day and one daily attendance record. Attendance can link to a leave request.
 - A salary structure has multiple components. A payslip can reference the structure used for that month.
 - A job posting has many applicants. An applicant can link to one employee after hiring.
-- Projects belong directly to a tenant. There is no company or employee link in `pmg_project`.
+- Projects are tenant scoped. The earlier project field list predates PMG migration 0002. Verify company and branch links against the target schema.
 
 ## Shared tables
 
@@ -92,4 +114,4 @@
 
 ## Module coverage
 
-- The database has no procurement or engineering discipline tables.
+- The module inventory found no numbered Procurement or Disciplines migrations. Physical database tables were not checked.

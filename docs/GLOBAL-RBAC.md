@@ -1,5 +1,41 @@
 # Global role access and session switching
 
+## Organization role catalogue
+
+ASMEP-RBAC-005 defines [34 reusable roles](../backend/kernel/accounts/organization_roles.py)
+plus two protected roles managed separately by navigation activation. An active
+tenant administrator is required. The command uses the first active administrator
+by primary key as the audit actor. The owner can preview from the backend directory
+with the intended tenant UUID.
+
+```bash
+python manage.py seed_organization_roles --tenant TENANT_UUID --dry-run
+```
+
+Review the missing list, protected role warnings and conflicts before the owner
+chooses to run the same command without --dry-run. Nonconflicting missing roles
+are created even when other entries conflict. Existing names, codes, inactive
+rows and permission records are preserved. Each creation records an audit event.
+Repeat the preview to check remaining differences.
+
+ADMIN is a reusable role label. It grants no built-in administrator authority.
+SUPER_ADMIN and EMPLOYEE remain under the existing activation workflow.
+The organization command never activates navigation, maps users or grants
+permissions. Review each assignment and its scope independently of grade,
+designation and reporting manager.
+
+## Current access behavior
+
+The original RBAC-004 notes below describe an earlier release. The web
+[Global management screens](GLOBAL-MANAGEMENT.md) now include permission
+editing. Branch is an assignment scope in the model and HRMS scope checks.
+Test branch ownership separately for each resource. A branch grant alone
+does not establish coverage across modules.
+
+Use the [dashboard guide](DASHBOARD-INTEGRATION.md) to interpret configured
+permissions, assignment counts and security placeholders. Role inheritance
+is not configured. Menu rule inheritance is distinct from role hierarchy.
+
 Reviewed 18 December 2026. This guide covers ASMEP-RBAC-004. The owner runs database operations. The code and schema can be reviewed before tenant activation.
 
 ## Data model

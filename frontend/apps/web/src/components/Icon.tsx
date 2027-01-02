@@ -265,6 +265,10 @@ export function IconSprite() {
         >
           <path d="M6 9l6 6 6-6" />
         </symbol>
+        <symbol id="menu-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <circle cx="10" cy="10" r="7" />
+          <path d="M15 15l6 6" />
+        </symbol>
       </defs>
     </svg>
   );

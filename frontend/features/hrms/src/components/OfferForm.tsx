@@ -1,3 +1,4 @@
+import { DateControl } from "@platform/ui";
 import { useState } from "react";
 import { useOfferSetup, useWriteOffer } from "../hooks/useOffers";
 import { draftSchema, type OfferSetup } from "../schemas/offer";
@@ -45,11 +46,11 @@ function Editor({ setup, prior }: { setup: OfferSetup; prior?: OfferLetter }) {
         {(["address", "designation", "department", "location", "manager"] as const).map(k =>
           <label key={k}>{k === "manager" ? "Reports to" : k.charAt(0).toUpperCase() + k.slice(1)}
             <input required name={k} defaultValue={old?.[k] || setup[k]} /></label>)}
-        <label>Offer date<input required type="date" name="offer_date" value={date}
+        <label>Offer date<DateControl required type="date" name="offer_date" value={date}
           max={setup.offer_date} onChange={e => change(e.target.value, days)} /></label>
-        <label>Acceptance deadline<input required type="date" name="deadline" value={deadline}
+        <label>Acceptance deadline<DateControl required type="date" name="deadline" value={deadline}
           onChange={e => setDeadline(e.target.value)} /></label>
-        <label>Join by<input required type="date" name="joining" min={deadline} defaultValue={prior?.joining} /></label>
+        <label>Join by<DateControl required type="date" name="joining" min={deadline} defaultValue={prior?.joining} /></label>
       </div>
       <label>Company introduction (optional)<textarea name="introduction" defaultValue={old?.introduction} /></label>
     </fieldset>

@@ -5,6 +5,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
+from django.utils import timezone
+
 from modules.hrms.services.employee_import_structure import EmployeeImportRowData
 from modules.hrms.services.employee_import_template import HEADERS, REQUIRED
 
@@ -46,6 +48,7 @@ def _joining_date(value: object) -> date | None:
 
 def validate_employee_fields(rows: Iterable[EmployeeImportRowData]) -> EmployeeFieldResult:
     """Collect all field errors and return complete normalized rows for master lookup."""
+    today = timezone.localdate()
     result = EmployeeFieldResult()
     for row in rows:
         values: dict[str, object] = {}
@@ -65,6 +68,10 @@ def validate_employee_fields(rows: Iterable[EmployeeImportRowData]) -> EmployeeF
                 if value is None:
                     result.errors.append(
                         EmployeeFieldError(row.row_number, key, "ROW_002", "Use an Excel date or DD-MM-YYYY.")
+                    )
+                elif value > today:
+                    result.errors.append(
+                        EmployeeFieldError(row.row_number, key, "ROW_002", "Joining date cannot be in the future.")
                     )
             elif not isinstance(value, str):
                 result.errors.append(EmployeeFieldError(row.row_number, key, "ROW_002", "Enter a text value."))

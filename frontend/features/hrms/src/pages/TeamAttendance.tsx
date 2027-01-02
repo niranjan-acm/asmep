@@ -1,15 +1,18 @@
 import { DataTable, Field, Input, PageHeader, Panel, Select, StatusBadge } from "@platform/ui";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ErrorNote } from "../components/common";
 
-import { useList } from "../api";
+import { useRecordedDays } from "../hooks/useAttendance";
 import { fmtDuration, fmtTime, todayIso } from "../format";
-import type { Attendance } from "../types";
 
 export function TeamAttendance() {
   const [from, setFrom] = useState(todayIso());
   const [to, setTo] = useState(todayIso());
   const [status, setStatus] = useState("");
-  const rows = useList<Attendance>("attendance", { date_from: from, date_to: to, status });
+  const [late, setLate] = useState(false);
+  const rows = useRecordedDays(from, to);
+  const [term, setTerm] = useState("");
 
   return (
     <div className="stack">
@@ -25,9 +28,16 @@ export function TeamAttendance() {
           </Field>
         </>
       } />
+      <div className="row">
+        <Input aria-label="Employee" placeholder="Employee or code" value={term} onChange={e=>setTerm(e.target.value)}/>
+        <label><input type="checkbox" checked={late} onChange={e => setLate(e.target.checked)}/> Late only</label>
+        <Link to="/hrms/regularization-approval">Review corrections</Link>
+      </div>
+      <ErrorNote error={rows.error}/>
       <Panel flush>
         <DataTable
-          rows={rows.data ?? []} rowKey={(r) => r.id}
+          rows={(rows.data ?? []).filter(r => (!late || r.is_late) && (!status || r.status === status)
+            && (r.employee_name+" "+r.employee_code).toLowerCase().includes(term.toLowerCase()))} rowKey={(r) => r.id}
           empty={<p className="empty">No attendance found for these dates.</p>}
           columns={[
             { header: "Date", render: (r) => r.date },

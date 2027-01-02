@@ -1,3 +1,4 @@
+import { displayDate, displayTimestamp } from "@platform/ui";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useOfferFile, useWriteOffer } from "../hooks/useOffers";
@@ -53,7 +54,7 @@ export function OfferDetails({ row, email }: { row: OfferLetter; email: boolean 
       <Link to={history}>{row.reference}</Link>
     </div>
     <p>{data.company} · {data.designation} · ₹{Number(data.annual).toLocaleString("en-IN")} annual · CTC revision {data.ctc_revision}</p>
-    <p>Offer date {row.offer_date} · Accept by {row.deadline} · Join by {row.joining}</p>
+    <p>Offer date {displayDate(String(row.offer_date ?? ""))} · Accept by {displayDate(String(row.deadline ?? ""))} · Join by {displayDate(String(row.joining ?? ""))}</p>
     <div className="iv-bar">
       <button onClick={() => preview ? setPreview("") : download("pdf", true)}>{preview ? "Hide preview" : "Preview PDF"}</button>
       <button onClick={() => download("pdf")}>Download PDF</button>
@@ -92,7 +93,7 @@ export function OfferDetails({ row, email }: { row: OfferLetter; email: boolean 
       {error && <p role="alert">{error}</p>}<ErrorNote error={write.error} />
     </fieldset>}
     <details><summary>History · Revision {row.revision}</summary>
-      {row.events.map(e => <p key={e.at}>{new Date(e.at).toLocaleString()} · {e.event} {e.reason}</p>)}
+      {row.events.map(e => <p key={e.at}>{displayTimestamp(e.at)} · {e.event} {e.reason}</p>)}
     </details>
   </article>;
 }

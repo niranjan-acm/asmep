@@ -1,4 +1,4 @@
-"""PUBLIC surface of the hrms module. Other modules may only import from here."""
+"""Module-local lookups. Other modules must use kernel contracts."""
 
 
 def valid_project_links(company_id, branch_id, manager_id):

@@ -35,7 +35,7 @@ export const MODULES = [
         ["Candidates", "CTC Calculation", "Offers", "Pre-Onboarding", "Joining Forms", "Document Verification", "Joining Confirmation", "Appointment Letters", "Employee Activation", "Vacancy Management",
           "Job Applications", "Interview Schedule", "My Interviews", "Selected Candidates"],
       ],
-      ["Attendance & Shift Management", "clock", ["Mobile Punch", "Late Coming", "Regularization", "Shifts", "Geo-fencing"]],
+      ["Attendance Management", "clock", ["Mobile Punch", "Late Coming", "Regularization", "Shifts", "Geo-fencing"]],
       [
         "Leave Management",
         "calendar",
@@ -130,7 +130,7 @@ export const PERMS = {
     allow: {
       HRMS: {
         "Leave Management": ["Leave Balance", "Applications"],
-        "Attendance & Shift Management": ["Mobile Punch", "Regularization"],
+        "Attendance Management": ["Mobile Punch", "Regularization"],
         "Payroll & Compensation": ["Payslips"],
       },
     },
@@ -144,6 +144,15 @@ export const PERMS = {
   },
   "Procurement Officer": { actions: ["View", "Add", "Edit"], allow: { Procurement: "*" } },
 };
+
+/** @param {PortalModule} module @param {string} parent */
+export function menuLabel(module, parent) {
+  if ((module.code === "HRMS" || module.name === "HRMS") && parent === "Attendance & Shift Management")
+    return "Attendance Management";
+  if ((module.code === "GLOBAL" || module.name === "Global") && parent === "Role Management (RBAC)")
+    return "Role Management";
+  return parent;
+}
 
 export const UI = {
   brand: "asmep",

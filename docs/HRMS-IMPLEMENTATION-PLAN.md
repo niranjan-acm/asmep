@@ -1,5 +1,21 @@
 # HRMS implementation plan
 
+## Current delivery checkpoint
+
+The phase sequence below is retained for planning. Implementation progressed
+through Phase 11, settlement fixes 001 to 005 and HRMS dashboard UI-006F-D.
+See the [implementation tracker](HRMS-IMPLEMENTATION-TRACKER.md) and
+[verification checklist](TESTING-CHECKLIST.md). Finance, D08, browser and
+runtime acceptance remain open. Performance and shift expansion remain deferred.
+
+## Phase 11 update, 2 January 2027
+
+[Exit and Full and Final Settlement](HRMS-PHASE-11-EXIT.md) covers case approval,
+notice, handover, clearance, departure, settlement and documents. Source and static
+checks are complete. Owner validation of D08, runtime behavior and deployment is pending.
+
+## Earlier plan
+
 17 December 2026 · Phase 0 baseline · Design review pending
 
 Start with the [database gap analysis](HRMS-DATABASE-GAP-ANALYSIS.md) for model names, source fields and the ten proposed supporting schemas. The [v1.4 design](ASMEP-HRMS-Database-Design-v1.4.docx) defines the target concepts. The [workflow diagrams](sources/workflow/) describe user journeys. The [business documents](sources/business-documents/) supply form fields and policy examples. Where these disagree, record a decision before enforcing the affected behavior.
@@ -39,12 +55,12 @@ Each phase includes schema, service, API, UI and tests for its accepted scope. I
 | 2 · Masters | Extend company, department, designation and location. Add branch, grade, employment type, status, document type, relationship, qualification and skill. Resolve project IDs through PMG. | Company-scoped codes unique, foreign tenant links rejected, referenced masters protected, inactive masters unavailable for new selections. |
 | 3 · Employee | Implement official profile and supporting data from the crosswalk. Include encryption, bank, statutory, document and nominee capabilities from 05/07 early. | HR can save, resume, verify and search. Employee can edit permitted personal sections. Transfers and status changes preserve history. Legacy records reconcile. |
 | 4 · Recruitment | Add vacancy, candidate, applications, rounds, panel, feedback, CTC, offer, checks and onboarding. Bring forward approved salary template references and statutory form versions. | All seven journeys above pass, including repeat submission, withdrawal and existing employee cases. |
-| 5 · Attendance | Configure shifts, calendars, dated assignments, device/location rules, immutable punches, corrections, overtime and summaries. | Roster precedes assignment. Test overnight, offline retries, rejected punches, grace boundaries and regularization. Close periods only after phase 6 reconciliation. |
-| 6 · Leave | Add period, policy, day parts, reservations, ledger, reversals and attendance impact. | Concurrent requests cannot overspend. Half-day overlaps fail. Each approved deduction posts once. Locked corrections go to an approved adjustment period. |
-| 7 · Payroll | Expand early salary setup into revisions, approved rules, locked inputs, runs, slips, payments and reconciliation. | Finance reconciles synthetic examples including mid-period changes, overtime and LOP. Separate calculation, approval and payment. Retry cannot pay twice. |
+| 5 · Attendance | [Attendance without mandatory shifts](HRMS-PHASE-5-ATTENDANCE.md), calendar, company and location policies, punches, corrections, overtime and monthly registers. | Test pairing, retries, role scope, grace boundaries and regularization. Defer production closing until Phase 6 reconciliation. Roster and overnight shifts remain optional future work. |
+| 6 · Leave | [Leave management](HRMS-PHASE-6-LEAVE.md) implemented locally with policies, day parts, ledger, benefits, closing and attendance impact. | Verify concurrent spending, same-part overlap, reversal, locked periods and idempotent posting. Review legacy balances and confirm D06 before activation. |
+| 7 · Payroll | [Phase 7 local implementation](HRMS-PHASE-7-PAYROLL.md) covers revisions, approved rules, locked inputs, runs, slips, payments and reconciliation. | Finance reconciles synthetic examples including mid-period changes, overtime and LOP. Separate calculation, approval and payment. Retry cannot pay twice. |
 | 8 · Performance | Add cycles, plans, weighted goals, reviewers, rating scales and increments. | Freeze cycle inputs and publish a single approved salary revision per increment. |
-| 9 · Compliance | Complete policy publishing, acknowledgements, statutory submissions and restricted POSH workflow. | Reissue creates fresh acknowledgement. General HR and management reports cannot expose case data. |
-| 10 · Engagement | Add approved budget versions, monthly allocations, events and expense approvals. | Monthly totals reconcile to annual amounts. Prevent duplicate expense decisions. |
+| 9 · Compliance | [Local implementation](HRMS-PHASE-9-COMPLIANCE.md) covers publishing, acknowledgements, statutory submissions and restricted POSH cases. D08 and runtime checks remain open. | Reissue creates fresh acknowledgement. General HR and management reports cannot expose case data. |
+| 10 · Engagement | [Local Phase 10 source](HRMS-PHASE-10-ENGAGEMENT.md) covers annual versions, phasing, participation, expenses and employee communication. | Verify D08, annual reconciliation, concurrent decisions, privacy, grants and browser workflows before rollout. |
 | 11 · Exit | Track notice, handover, clearances, settlement, letters and access revocation. | One approved settlement version, confirmed last day, timed revocation and retrievable historical records. |
 | 12 · Reports | Query authoritative records, validate filters, queue large exports and expire files. | Check access again at download. Reconcile headcount, payroll and attendance totals against signed cutoff definitions. |
 

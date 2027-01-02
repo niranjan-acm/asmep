@@ -1,5 +1,21 @@
 # Resume ASMEP on another machine
 
+## Current resume point
+
+Start with [project status](PROJECT-STATUS.md) and the [owner checklist](TESTING-CHECKLIST.md).
+The latest application checkpoint is UI-006F-D. Confirm the target environment
+separately. The owner reported migration 0034 on the earlier environment.
+That report does not establish the state of a restored machine.
+
+Read the [memory summary](memory/README.md) and relevant worklog entries only
+within a new approved scope. Identify outstanding checks before proposing edits.
+The owner handles source control, backups, provisioning and database operations.
+
+## Historical recovery and recruitment checkpoint
+
+The REC-014 instructions below apply to that checkpoint. They do not set the
+current development priority.
+
 OPS-003 provides [standalone recovery](BACKUP-RESTORE.md#standalone-restore).
 Carry the new restore script separately for older archives. The owner reported a verified
 OPS-002 archive containing 582 files including 2 local media files. Confirm the restored
@@ -17,7 +33,7 @@ Use the project root containing AGENTS.md. Review the root and applicable servic
 [recruitment tracker](HRMS-RECRUITMENT-TRACKER.md) under owner-approved scope.
 No previous approval carries over to a new task. The owner handles source control and databases.
 
-## Next development task
+## Earlier REC-014 development task
 
 Run the [onboarding owner checks](HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-010-through-rec-014).
 Preserve HRMS_PRIVATE_KEY, confirm migrations through 0028, regenerate contracts,
@@ -49,7 +65,7 @@ evidence submission. Review the applicable form versions before REC-011.
 - OPS-001 added setup and handoff tools. Run an isolated installation and restore drill.
   A real backup, deployment and data verification remain owner work.
 
-Suggested next conversation message:
+Historical REC-014 conversation example
 
 ```text
 Review ASMEP-REC-009 through REC-014 verification results and outstanding rollout checks.
