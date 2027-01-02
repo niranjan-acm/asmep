@@ -1314,3 +1314,23 @@ Proceed to Leave Management after Attendance Management. No policy defaults appr
   the incoming permission branches, HRMS URL entries and model exports where
   the other side of each code conflict was empty. Owner handles rebase and
   runtime verification. No Git or database actions by the agent.
+
+## ASMEP-ARCH-001F | Documentation and static verification
+
+- Owner reported FIX-007 rebase and push complete. Linked the new contract
+  guide from both agent guides and the current handoff.
+- No violations detected by the architecture scanner. Seven checker tests
+  passed. Kernel and module Ruff lint passed and 466 files were formatted
+  correctly. Import-linter checked 518 files and 1,636 dependencies with
+  three contracts kept, zero broken and no configured exceptions.
+- No application startup, database operations or Git actions by the agent.
+  Provider behavior, tenant and branch isolation, callback overrides and
+  installed hooks remain owner verification items.
+
+## ASMEP-DOC-011 | Root README
+
+- Shortened the repository map and consolidated repeated setup instructions.
+  Added status links and a system diagram. Updated cross-module guidance to
+  require kernel contracts or events. Retained recovery and rollout precautions.
+- Reviewed against the approved documentation. Setup commands and link targets
+  were not independently tested. No application, database or Git changes.

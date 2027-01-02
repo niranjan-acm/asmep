@@ -1,269 +1,175 @@
 # ASMEP Company Platform
 
-## Restricted onboarding
+ASMEP helps engineering companies manage people, projects, purchasing and design work.
+Tenants keep their data separate. All modules share sign-in, role-based access and audit records.
 
-Use [REC-008 setup and verification](docs/HRMS-PHASE-4-RECRUITMENT.md#local-invitation-preview)
-for invitation delivery and the standalone `/onboarding` portal. Email and local
-preview are off by default. Invitation support starts at migration 0023.
+[Quick start](#quick-start) · [Project status](docs/PROJECT-STATUS.md) · [Owner checklist](docs/TESTING-CHECKLIST.md) · [Resume work](docs/DEVELOPMENT-RESUME.md)
 
-For the full onboarding workflow, follow the [REC-010 through REC-014 checks](docs/HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-010-through-rec-014).
-Apply migrations through 0028 after testing, seed navigation, review grants and
-regenerate the API contract. Keep HRMS_PRIVATE_KEY stable. PDF processing uses
-pdftotext and LibreOffice. Review statutory and appointment templates before rollout.
+## Business modules
 
-## One-command backup for the current SQLite installation
-
-Pause all writers and edits, then run `make backup` from the root as the application owner.
-It prompts for confirmation and a new backup passphrase. Preserve the passphrase separately.
-Copy the verified encrypted archive and checksum from `~/ASMEP-BACKUPS/` off the machine.
-See [full backup and recovery](docs/BACKUP-RESTORE.md#one-command-sqlite-backup).
-The scoped backup includes backend/db.sqlite3, local backend/media, project .env files,
-business documents and development memory. Remote stores and external keys require separate handling.
-
-## Standalone SQLite restore
-
-Copy a trusted `scripts/restore-full.sh` beside the encrypted archive and matching
-`.sha256` file. This also works with OPS-002 format 1 backups made before this script
-existed. From that directory run `bash restore-full.sh NAME.tar.gz.gpg` as a normal user.
-Choose a new directory. Setup runs code from the archive and needs network access.
-See [restore and resume](docs/BACKUP-RESTORE.md#standalone-restore) for prerequisites,
-verification and recovery after interrupted setup.
-
-## Moving to another Linux machine
-
-| Goal | Start here |
+| Module | Scope |
 | --- | --- |
-| Preserve source, uploads, data and keys | [Backup and restore](docs/BACKUP-RESTORE.md) |
-| Resume the current HRMS work | [Development handoff](docs/DEVELOPMENT-RESUME.md) and [memory](docs/memory/README.md) |
-| Set up native development | [Linux installation](docs/INSTALLATION.md) |
-| Build and start the isolated deployment stack | [Deployment and owner checks](docs/DEPLOYMENT.md) |
+| HRMS | Recruitment, onboarding, attendance, leave, payroll and employee exits |
+| Project management (PMG) | Projects, company and branch links, and manager assignments |
+| Procurement | Purchasing workflows |
+| Engineering | Architecture, electrical, mechanical, plumbing and structural work on one shared engine |
 
-Run `bash scripts/setup-linux.sh --packages` to show Ubuntu prerequisites. Native setup
-uses separate backend and AI virtual environments and the frontend lockfile.
-The backend needs Poppler for resumes and LibreOffice Writer with fonts for offer PDFs.
-After provisioning, run `bash scripts/setup-linux.sh` as the developer.
+**Current status.** Architecture checks pass. Provider startup, tenant isolation and
+project handovers still need runtime verification. See [project memory](docs/memory/README.md)
+for the latest handoff and pending HRMS work.
 
-For a separate **source-only** package, use `bash scripts/backup-source.sh --list` to review paths.
-The source archive excludes application data, business documents and environment files.
-Keep these separately before moving machines. Never bootstrap demo data on a restore.
+## Quick start
 
-For a configured deployment with an initialized or restored PostgreSQL database, run
-`ASMEP_ENV_FILE=/secure/asmep/deploy.env bash scripts/deploy.sh` behind a TLS proxy.
-The development Compose stack below automatically runs migrations. Use the standalone
-deployment file for a controlled restore.
+Use a fresh, isolated development environment. Docker Compose runs migrations automatically.
+For existing data, follow [backup and restore](docs/BACKUP-RESTORE.md) first.
 
-ASMEP is a multi-tenant engineering company platform built as a Django modular monolith, with a React and TypeScript frontend and a separate FastAPI service for AI features.
-The platform brings
-    - HRMS,
-    - Project management (PMG),
-    - Procurement,
-    - and engineering discipline (Architecture, Electrical, Mechnical, Plumbing, and Structural)
-    workflows together behind shared tenant and identity foundations.
+**Requirements** · Docker with Compose v2, Node.js 22 and pnpm 9.12.0.
+For native setup, see [Linux installation](docs/INSTALLATION.md).
 
-## Repository layout
+1. From the repository root, create `.env` only if it does not exist.
 
-```text
-asmep/
-|-- .claude/                 # Claude Code project configuration
-|-- .cursor/                 # Cursor project configuration
-|-- .github/                 # GitHub project configuration
-|-- .windsurf/               # Windsurf project configuration
-|-- ai-service/              # FastAPI chatbot and AI integrations
-|   |-- app/
-|   |   |-- agents/           # Assistant orchestration
-|   |   |-- api/              # HTTP API routes
-|   |   |-- clients/          # Django API client
-|   |   |-- guardrails/       # Confirmation and safety checks
-|   |   |-- prompts/          # System prompts
-|   |   |-- rag/              # Retrieval augmented generation
-|   |   |   |-- ingestion/    # Knowledge ingestion
-|   |   |   `-- retrieval/    # Knowledge retrieval
-|   |   `-- tools/            # Assistant tools
-|   |-- evals/                # AI evaluation cases
-|   |-- tests/                # AI service tests
-|   |-- Dockerfile
-|   `-- pyproject.toml
-|-- backend/                  # Django REST API
-|   |-- config/               # Django settings, URLs, ASGI/WSGI, Celery
-|   |   `-- settings/         # Base, local, and production settings
-|   |-- kernel/               # Shared platform infrastructure
-|   |   |-- accounts/         # Identity and account models
-|   |   |-- audit/            # Audit records and services
-|   |   |-- common/           # Shared models, APIs, and utilities
-|   |   |-- events/           # Domain event publishing and dispatch
-|   |   |-- rbac/             # Role based access control
-|   |   `-- tenancy/          # Tenant models, context, and managers
-|   |-- modules/              # Business capabilities
-|   |   |-- disciplines/      # Shared engineering discipline engine
-|   |   |   |-- api/v1/       # Discipline endpoints
-|   |   |   |-- architecture/ # Architecture discipline config
-|   |   |   |-- electrical/   # Electrical discipline config
-|   |   |   |-- mechanical/   # Mechanical discipline config
-|   |   |   |-- plumbing/     # Plumbing discipline config
-|   |   |   `-- structural/   # Structural discipline config
-|   |   |-- hrms/             # Human resources
-|   |   |   |-- api/v1/
-|   |   |   |-- events/
-|   |   |   |-- migrations/
-|   |   |   |-- models/
-|   |   |   |-- selectors/
-|   |   |   `-- services/
-|   |   |-- pmg/              # Project management
-|   |   |   |-- api/v1/
-|   |   |   |-- events/
-|   |   |   |-- migrations/
-|   |   |   |-- models/
-|   |   |   |-- selectors/
-|   |   |   `-- services/
-|   |   `-- procurement/      # Procurement
-|   |       |-- api/v1/
-|   |       |-- events/
-|   |       |-- migrations/
-|   |       |-- models/
-|   |       |-- selectors/
-|   |       `-- services/
-|   |-- requirements/         # Base and development dependencies
-|   |-- tests/                # Backend-wide tests and fixtures
-|   |-- manage.py
-|   `-- pyproject.toml
-|-- contracts/                # Shared API and event contracts
-|   |-- events/               # Versioned domain event schemas
-|   `-- openapi/              # Generated OpenAPI schema
-|-- docs/                     # Project documentation
-|   `-- adr/                  # Architecture decision records
-|-- frontend/                 # React + TypeScript pnpm workspace
-|   |-- apps/web/             # Vite web application
-|   |-- features/             # Product feature areas
-|   |   |-- chatbot/
-|   |   |-- disciplines/
-|   |   |-- hrms/
-|   |   |-- pmg/
-|   |   `-- procurement/
-|   |-- packages/             # Shared frontend packages
-|   |   |-- api-client/       # API client and generated types
-|   |   |-- auth/             # Authentication package
-|   |   `-- ui/               # Shared UI components
-|   |-- package.json
-|   |-- pnpm-lock.yaml
-|   `-- pnpm-workspace.yaml
-|-- scripts/                  # Repository checks and module scaffold tool
-|-- .env.example              # Local environment template
-|-- AGENTS.md                 # Instructions for coding agents
-|-- docker-compose.yml        # Local service stack
-|-- Makefile                  # Common development commands
-`-- README.md
-```
+   ```sh
+   cp -n .env.example .env
+   ```
 
-## Prerequisites
+   In PowerShell, use `if (!(Test-Path .env)) { Copy-Item .env.example .env }`.
+   Review the settings and keep the file private. Set `AI_LLM_API_KEY` only for provider-backed AI features.
 
-### Backend
+2. Start the backend and supporting services.
 
-To run the backend in the full Docker-based development stack, install:
+   ```sh
+   docker compose up -d --build
+   ```
 
-- Docker Engine (Linux) or Docker Desktop (Windows/macOS) with Docker Compose v2 support
-- Enough free disk space for the service images and database volumes
-- Git, if you are cloning the repository
+   Check [API health](http://localhost:8000/health/). For a fresh demo database only,
+   run `make demo`. Never bootstrap demo data on a restored system.
 
-The Compose stack provides PostgreSQL 16 with pgvector, Redis 7, MinIO, the Django API, Celery worker and beat, and the FastAPI AI service. Docker handles the Python 3.12 runtime and Python dependencies for these services.
+3. Start the web app in a second terminal.
 
-For backend development directly on your machine instead of in Docker, install:
+   ```sh
+   cd frontend
+   pnpm install
+   pnpm dev
+   ```
 
-- Python 3.12 and `pip` for parity with the image. The audited Linux host used Python 3.14.4.
-- `poppler-utils`, `libreoffice-writer`, `fontconfig` and `fonts-liberation`
-- PostgreSQL 16 with the `vector` extension available (the Compose database image includes pgvector)
-- Redis 7, used by Celery
-- The development requirements from `backend/requirements/dev.txt`
+   Open [ASMEP](http://localhost:5173) or [API docs](http://localhost:8000/api/docs/).
+   The API uses port 8000, the AI service uses 8100 and the [MinIO console](http://localhost:9001/) uses 9001.
 
-The root `.env.example` uses Docker service names such as `db`, `redis`, and `minio`. If running Django on your host, copy it to `.env` and change those URLs to host-accessible addresses (typically `localhost` with the Compose-published ports). The backend's local settings load this environment configuration.
+<details>
+<summary>Local demo accounts and API sign-in</summary>
+
+The sample bootstrap uses `admin` with the password supplied to `--admin-password`.
+The original local example uses `Admin@12345`. Demo users `hr1`, `manager1`, `emp1`
+and `emp2` use `Demo@12345`. Both employees report to `manager1`.
+Keep demo credentials confined to isolated development.
+
+Send a username and password to `POST /api/v1/auth/token/`.
+Use the returned access token in `Authorization: Bearer <token>`.
+
+</details>
+
+<details>
+<summary>Native Linux setup</summary>
+
+Run `bash scripts/setup-linux.sh --packages` to review Ubuntu prerequisites.
+Install Python 3.12, pip, PostgreSQL 16 with pgvector, Redis 7, Poppler,
+LibreOffice Writer, fontconfig and Liberation fonts. Then run
+`bash scripts/setup-linux.sh` as the developer. Backend and AI use separate environments.
+
+For manual Django setup, replace Docker hostnames such as `db`, `redis` and
+`minio` in the local environment with reachable addresses. On a fresh development database, run
+
 ```sh
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements/dev.txt
 python manage.py migrate
-python manage.py bootstrap_hrms --admin-password 'Admin@12345' --demo
 python manage.py runserver
 ```
-API docs: http://localhost:8000/api/docs/
-Docker with Postgres and Celery: cp .env.example .env && make up && make demo
-Logins created by --demo:
-admin / Admin@12345
-hr1, manager1, emp1, emp2, all with Demo@12345
-emp1 and emp2 report to manager1.
-Log in: POST /api/v1/auth/token/ with a username and password returns a JWT. Send it as Authorization: Bearer <token>.
 
+For optional sample data, use `python manage.py bootstrap_hrms --admin-password '<local-password>' --demo`
+before starting the server.
 
-### Frontend
+</details>
 
-- Node.js 22 for parity with the frontend image. The audited host used Node.js 26.14.0.
-- pnpm 9.12.0, as declared by `frontend/package.json` (`corepack enable` can enable the package manager shim)
-- Network access to install workspace packages on the first `pnpm install`
-- A running backend API at `http://localhost:8000` when using API-backed functionality
+## Architecture and repository map
 
-The frontend is a Vite development app and does not need a separate web server for local development. The API client package is part of the pnpm workspace.
-
-### Optional AI provider configuration
-
-An AI provider API key is only needed for provider-backed AI features. Set `AI_LLM_API_KEY` in `.env`; the example config selects the Anthropic provider. Keep `.env` private and out of version control.
-
-## Start the development stack
-
-Use only on an isolated development machine. Review the environment file before starting.
-When restoring from the source archive, recreate the environment using the installation guide.
-
-From the repository root:
-
-```sh
-cp .env.example .env
-docker compose up -d --build
+```text
+React web app ──────────┐
+                        ├──► Django REST API ──► Business modules ──► Tenant data
+FastAPI chatbot (JWT) ──┘                             │
+                                            Kernel contracts and events
 ```
 
-On Windows PowerShell, copy the environment template with:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Start the frontend in a separate terminal:
-
-```sh
-cd frontend
-pnpm install
-pnpm dev
-```
-
-The frontend runs at `http://localhost:5173`. The Django API is at `http://localhost:8000`; API documentation is at `http://localhost:8000/api/docs/`, and the health endpoint is `http://localhost:8000/health/`. The AI service listens on port `8100`. MinIO's console is available at `http://localhost:9001/`.
-
-The example environment file is configured for local Docker development. Set `AI_LLM_API_KEY` in `.env` to enable provider-backed AI functionality. Keep `.env` private and out of version control.
-
-## Useful commands
-
-Run these from the repository root unless noted:
-
-| Command | Purpose |
+| Path | What lives here |
 | --- | --- |
-| `make up` | Build and start the Docker Compose stack |
-| `make down` | Stop the Docker Compose stack |
-| `make migrate` | Apply Django migrations in the backend container |
-| `make test` | Run backend and AI service pytest suites |
-| `make check` | Run the repository's lint, boundary, migration, and test checks |
-| `make schema` | Regenerate `contracts/openapi/schema.yaml` after API changes |
-| `make module name=<name>` | Scaffold a backend module |
-| `cd frontend && pnpm typecheck` | Type-check frontend workspaces |
+| `frontend/` | React, TypeScript and Vite app, features and shared pnpm packages |
+| `backend/modules/` | Django business modules, APIs, services, selectors and models |
+| `backend/kernel/` | Tenancy, accounts, permissions, auditing, contracts and events |
+| `backend/config/` | Django settings, routes and Celery configuration |
+| `ai-service/` | FastAPI chatbot, retrieval, tools and safety checks |
+| `contracts/` | OpenAPI and versioned event schemas |
+| `scripts/`, `docs/` | Setup, checks, scaffolding, guides and decisions |
 
-For setup and build guidance, see [Linux installation](docs/INSTALLATION.md).
+The Docker stack includes PostgreSQL 16 with pgvector, Redis 7, MinIO and Celery workers and scheduler.
 
-## Architecture and contribution notes
+### Development rules
 
-- Shared backend infrastructure belongs in `backend/kernel/`; business capabilities belong in modules.
-- Modules do not import one another. Use module interfaces or domain events for cross-module communication.
-- Keep API views thin; put business rules and writes in services, and reads in selectors.
-- Scope business data and API access to the active tenant, and audit state changes.
-- The engineering disciplines are configuration on a shared engine and must not depend on each other.
-- Frontend feature areas depend on shared `frontend/packages/*`, not on other features.
-- Treat `frontend/packages/api-client/src/generated/` as generated output. Regenerate the OpenAPI contract with `make schema` after API changes.
+- Use [kernel contracts](docs/ARCHITECTURE-CONTRACTS.md) for immediate answers and domain events for asynchronous work.
+  Never import another module directly or dynamically, including its interfaces. Keep linter exceptions disabled.
+- Scope reads and writes to the current tenant. Keep reads in selectors, writes in services and audit every state change.
+- Share frontend code through `frontend/packages/`. Keep features independent and regenerate API types instead of editing generated files.
+- The AI service calls Django with the user's token. Write tools require confirmation.
 
-Read [`AGENTS.md`](AGENTS.md) for the full repository conventions and required checks. Architecture decisions are documented in [`docs/adr/`](docs/adr/).
+See [repository rules](AGENTS.md), [architecture decisions](docs/adr/) and [coding agent setup](docs/ai-agents.md).
 
-## Shared coding agent setup
+## Common commands
 
-See [client setup, shared rules and hooks](docs/ai-agents.md) and [project memory](docs/memory/README.md).
+| From the repository root | Purpose |
+| --- | --- |
+| `make up` / `make down` | Start or stop the development stack |
+| `make migrate` | Apply migrations in the backend container |
+| `make test` | Run backend and AI tests |
+| `make check` | Run lint, architecture, migration and test checks |
+| `make schema` | Refresh `contracts/openapi/schema.yaml` after API changes |
+| `make module name=<name>` | Scaffold a business module |
+| `cd frontend && pnpm typecheck` | Check frontend types |
+
+## Operations
+
+<details>
+<summary>SQLite backup, recovery and machine transfers</summary>
+
+Pause writers and edits before running `make backup` as the application owner.
+Keep the passphrase separately. Copy the verified encrypted archive and checksum
+from `~/ASMEP-BACKUPS/` off the machine. The backup covers local SQLite, media,
+environment files, business documents and memory. Handle remote stores and external keys separately.
+
+For [standalone recovery](docs/BACKUP-RESTORE.md#standalone-restore), place a trusted
+`scripts/restore-full.sh` beside the archive and matching `.sha256` file.
+Run `bash restore-full.sh NAME.tar.gz.gpg` as a normal user and choose a new directory.
+Setup needs network access and runs code from the archive. Older OPS-002 format 1 backups are supported.
+
+Review source-only packages with `bash scripts/backup-source.sh --list`.
+Preserve data, business documents and environment files separately.
+See [backup and recovery](docs/BACKUP-RESTORE.md) for the full procedure.
+
+</details>
+
+<details>
+<summary>Deployment and restricted onboarding</summary>
+
+For a configured deployment with initialized or restored PostgreSQL, follow
+[deployment and owner checks](docs/DEPLOYMENT.md). Use the standalone deployment
+file for controlled restores. Behind a TLS proxy, run
+`ASMEP_ENV_FILE=/secure/asmep/deploy.env bash scripts/deploy.sh`.
+
+The standalone `/onboarding` portal has email and local preview off by default.
+[Invitation setup](docs/HRMS-PHASE-4-RECRUITMENT.md#local-invitation-preview)
+starts at migration 0023. The [REC-010 through REC-014 checklist](docs/HRMS-PHASE-4-RECRUITMENT.md#owner-checks-for-rec-010-through-rec-014)
+covers migrations through 0028 for that checkpoint. Verify the target environment
+before rollout. Seed navigation, review grants and templates, regenerate the API
+contract and keep `HRMS_PRIVATE_KEY` stable. PDF processing needs pdftotext and LibreOffice.
+
+</details>

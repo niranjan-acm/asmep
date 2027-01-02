@@ -43,6 +43,7 @@ FastAPI AI chatbot (`ai-service/`), contracts in `contracts/`.
    its interfaces, directly or dynamically. Never add import-linter exceptions.
    Keep the architecture-policy and module-boundaries hooks enabled. Fix violations
    at the call site and add regression cases to backend/test_check_architecture.py.
+   Follow [Backend module contracts](docs/ARCHITECTURE-CONTRACTS.md) for provider integration and verification.
 3. Layering inside a module: `api/` (thin) -> `services/` (writes + business rules) and `selectors/`
    (reads) -> `models/`. No business logic in views, serializers or models.
 4. Every business model inherits `TenantOwnedModel` (tenant-scoped manager, fail-closed). Use `SoftDeleteModel`

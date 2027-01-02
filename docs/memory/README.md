@@ -8,6 +8,22 @@ After owner approval, read the authorized handoff entries. Never inspect Git or 
 
 ## Current handoff
 
+### ASMEP-DOC-011
+
+- The [root README](../../README.md) now starts with module scope and local
+  setup. Native installation, demo accounts, recovery and onboarding are
+  expandable. The architecture guide remains the reference for module boundaries.
+- Documentation only. Runtime checks and RBAC-005D remain pending.
+
+### ASMEP-ARCH-001F
+
+- [Backend module contracts](../ARCHITECTURE-CONTRACTS.md) documents lookup
+  flows, registration, import rules, troubleshooting and verification.
+- Static scan, seven checker tests, Ruff and three import contracts passed
+  without linter exceptions. Owner reported FIX-007 rebase and push complete.
+- Owner runtime and hook verification remain open. Next planned work is
+  RBAC-005D legacy dependency review before the remaining master seeds.
+
 ### ASMEP-FIX-007
 
 - Reconciled HRMS permissions, routes, model exports and both memory histories.

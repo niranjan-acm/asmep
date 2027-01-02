@@ -5,6 +5,8 @@ Root owner controls apply first. This guide grants no permission to read, edit, 
    its interfaces, directly or dynamically. Never add import-linter exceptions.
 - Keep check_architecture.py and import-linter aligned when adding disciplines.
   Use contracts instead of computed imports. Cover new rules in test_check_architecture.py.
+- Follow [Backend module contracts](../docs/ARCHITECTURE-CONTRACTS.md) for registration,
+  tenant boundaries and owner runtime checks. Keep provider instances free of tenant data.
 - Module layout: api/v1/{views,serializers,urls}.py, models/, services/, selectors/, events/{published,handlers}.py, interfaces.py, tasks.py, tests/.
 - Copy `modules/pmg/` as the reference implementation of a feature (model -> service -> selector -> API -> tests).
 - Services take keyword-only args, are `@transaction.atomic`, raise `DomainError` for rule violations.
